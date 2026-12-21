@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MH</title>
+  <meta name="description" content="Personal site — projects, experience and contact.">
+  <script>
+    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="preload" href="assets/fonts/Limelight-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles/variables.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/sections/intro.css">
+  <link rel="stylesheet" href="styles/sections/portada.css">
+  <link rel="stylesheet" href="styles/sections/acerca-de.css">
+  <link rel="stylesheet" href="styles/sections/experiencia.css">
+  <link rel="stylesheet" href="styles/sections/proyectos.css">
+  <link rel="stylesheet" href="styles/sections/contacto.css">
+</head>
+<body class="is-intro">
+  <div id="intro" class="intro" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="site-sig" href="#/" data-i18n-aria="nav.home" aria-label="Back to home" tabindex="-1"></a>
+      <nav class="site-nav glass" data-i18n-aria="nav.label" aria-label="Main navigation">
+        <span class="site-nav__indicator" aria-hidden="true"></span>
+        <a href="#/about" data-route="about" data-i18n="nav.about">About</a>
+        <a href="#/projects" data-route="projects" data-i18n="nav.projects">Projects</a>
+        <a href="#/experience" data-route="experience" data-i18n="nav.experience">Experience</a>
+        <a href="#/contact" data-route="contact" data-i18n="nav.contact">Contact</a>
+      </nav>
+      <div class="theme-toggle glass" role="group">
+        <button type="button" data-theme-set="light" data-i18n-aria="theme.light" aria-label="Light theme">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="4"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="12" cy="3.6" r="1.1"/><circle cx="19.3" cy="7.8" r="1.1"/><circle cx="19.3" cy="16.2" r="1.1"/>
+              <circle cx="12" cy="20.4" r="1.1"/><circle cx="4.7" cy="16.2" r="1.1"/><circle cx="4.7" cy="7.8" r="1.1"/>
+            </g>
+          </svg>
+        </button>
+        <span class="theme-toggle__sep" aria-hidden="true"></span>
+        <button type="button" data-theme-set="dark" data-i18n-aria="theme.dark" aria-label="Dark theme">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+            <path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="view" id="view-home" data-view="home" aria-labelledby="home-title"></section>
+    <section class="view" id="view-about" data-view="about" hidden></section>
+    <section class="view" id="view-projects" data-view="projects" hidden></section>
+    <section class="view" id="view-experience" data-view="experience" hidden></section>
+    <section class="view" id="view-contact" data-view="contact" hidden></section>
+  </main>
+
+  <script type="module" src="scripts/main.js"></script>
+</body>
+</html>

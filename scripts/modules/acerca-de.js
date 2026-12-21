@@ -1,0 +1,366 @@
+import { tr, h, loadSvg, typewriter, reducedMotion, clamp, sleep } from '../utils.js';
+
+let s = null;
+
+const PAPER_TEXTURE = (() => {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.022' numOctaves='5' seed='7'/><feDiffuseLighting lighting-color='#fff' surfaceScale='5'><feDistantLight azimuth='225' elevation='42'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>`;
+  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+})();
+
+/* 14 points on the rectangle's edges; `crumple` pulls each one inward by a random amount. */
+function edgePolygon(crumple) {
+  const base = [
+    [0, 0], [33, 0], [66, 0], [100, 0],
+    [100, 25], [100, 50], [100, 75], [100, 100],
+    [66, 100], [33, 100], [0, 100], [0, 75],
+    [0, 50], [0, 25]
+  ];
+  return `polygon(${base.map(([x, y]) => {
+    if (!crumple) return `${x}% ${y}%`;
+    const j = () => (Math.random() * 0.6 + 0.4) * crumple;
+    const nx = x + (x <= 0 ? j() : x >= 100 ? -j() : (Math.random() - 0.5) * crumple * 0.8);
+    const ny = y + (y <= 0 ? j() : y >= 100 ? -j() : (Math.random() - 0.5) * crumple * 0.8);
+    return `${nx.toFixed(1)}% ${ny.toFixed(1)}%`;
+  }).join(',')})`;
+}
+
+function unfold(figure, delay, scaleTime = 1) {
+  const cfg = s.cfg;
+  const duration = cfg.unfoldDuration * scaleTime;
+  if (reducedMotion()) {
+    figure.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'both' });
+    return;
+  }
+  const rot = (Math.random() - 0.5) * 14;
+  figure.animate([
+    { clipPath: edgePolygon(38), transform: `scale(.55) rotate(${rot}deg)`, opacity: 0 },
+    { clipPath: edgePolygon(18), transform: `scale(.82) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.35 },
+    { clipPath: edgePolygon(5), transform: `scale(.96) rotate(${rot * 0.12}deg)`, offset: 0.7 },
+    { clipPath: edgePolygon(0), transform: 'scale(1) rotate(0deg)', opacity: 1 }
+  ], { duration, delay, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'both' });
+  figure.querySelector('.acerca-photo__crease').animate(
+    [{ opacity: 1 }, { opacity: 0.85, offset: 0.4 }, { opacity: 0 }],
+    { duration: duration * 1.05, delay, easing: 'ease-in', fill: 'both' }
+  );
+}
+
+/* Random tilt for stamps: 1-3.5 deg either way, never flat. */
+const tilt = () => `${((Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 2.5)).toFixed(2)}deg`;
+
+/* Postage-stamp frame: perforated paper edge (CSS mask), picture inside, slight random rotation. */
+function stamp(img, lang, cls = '') {
+  const crop = img.cropBorder || 0;
+  const figure = h('figure', { class: `acerca-photo acerca-stamp ${cls}` },
+    h('div', { class: 'acerca-stamp__pic' },
+      h('img', {
+        src: img.src, alt: tr(img.alt, lang), loading: 'lazy', decoding: 'async',
+        style: crop ? { transform: `scale(${(1 / (1 - (2 * crop) / 100)).toFixed(3)})` } : null
+      })),
+    h('span', { class: 'acerca-photo__crease', style: { backgroundImage: PAPER_TEXTURE } })
+  );
+  return h('div', { class: 'acerca-stamp-wrap', style: { '--tilt': tilt() } }, figure);
+}
+
+function markTab(i) {
+  s.tabs.forEach((tab, k) => {
+    tab.setAttribute('aria-selected', String(k === i));
+    tab.tabIndex = k === i ? 0 : -1;
+  });
+  s.tablist.style.setProperty('--i', i);
+  s.panel.setAttribute('aria-labelledby', s.tabs[i].id);
+}
+
+async function selectInterest(i, { animate = true, delay = s.cfg.paragraphDelay } = {}) {
+  const lang = s.ctx.getLang();
+  s.active = i;
+  markTab(i);
+
+  s.abort?.abort();
+  const ac = new AbortController();
+  s.abort = ac;
+
+  const text = tr(s.data.intereses[i].texto, lang);
+  const showLink = () => s.blocks[i].classList.add('is-linked');
+  s.liveFade?.cancel();
+  if (!animate) { s.live.textContent = text; showLink(); return; }
+
+  /* The previous text and link fade out, then the new text types and its link follows. */
+  s.blocks.forEach(b => b.classList.remove('is-linked'));
+  s.liveFade = s.live.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(4px)' }],
+    { duration: reducedMotion() ? 1 : s.cfg.paragraphDelay * 0.85, easing: 'ease-out', fill: 'forwards' });
+  await sleep(delay);
+  if (ac.signal.aborted) return;
+  s.live.textContent = '';
+  s.liveFade.cancel();
+  await typewriter(s.live, text, s.cfg.typeSpeed, { signal: ac.signal });
+  if (ac.signal.aborted) return;
+  await sleep(reducedMotion() ? 0 : s.cfg.linkDelay);
+  if (!ac.signal.aborted) showLink();
+}
+
+/* Strengths + philosophy: typed one paragraph after the other the first time the block is seen. */
+async function typeApproach() {
+  const { signal } = s.approachAc;
+  const { approachDelay, approachPause, typeSpeed } = s.cfg;
+  s.approachStarted = true;
+  for (const [k, p] of s.paragraphs.entries()) {
+    await sleep(reducedMotion() ? 0 : k ? approachPause : approachDelay);
+    if (signal.aborted) return;
+    await typewriter(p.live, p.ghost.textContent, typeSpeed, { signal });
+    if (signal.aborted) return;
+  }
+}
+
+const isPortrait = ratio => {
+  const [w, hgt] = ratio.split('/').map(Number);
+  return w < hgt;
+};
+
+function buildTunnel(lang) {
+  const imgs = s.data.tunnel;
+  const tunnel = h('section', { class: 'acerca-tunnel', style: { height: `${imgs.length * s.cfg.tunnelStep + 100}vh` }, 'aria-label': s.ctx.t('about.title') },
+    h('div', { class: 'acerca-tunnel__sticky' },
+      h('div', { class: 'acerca-tunnel__space' },
+        ...imgs.map((im, i) => h('img', {
+          class: `acerca-tunnel__img${isPortrait(im.aspectRatio) ? ' acerca-tunnel__img--portrait' : ''}`,
+          src: im.src, alt: tr(im.alt, lang), 'data-i': i, decoding: 'async', style: { aspectRatio: im.aspectRatio }
+        }))
+      ),
+      h('div', { class: 'acerca-tunnel__titlewrap', 'data-reveal': 'fade' },
+        h('h1', { class: 'acerca-tunnel__title display', 'aria-label': s.ctx.t('about.title') },
+          h('span', { class: 'acerca-tunnel__ghost', 'aria-hidden': 'true' }, s.ctx.t('about.title')),
+          h('span', { class: 'acerca-tunnel__type', 'aria-hidden': 'true' }, h('span', { class: 'acerca-tunnel__live' }), h('i', { class: 'acerca-caret' })))),
+      h('div', { class: 'acerca-tunnel__hint mono', 'data-reveal': 'fade' },
+        h('span', { 'data-i18n': 'about.scrollHint' }, s.ctx.t('about.scrollHint')),
+        h('i', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v10.5M3.5 8.5 8 13l4.5-4.5"/></svg>' }))
+    )
+  );
+  s.tunnel = tunnel;
+  s.tunnelImgs = [...tunnel.querySelectorAll('.acerca-tunnel__img')];
+  s.tunnelTitle = tunnel.querySelector('.acerca-tunnel__title');
+  s.titleLive = tunnel.querySelector('.acerca-tunnel__live');
+  s.tunnelHint = tunnel.querySelector('.acerca-tunnel__hint');
+  return tunnel;
+}
+
+const LANES = [[-0.2, -0.08], [0.22, 0.06], [-0.16, 0.1], [0.18, -0.1], [-0.22, 0.02], [0.14, 0.08]];
+
+function updateTunnel() {
+  s.tick = 0;
+  if (!s.tunnel) return;
+  const rect = s.tunnel.getBoundingClientRect();
+  const total = rect.height - innerHeight;
+  const raw = clamp(-rect.top / Math.max(1, total), 0, 1);
+  const n = s.tunnelImgs.length;
+  /* Phase 0 (p < introFade): only the title and the hint, which fade as you scroll.
+     The first image starts appearing `tunnelDelay` after the fade begins. */
+  const { introFade, tunnelDelay } = s.cfg;
+  const p = raw * ((n - 1) * 0.85 + 1.9 + tunnelDelay + 0.15);
+  const depth = s.cfg.tunnelDepth;
+  s.tunnelImgs.forEach((img, i) => {
+    const local = p - 0.6 - tunnelDelay - i * 0.85;
+    const z = (local - 1) * depth;
+    const [lx, ly] = LANES[i % LANES.length];
+    const spread = clamp(local, 0, 1.6);
+    const x = lx * innerWidth * (0.35 + spread);
+    const y = ly * innerHeight * (0.35 + spread);
+    const fadeIn = clamp((local + 0.6) / 0.6, 0, 1);
+    const fadeOut = 1 - clamp((local - 0.95) / 0.35, 0, 1);
+    const o = fadeIn * fadeOut;
+    img.style.opacity = o.toFixed(3);
+    img.style.visibility = o > 0.001 ? 'visible' : 'hidden';
+    img.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px)`;
+  });
+  const titleO = 1 - clamp(p / introFade, 0, 1);
+  s.tunnelTitle.style.opacity = titleO.toFixed(3);
+  s.tunnelTitle.style.transform = `translate(-50%, -50%) scale(${1 + p * 0.4})`;
+  const hintP = clamp(p / (introFade * 0.5), 0, 1);
+  s.tunnelHint.style.opacity = (1 - hintP).toFixed(3);
+  s.tunnelHint.style.translate = `0 ${(hintP * 14).toFixed(1)}px`;
+}
+
+function onScroll() {
+  if (!s.tick) s.tick = requestAnimationFrame(updateTunnel);
+}
+
+/* Interests: title above a browser-like window. Minimised, only its tab bar remains. */
+function interestsWindow(tablist, panel) {
+  const { t } = s.ctx;
+  const ctl = (kind, key, open) => h('button', {
+    type: 'button', class: `acerca-win__ctl acerca-win__ctl--${kind}`, 'aria-controls': 'acerca-panel',
+    'data-i18n-aria': key, 'aria-label': t(key), onclick: () => setOpen(open)
+  });
+  const min = ctl('min', 'about.minimise', false);
+  const max = ctl('max', 'about.maximise', true);
+  const bar = h('div', { class: 'acerca-win__bar' }, tablist, h('div', { class: 'acerca-win__ctrls' }, min, max));
+  const inner = h('div', { class: 'acerca-win__inner', inert: true }, panel);
+  const win = h('section', { class: 'acerca-win acerca-reveal' },
+    h('h2', { class: 'acerca-heading', 'data-i18n': 'about.interestsLabel' }, t('about.interestsLabel')),
+    h('div', { class: 'acerca-win__box glass' }, bar, h('div', { class: 'acerca-win__body' }, inner)));
+
+  function setOpen(open, tab = Math.max(0, s.active)) {
+    const wasOpen = win.classList.contains('is-open');
+    win.classList.toggle('is-open', open);
+    inner.inert = !open;
+    min.setAttribute('aria-disabled', String(!open));
+    max.setAttribute('aria-disabled', String(open));
+    if (open && tab !== s.active) selectInterest(tab, wasOpen ? {} : { delay: s.cfg.windowTypeDelay });
+  }
+  min.setAttribute('aria-disabled', 'true');
+  max.setAttribute('aria-disabled', 'false');
+  /* The empty part of the bar toggles the window too. */
+  bar.addEventListener('click', e => { if (!e.target.closest('button')) setOpen(!win.classList.contains('is-open')); });
+  s.openTab = i => setOpen(true, i);
+  return win;
+}
+
+/* Optional "take a look at my profile" line under an interest: text + logo link. */
+function interestLink(link, lang) {
+  if (!link) return null;
+  const a = h('a', { class: 'acerca-more__link', href: link.href, target: '_blank', rel: 'noopener', 'aria-label': link.label });
+  loadSvg(link.icon).then(svg => a.append(svg));
+  return h('div', { class: 'acerca-more' }, h('p', {}, tr(link.texto, lang)), a);
+}
+
+/* "About me" typed on arrival; the caret keeps blinking afterwards. Waits for the intro on a first load. */
+async function typeTitle() {
+  const ac = s.ac;
+  await s.ctx.firstReveal;
+  if (ac.signal.aborted) return;
+  await sleep(reducedMotion() ? 0 : s.cfg.titleTypeDelay);
+  if (ac.signal.aborted) return;
+  if (reducedMotion()) { s.titleLive.textContent = s.ctx.t('about.title'); return; }
+  await typewriter(s.titleLive, s.ctx.t('about.title'), s.cfg.titleTypeSpeed, { signal: ac.signal });
+  if (s && !ac.signal.aborted) s.titleTyped = true;
+}
+
+function build() {
+  const { t, getLang } = s.ctx;
+  const lang = getLang();
+  const d = s.data;
+  s.root.innerHTML = '';
+
+  const tabs = d.intereses.map((it, i) => {
+    const icon = h('span', { class: 'acerca-tab__icon', 'aria-hidden': 'true' });
+    loadSvg(it.icon).then(svg => icon.append(svg));
+    return h('button', {
+      type: 'button', role: 'tab', id: `acerca-tab-${it.id}`, class: 'acerca-tab', 'aria-controls': 'acerca-panel',
+      onclick: () => s.openTab(i)
+    }, icon, h('span', { class: 'acerca-tab__label' }, tr(it.label, lang)));
+  });
+  const tablist = h('div', { class: 'acerca-tabs', role: 'tablist', 'aria-label': t('about.interestsLabel'), style: { '--n': tabs.length } },
+    h('span', { class: 'acerca-tabs__active', role: 'presentation' }), ...tabs);
+  tablist.addEventListener('keydown', e => {
+    const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (e.key === 'Home' || e.key === 'End' || dir) {
+      e.preventDefault();
+      const n = tabs.length;
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (Math.max(0, s.active) + dir + n) % n;
+      tabs[next].focus();
+      s.openTab(next);
+    }
+  });
+
+  /* Every interest's text is laid out invisibly in the same cell, so the panel height never jumps. */
+  const ghosts = d.intereses.map(it => h('p', { class: 'acerca-panel__ghost', 'aria-hidden': 'true' }, tr(it.texto, lang)));
+  const blocks = d.intereses.map((it, i) => h('div', { class: 'acerca-panel__block' }, ghosts[i], interestLink(it.enlace, lang)));
+  const live = h('p', { class: 'acerca-panel__live' });
+  const panel = h('div', { class: 'acerca-panel', id: 'acerca-panel', role: 'tabpanel', tabindex: '0' }, live, ...blocks);
+
+  /* The ghost reserves the final height; the live text types on top of it. */
+  const paragraphs = ['aptitudes', 'filosofia'].map(key => {
+    const ghost = h('span', { class: 'acerca-typed__ghost', 'aria-hidden': 'true' }, tr(d.bloques[key], lang));
+    const live = h('span', { class: 'acerca-typed__live' });
+    return { key, ghost, live, node: h('p', { class: 'acerca-typed' }, ghost, live) };
+  });
+  const approach = h('section', { class: 'acerca-approach acerca-reveal' },
+    h('h2', { class: 'acerca-heading', 'data-i18n': 'about.approach' }, t('about.approach')),
+    ...paragraphs.map(p => p.node));
+  const win = interestsWindow(tablist, panel);
+
+  const portrait = stamp({ src: d.intro.imagen.src, alt: d.intro.imagen.alt }, lang, 'acerca-portrait is-crumpled');
+  portrait.classList.add('acerca-portrait-wrap');
+  portrait.firstChild.style.aspectRatio = d.intro.imagen.aspectRatio;
+
+  const story = h('section', { class: 'acerca-story section-pad' },
+    h('div', { class: 'acerca-grid' },
+      approach,
+      portrait
+    ),
+    win
+  );
+
+  s.root.append(h('div', { class: 'acerca' }, buildTunnel(lang), story));
+  Object.assign(s, { tabs, tablist, ghosts, blocks, live, panel, paragraphs, approachAc: new AbortController() });
+  markTab(0);
+  s.root.querySelector('.acerca').style.setProperty('--win', `${s.cfg.windowOpen}ms`);
+
+  s.io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('is-visible');
+        s.io.unobserve(en.target);
+        if (en.target.classList.contains('acerca-portrait')) {
+          en.target.classList.remove('is-crumpled');
+          unfold(en.target, 120, s.cfg.portraitUnfoldScale);
+        }
+      }
+    });
+  }, { threshold: s.cfg.phase2Threshold });
+  story.querySelectorAll('.acerca-reveal').forEach((n, i) => { n.style.setProperty('--d', `${(i % 4) * 90}ms`); s.io.observe(n); });
+  s.io.observe(story.querySelector('.acerca-portrait'));
+
+  s.approachIo = new IntersectionObserver((entries, io) => {
+    if (entries.some(en => en.isIntersecting)) { io.disconnect(); typeApproach(); }
+  }, { threshold: s.cfg.approachThreshold });
+  s.approachIo.observe(approach);
+
+  updateTunnel();
+  typeTitle();
+}
+
+export function init(ctx) {
+  if (!ctx.data.about) return;
+  s = { ctx, root: ctx.root, data: ctx.data.about, cfg: ctx.config.about, active: -1, tick: 0, ac: new AbortController() };
+  build();
+  s.onScroll = onScroll;
+  window.addEventListener('scroll', s.onScroll, { passive: true });
+  window.addEventListener('resize', s.onScroll);
+}
+
+export function destroy() {
+  if (!s) return;
+  window.removeEventListener('scroll', s.onScroll);
+  window.removeEventListener('resize', s.onScroll);
+  cancelAnimationFrame(s.tick);
+  s.abort?.abort();
+  s.ac.abort();
+  s.approachAc?.abort();
+  s.approachIo?.disconnect();
+  s.io?.disconnect();
+  s = null;
+}
+
+export function updateLanguage(lang) {
+  if (!s) return;
+  const d = s.data;
+  const title = s.ctx.t('about.title');
+  s.tunnelTitle.setAttribute('aria-label', title);
+  s.tunnelTitle.querySelector('.acerca-tunnel__ghost').textContent = title;
+  if (s.titleTyped || s.titleLive.textContent) s.titleLive.textContent = title;
+  s.tabs.forEach((tab, i) => { tab.querySelector('.acerca-tab__label').textContent = tr(d.intereses[i].label, lang); });
+  s.tablist.setAttribute('aria-label', s.ctx.t('about.interestsLabel'));
+  s.ghosts.forEach((g, i) => { g.textContent = tr(d.intereses[i].texto, lang); });
+  s.blocks.forEach((b, i) => {
+    const text = b.querySelector('.acerca-more p');
+    if (text) text.textContent = tr(d.intereses[i].enlace.texto, lang);
+  });
+  s.approachAc.abort();
+  s.paragraphs.forEach(p => {
+    p.ghost.textContent = tr(d.bloques[p.key], lang);
+    if (s.approachStarted) p.live.textContent = p.ghost.textContent;
+  });
+  if (!s.approachStarted) s.approachAc = new AbortController();
+  s.tunnelImgs.forEach((img, i) => { img.alt = tr(d.tunnel[i].alt, lang); });
+  if (s.active >= 0) selectInterest(s.active, { animate: false });
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="currentColor">
+  <!-- proxdecay: an open book (a library, published on PyPI). The text lines on the right page get
+       shorter line by line, a quiet nod to the decay with distance. Bookmark ribbon on top. -->
+  <path d="M8 34 L8 98 C28 93 46 95 60 103 C74 95 92 93 112 98 L112 34 L106 34 L106 30 L60 40 L14 30 L14 34 Z"/>
+  <g stroke="var(--icon-bg, #f6f3ec)" stroke-width="3" stroke-linejoin="round">
+    <path d="M60 36 C48 27 31 24 15 27 L15 90 C31 87 48 89 60 98 Z"/>
+    <path d="M60 36 C72 27 89 24 105 27 L105 90 C89 87 72 89 60 98 Z"/>
+  </g>
+  <g fill="none" stroke="var(--icon-bg, #f6f3ec)" stroke-width="2.6" stroke-linecap="round">
+    <path d="M23 40 C33 38 43 39 52 44"/>
+    <path d="M23 51 C33 49 43 50 52 55"/>
+    <path d="M23 62 C33 60 43 61 52 66"/>
+    <path d="M23 73 C33 71 43 72 52 77"/>
+    <path d="M68 44 C74 40.5 81 39 88 39"/>
+    <path d="M68 55 C73 52 78 51 83 50.5"/>
+    <path d="M68 66 C71 64.5 74 63.6 77 63"/>
+    <path d="M68 77 C69.5 76.4 71 76 72.5 75.6"/>
+  </g>
+  <path d="M94 16 L103 16 L103 44 L98.5 39.5 L94 44 Z" stroke="var(--icon-bg, #f6f3ec)" stroke-width="2.4" stroke-linejoin="round"/>
+</svg>

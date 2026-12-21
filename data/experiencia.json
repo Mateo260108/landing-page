@@ -1,0 +1,220 @@
+{
+  "meta": {
+    "notes": "format: terminal | table | json | pipeline_log | cli_log | agent_trace. Cualquier texto puede ser string o { en, es }."
+  },
+  "items": [
+    {
+      "id": "python",
+      "title": "Python",
+      "format": "terminal",
+      "glyph": "py",
+      "icon": "python",
+      "window": "experience.py",
+      "command": "def experience_python():\n    return experience[\"Python\"]\n\nif __name__ == \"__main__\":\n    print(experience_python())",
+      "output": {
+        "text": {
+          "es": "Conocimientos de Python a un nivel intermedio. He trabajado con el lenguaje en diferentes proyectos como backend para una interfaz local, siendo esta pieza la que unifica los distintos campos dentro de cada proyecto (SQLite, APIs, automatización…). También he creado librerías públicas personalizadas (proxdecay) para reducir el tamaño del código y mejorar la reutilización en uno de mis proyectos.",
+          "en": "Intermediate-level Python. I have used the language across several projects as the backend for a local interface, where it is the piece that ties together the different fields inside each project (SQLite, APIs, automation…). I have also published my own public libraries (proxdecay) to shrink the code and improve reuse in one of my projects."
+        }
+      }
+    },
+    {
+      "id": "sql",
+      "title": "SQL/SQLite",
+      "format": "table",
+      "glyph": "db",
+      "icon": "sqlite",
+      "window": "sqlite3 fields.db",
+      "command": "SELECT Name, Description\nFROM Fields\nWHERE Name = 'SQL/SQLite';",
+      "output": {
+        "columns": [
+          "Name",
+          "Description"
+        ],
+        "rows": [
+          {
+            "Name": "SQL/SQLite",
+            "Description": {
+              "es": "Nivel avanzado de SQL: manejo de bases de datos cambiantes dentro de proyectos usando sqlite3 en Python, diseño de esquemas relacionales, consultas de filtrado y agregación, y almacenamiento local persistente.",
+              "en": "Advanced SQL: handling evolving databases inside projects with sqlite3 in Python, relational schema design, filtering and aggregation queries, and persistent local storage."
+            }
+          }
+        ],
+        "footer": "1 row in set"
+      }
+    },
+    {
+      "id": "apis",
+      "title": {
+        "es": "Gestión de APIs",
+        "en": "API handling"
+      },
+      "format": "json",
+      "glyph": "{ }",
+      "window": "pull_api.py",
+      "command": "import requests\n\ndef pull_api_experience(url, query, headers):\n    try:\n        response = requests.post(url, data={\"data\": query}, headers=headers, timeout=30)\n        if response.status_code == 200:\n            return response.json()\n        return {\"error\": f\"HTTP {response.status_code}\"}\n    except (requests.exceptions.RequestException, ValueError) as e:\n        return {\"error\": f\"Request error from {url} ({type(e).__name__})\"}\n\nif __name__ == \"__main__\":\n    from config import url1, query1, headers1\n    print(pull_api_experience(url1, query1, headers1))",
+      "output": {
+        "data": {
+          "es": {
+            "level": "basic-intermediate",
+            "apis_used": [
+              "OpenStreetMap (Overpass API) - extracción de datos geográficos",
+              "Gmail API - automatización de correos"
+            ],
+            "practices": [
+              "manejo de excepciones y timeouts",
+              "uso de cabeceras de autenticación",
+              "parseo y validación de respuestas JSON"
+            ]
+          },
+          "en": {
+            "level": "basic-intermediate",
+            "apis_used": [
+              "OpenStreetMap (Overpass API) - geographic data extraction",
+              "Gmail API - email automation"
+            ],
+            "practices": [
+              "exception and timeout handling",
+              "authentication headers",
+              "parsing and validating JSON responses"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "pipelines",
+      "title": {
+        "es": "Gestión de pipelines",
+        "en": "Pipeline management"
+      },
+      "format": "pipeline_log",
+      "glyph": ">>>",
+      "window": "zsh — pipeline",
+      "command": "$ pipeline run --stages plan,build,test,tag,docs --summary",
+      "output": {
+        "steps": [
+          {
+            "status": "OK",
+            "name": "plan",
+            "text": {
+              "es": "Carga dividida en partes equivalentes mediante plan de trabajo",
+              "en": "Workload split into equal parts through a work plan"
+            }
+          },
+          {
+            "status": "OK",
+            "name": "build",
+            "text": {
+              "es": "Organización modular por carpetas y flujo de ejecución",
+              "en": "Modular layout by folders and execution flow"
+            }
+          },
+          {
+            "status": "OK",
+            "name": "test",
+            "text": {
+              "es": "Revisión y optimización del output en cada etapa",
+              "en": "Output reviewed and optimised at every stage"
+            }
+          },
+          {
+            "status": "OK",
+            "name": "tag",
+            "text": {
+              "es": "Versionado mediante tags y actualizaciones específicas",
+              "en": "Versioning with tags and focused updates"
+            }
+          },
+          {
+            "status": "OK",
+            "name": "docs",
+            "text": {
+              "es": "README generado para que el usuario no se pierda",
+              "en": "README written so users never get lost"
+            }
+          }
+        ],
+        "summaryLabel": {
+          "es": "Resumen",
+          "en": "Summary"
+        },
+        "summary": {
+          "es": "Los diferentes proyectos que he ido creando me han enseñado a optimizar el flujo de trabajo y organizar todo según su flujo de ejecución, con estructura clara, tags por versión y documentación en cada repositorio.",
+          "en": "The projects I have built taught me to optimise my workflow and organise everything around its execution flow, with a clear structure, tags for each version and documentation in every repository."
+        }
+      }
+    },
+    {
+      "id": "git",
+      "title": "Git/GitHub",
+      "format": "cli_log",
+      "glyph": "git",
+      "icon": "git",
+      "window": "zsh — git",
+      "command": "$ git show --stat --format=\"%s\" HEAD",
+      "output": {
+        "text": {
+          "es": "Control de versiones y publicación de proyectos en GitHub\n\n Uso habitual de Git/GitHub con commits descriptivos, ramas para pruebas\n o mejoras y tags en cada versión estable, manteniendo siempre un README\n claro para facilitar la revisión y el despliegue de cada repositorio.",
+          "en": "Version control and publishing projects on GitHub\n\n Everyday use of Git/GitHub with descriptive commits, branches for tests\n or improvements and tags on every stable release, always keeping a clear\n README to make each repository easy to review and deploy."
+        }
+      }
+    },
+    {
+      "id": "agents",
+      "title": {
+        "es": "Gestión de agentes y optimización de flujos",
+        "en": "Agents & workflow optimisation"
+      },
+      "format": "agent_trace",
+      "glyph": "llm",
+      "window": "zsh — agent-flow",
+      "command": "$ agent-flow --models multi --mode structured --report",
+      "output": {
+        "steps": [
+          {
+            "status": "OK",
+            "name": {
+              "es": "Modelos",
+              "en": "Models"
+            },
+            "text": {
+              "es": "múltiples LLMs coordinados según tarea",
+              "en": "several LLMs coordinated per task"
+            }
+          },
+          {
+            "status": "OK",
+            "name": {
+              "es": "Método",
+              "en": "Method"
+            },
+            "text": {
+              "es": "contexto, especificaciones y arquitectura modular",
+              "en": "context, specifications and modular architecture"
+            }
+          },
+          {
+            "status": "OK",
+            "name": {
+              "es": "Caso práctico",
+              "en": "Case study"
+            },
+            "text": {
+              "es": "3 interfaces frontend completas y funcionales\ncreadas sin conocimientos previos de HTML, CSS ni JavaScript",
+              "en": "3 complete, working frontend interfaces\nbuilt with no prior knowledge of HTML, CSS or JavaScript"
+            }
+          }
+        ],
+        "summaryLabel": {
+          "es": "Resumen",
+          "en": "Summary"
+        },
+        "summary": {
+          "es": "Sé trabajar con distintos LLMs e implementarlos de manera estructurada en flujos de desarrollo, encargándome de la dirección, el contexto y la validación de cada entrega.",
+          "en": "I know how to work with different LLMs and bring them into development workflows in a structured way, taking charge of the direction, the context and the validation of every delivery."
+        }
+      }
+    }
+  ]
+}

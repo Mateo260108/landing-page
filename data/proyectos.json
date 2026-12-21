@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "schemaVersion": "1.2",
+    "notes": "Sin fecha, estado ni tags. Textos en { en, es }. Iconos en assets/svg/projects/."
+  },
+  "projects": [
+    {
+      "id": "businessfinder",
+      "title": "BusinessFinder",
+      "version": "2.1.0",
+      "repoUrl": "https://github.com/Mateo260108/BusinessFinder",
+      "icon": "assets/svg/projects/businessfinder.svg",
+      "shortSummary": {
+        "es": "A partir de un sector y un área de búsqueda proporcionada por el usuario, devuelve una lista de resultados con diversos campos.",
+        "en": "Given a sector and a search area chosen by the user, it returns a list of results with several fields."
+      },
+      "fullDescription": {
+        "es": "Herramienta creada para localizar contactos profesionales en gran cantidad a partir de un país, un área administrativa y uno o varios sectores. Combina la extracción de datos geográficos desde la API de OpenStreetMap (Overpass QL) con un web scraping ligero y multihilo para obtener teléfonos, correos y redes sociales, traducción automática de palabras clave mediante MyMemory con caché en SQLite, agrupación de cadenas en JSON y clasificación espacial mediante proxdecay (s_global y s_local). En su v2 añade una interfaz web local con FastAPI en 5 idiomas (EN, ES, FR, IT, DE), barra de progreso por fases y descarga de resultados en CSV (separado por tabuladores, con opción de excluir campos vacíos) y JSON de cadenas.",
+        "en": "A tool built to find professional contacts at scale from a country, an administrative area and one or more sectors. It combines geographic data extraction from the OpenStreetMap API (Overpass QL) with light, multithreaded web scraping to collect phone numbers, emails and social profiles, automatic keyword translation through MyMemory with an SQLite cache, grouping of chains in JSON and spatial classification with proxdecay (s_global and s_local). Version 2 adds a local FastAPI web interface in 5 languages (EN, ES, FR, IT, DE), a phase-by-phase progress bar and result downloads as CSV (tab-separated, with an option to drop empty fields) plus a JSON of chains."
+      }
+    },
+    {
+      "id": "proxdecay",
+      "title": "proxdecay",
+      "version": "0.3.0",
+      "repoUrl": "https://github.com/Mateo260108/proxdecay",
+      "icon": "assets/svg/projects/proxdecay.svg",
+      "shortSummary": {
+        "es": "Librería pública en PyPI. Mide distancias entre puntos con latitud y longitud, y es capaz de medir concentración y dispersión de puntos.",
+        "en": "Public library on PyPI. It measures distances between latitude/longitude points and can measure how concentrated or dispersed they are."
+      },
+      "fullDescription": {
+        "es": "Librería de Python publicada en PyPI que mide la concentración y dispersión espacial entre coordenadas (latitud, longitud) usando la distancia de Haversine y una función de decaimiento exponencial gaussiano. Incluye las funciones haversine, gaussian, score, batch_score, radius, weight (escala logarítmica), poi_distances (distancia al punto de interés más cercano por tipo, ordenada de menor a mayor) y geo_features. Esta última genera una ventana de contexto comparando λ_local y λ_global para clasificar cada lugar en cuatro fases: concentración generalizada, dispersión local en entorno concentrado, concentración local en entorno disperso y dispersión generalizada.",
+        "en": "A Python library published on PyPI that measures spatial concentration and dispersion between coordinates (latitude, longitude) using the Haversine distance and a Gaussian exponential decay function. It includes haversine, gaussian, score, batch_score, radius, weight (log scale), poi_distances (distance to the nearest point of interest of each type, sorted from nearest to farthest) and geo_features. The latter builds a context window comparing λ_local and λ_global to classify each place into four phases: general concentration, local dispersion in a concentrated area, local concentration in a dispersed area and general dispersion."
+      }
+    },
+    {
+      "id": "80-20study",
+      "title": "80-20study",
+      "version": "1.0.0",
+      "repoUrl": "https://github.com/Mateo260108/80-20study",
+      "icon": "assets/svg/projects/80-20study.svg",
+      "shortSummary": {
+        "es": "Herramienta basada en el principio de Pareto para optimizar temario y maximizar resultados con el menor tiempo posible.",
+        "en": "A tool based on the Pareto principle to trim a syllabus and get the best results in the least time."
+      },
+      "fullDescription": {
+        "es": "Aplicación web local (FastAPI + SQLite + frontend en HTML, CSS y JS sin compilación) diseñada para optimizar el estudio a partir del principio de Pareto. Permite subir el índice de una asignatura (con soporte para sinónimos, exclusiones y prerrequisitos) junto con exámenes anteriores en PDF, imagen o texto. Lee los exámenes mediante capa de texto o Tesseract OCR, separa y pondera los ejercicios según su puntuación y antigüedad (decaimiento exponencial por año) y busca las apariciones de cada concepto. Ofrece una gráfica de Pareto interactiva con dos deslizadores enlazados (porcentaje/horas de temario vs. resultado esperado), ordenación por prioridad o con prerrequisitos incluidos y exportación de un índice reducido listo para reutilizar.",
+        "en": "A local web app (FastAPI + SQLite + a build-free HTML, CSS and JS frontend) designed to optimise studying with the Pareto principle. You upload a subject's index (with support for synonyms, exclusions and prerequisites) together with past exams as PDF, image or text. It reads the exams through their text layer or Tesseract OCR, splits and weights each exercise by its score and age (exponential decay per year) and finds where every concept appears. It offers an interactive Pareto chart with two linked sliders (percentage/hours of syllabus vs. expected result), sorting by priority or with prerequisites included, and export of a reduced index ready to reuse."
+      }
+    }
+  ]
+}

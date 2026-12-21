@@ -1,0 +1,8 @@
+{
+  "learning": {
+    "name": "Excel",
+    "icon": "excel",
+    "note": { "en": "Formulas, pivot tables and data modelling.", "es": "Fórmulas, tablas dinámicas y modelado de datos." },
+    "url": "https://support.microsoft.com/excel"
+  }
+}

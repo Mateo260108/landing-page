@@ -1,0 +1,92 @@
+import { reducedMotion } from './utils.js';
+
+const ROUTES = ['home', 'about', 'projects', 'experience', 'contact'];
+
+/* Staggered entrance for every [data-reveal] element inside `root`. */
+export function reveal(root, cfg, { delay = 0 } = {}) {
+  const items = [...root.querySelectorAll('[data-reveal]')].filter(n => !n.dataset.revealed);
+  items.forEach((n, i) => {
+    n.dataset.revealed = '1';
+    if (reducedMotion()) return;
+    const fadeOnly = n.dataset.reveal === 'fade';
+    n.animate([
+      { opacity: 0, filter: 'blur(6px)', ...(fadeOnly ? {} : { transform: `translateY(${cfg.revealDistance}px)` }) },
+      { opacity: 1, filter: 'blur(0)', ...(fadeOnly ? {} : { transform: 'none' }) }
+    ], { duration: cfg.reveal, delay: delay + i * cfg.revealStagger, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+  });
+}
+
+function moveIndicator(animate = true) {
+  const nav = document.querySelector('.site-nav');
+  const ind = nav?.querySelector('.site-nav__indicator');
+  if (!ind) return;
+  const active = nav.querySelector('a[aria-current="page"]');
+  if (!active) { ind.style.opacity = '0'; return; }
+  const nr = nav.getBoundingClientRect(), ar = active.getBoundingClientRect();
+  ind.style.transition = animate ? '' : 'none';
+  ind.style.opacity = '1';
+  ind.style.width = `${ar.width}px`;
+  ind.style.transform = `translateX(${ar.left - nr.left + nav.scrollLeft}px)`;
+}
+
+export function createRouter({ modules, ctx }) {
+  let current = null;
+  let busy = Promise.resolve();
+  const cfg = ctx.config.transitions;
+
+  const parse = () => {
+    const name = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
+    return ROUTES.includes(name) ? name : 'home';
+  };
+
+  async function go() {
+    const next = parse();
+    if (next === current) return;
+    const prev = current;
+    current = next;
+    document.body.dataset.route = next;
+
+    document.querySelectorAll('.site-nav a').forEach(a => {
+      if (a.dataset.route === next) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    moveIndicator(!!prev);
+    document.querySelector('.site-sig')?.setAttribute('tabindex', next === 'home' ? '-1' : '0');
+
+    if (prev) {
+      const old = document.getElementById(`view-${prev}`);
+      if (!reducedMotion()) {
+        await old.animate([
+          { opacity: 1, transform: 'none', filter: 'blur(0)' },
+          { opacity: 0, transform: 'translateY(-10px) scale(.99)', filter: 'blur(6px)' }
+        ], { duration: cfg.viewOut, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished.catch(() => {});
+      }
+      modules[prev]?.destroy?.();
+      old.getAnimations().forEach(a => a.cancel());
+      old.innerHTML = '';
+      if (current !== next) return;
+    }
+    document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== `view-${next}`; });
+    const view = document.getElementById(`view-${next}`);
+    window.scrollTo(0, 0);
+
+    await modules[next]?.init({ ...ctx, root: view });
+    if (!prev && ctx.firstReveal) await ctx.firstReveal;
+    if (current === next) reveal(view, cfg);
+  }
+
+  const queue = () => { busy = busy.then(go); return busy; };
+
+  return {
+    start() {
+      window.addEventListener('hashchange', queue);
+      window.addEventListener('resize', () => moveIndicator(false));
+      document.fonts?.ready.then(() => moveIndicator(false));
+      return queue();
+    },
+    current: () => current,
+    module: () => modules[current],
+    reveal: root => reveal(root, cfg),
+    moveIndicator
+  };
+}

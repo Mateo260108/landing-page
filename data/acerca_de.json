@@ -1,0 +1,131 @@
+{
+  "tunnel": [
+    {
+      "src": "assets/img/tunel-tres-coches.webp",
+      "aspectRatio": "16/9",
+      "alt": {
+        "en": "Three GT4 cars racing at dusk",
+        "es": "Tres GT4 en pista al atardecer"
+      }
+    },
+    {
+      "src": "assets/img/tunel-renault.webp",
+      "aspectRatio": "3/2",
+      "alt": {
+        "en": "A classic Renault 4 parked on a cobbled street",
+        "es": "Un Renault 4 clásico en una calle empedrada"
+      }
+    },
+    {
+      "src": "assets/img/tunel-box.webp",
+      "aspectRatio": "2/3",
+      "alt": {
+        "en": "Yellow Mercedes-AMG GT3 in the Winward Racing garage",
+        "es": "Mercedes-AMG GT3 amarillo en el box de Winward Racing"
+      }
+    },
+    {
+      "src": "assets/img/tunel-parada.webp",
+      "aspectRatio": "3/2",
+      "alt": {
+        "en": "Bus stop between two orange trees",
+        "es": "Parada de autobús entre dos naranjos"
+      }
+    },
+    {
+      "src": "assets/img/tunel-plaza.webp",
+      "aspectRatio": "2/3",
+      "alt": {
+        "en": "Street lamp in a sunlit square",
+        "es": "Farola en una plaza soleada"
+      }
+    },
+    {
+      "src": "assets/img/tunel-dos-coches.webp",
+      "aspectRatio": "16/9",
+      "alt": {
+        "en": "Panning shot of two GT4 cars on the main straight",
+        "es": "Barrido de dos GT4 en la recta principal"
+      }
+    }
+  ],
+  "intro": {
+    "imagen": {
+      "src": "assets/img/retrato.webp",
+      "aspectRatio": "3/4",
+      "alt": {
+        "en": "Portrait",
+        "es": "Retrato"
+      }
+    }
+  },
+  "intereses": [
+    {
+      "id": "automovilismo",
+      "icon": "assets/svg/ui/volante.svg",
+      "label": {
+        "es": "Automovilismo",
+        "en": "Motorsport"
+      },
+      "texto": {
+        "es": "Principalmente interesado en el GT World Challenge y la NLS. Los campeonatos con GT3 son, para mí, los más disfrutables por la acción «pura» en pista (más allá del BoP) y porque permiten ver coches de carretera convertidos en máquinas de competición. La ingeniería que hay detrás de estos vehículos es algo que admiro, y fue uno de los motivos que me inspiró a estudiar ingeniería mecánica: entender mejor su funcionamiento y comprenderlos en profundidad.",
+        "en": "Mainly into the GT World Challenge and the NLS. To me, GT3 championships are the most enjoyable: the on-track action is \"pure\" (BoP aside) and you get to see road cars turned into racing machines. I admire the engineering behind these cars, and it was one of the reasons I chose to study mechanical engineering: to understand how they work, in depth."
+      }
+    },
+    {
+      "id": "programacion",
+      "icon": "assets/svg/ui/codigo.svg",
+      "label": {
+        "es": "Programación",
+        "en": "Programming"
+      },
+      "texto": {
+        "es": "Enfocado en backend. Considero que es la parte más importante de un programa o aplicación, porque sin lógica detrás de una interfaz, ¿cómo puede llegar a funcionar? A la hora de programar priorizo la modularidad, la limpieza del código y su optimización. Los programas que hago también cubren necesidades reales, o al menos, mis necesidades. Así fue con mis tres primeros proyectos: cada uno cubrió una necesidad que tenía en ese momento. A medida que aprendo nuevas tecnologías, las aplico a mis proyectos anteriores para darles más profundidad, optimizarlos o crear proyectos nuevos que antes no era capaz de hacer.",
+        "en": "Focused on the backend. I believe it is the most important part of any program or app: without logic behind an interface, how could it ever work? When I code I prioritise modularity, clean code and optimisation. The programs I build also meet real needs, or at least my own. That was the case with my first three projects, each one solving a need I had at the time. As I learn new technologies, I bring them back to my earlier projects to give them more depth, optimise them, or build new projects I couldn't have built before."
+      }
+    },
+    {
+      "id": "fotografia",
+      "icon": "assets/svg/ui/camara.svg",
+      "label": {
+        "es": "Fotografía",
+        "en": "Photography"
+      },
+      "texto": {
+        "es": "Me tomo la fotografía como un hobby más que como algo con lo que ganar dinero. Empecé por gusto y, aunque he hecho algún encargo particular en el pasado, es algo que elijo mantener como ocio. De momento sigo buscando mi identidad como fotógrafo, aunque hay rasgos generales que intento buscar: fotos solitarias o con poca gente, de arquitectura o de situaciones cotidianas, con un solo individuo o un único elemento como sujeto. Y ahora intento, además, contar una historia con cada imagen.",
+        "en": "Photography is a hobby for me rather than a way to make money. I started purely for fun and, although I have taken the odd private commission, I choose to keep it as leisure. I am still looking for my identity as a photographer, but there are a few traits I aim for: lonely scenes or few people, architecture or everyday moments, with a single person or a single element as the subject. And now I also try to tell a story with every image."
+      },
+      "enlace": {
+        "texto": {
+          "es": "Si quieres, échale un vistazo a mi perfil:",
+          "en": "If you like, take a look at my profile:"
+        },
+        "label": "VSCO",
+        "icon": "assets/svg/ui/vsco.svg",
+        "href": "https://vsco.co/mateoohk"
+      }
+    },
+    {
+      "id": "finanzas",
+      "icon": "assets/svg/ui/grafica.svg",
+      "label": {
+        "es": "Finanzas",
+        "en": "Finance"
+      },
+      "texto": {
+        "es": "Hace varios años que me interesé por los mercados financieros y el flujo del dinero en la economía. Tras mucho tiempo atrapado en el humo de la industria del trading, decidí buscar de otra manera y confiar más en personas con resultados probados. Así acabé encontrando al grupo World Class Edge y a sus integrantes, que explican las mecánicas del mercado desde un punto de vista más fundamental y con bases que tienen sentido real: informes COT, comparación de los tipos de interés de los bonos a distintos plazos, order flow…",
+        "en": "Several years ago I became interested in financial markets and how money flows through the economy. After a long time stuck in the smoke of the trading industry, I decided to look elsewhere and trust people with proven results. That is how I found the World Class Edge group and its members, who explain market mechanics from a more fundamental point of view, on foundations that actually make sense: COT reports, comparing bond yields across maturities, order flow…"
+      }
+    }
+  ],
+  "bloques": {
+    "filosofia": {
+      "es": "A la hora de trabajar soy una persona metódica y organizada. Antes de empezar cualquier proyecto, me gusta definir con precisión los objetivos y diseñar la arquitectura base de antemano. Después planifico el desarrollo por versiones, repartiendo la carga de forma equilibrada en cada iteración. Priorizo siempre construir un Producto Mínimo Viable (MVP) cuanto antes, para poder validar resultados reales desde el principio y decidir con criterio qué pulir en las siguientes versiones.",
+      "en": "When I work I am methodical and organised. Before starting any project I like to define the goals precisely and design the base architecture in advance. Then I plan development by versions, spreading the workload evenly across each iteration. I always prioritise building a Minimum Viable Product (MVP) as early as possible, so I can validate real results from the start and decide with good judgement what to polish in the next versions."
+    },
+    "aptitudes": {
+      "es": "Me considero una persona con bastante iniciativa tanto en el trabajo como en el día a día. Cuando no hay referencias claras o el camino habitual no encaja, busco alternativas y soluciones creativas hasta dar con la forma de resolver el problema.",
+      "en": "I consider myself someone with plenty of initiative, both at work and in everyday life. When there are no clear references or the usual path does not fit, I look for alternatives and creative solutions until I find a way to solve the problem."
+    }
+  }
+}

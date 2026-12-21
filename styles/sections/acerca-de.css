@@ -1,0 +1,162 @@
+.acerca-tunnel { position: relative; }
+.acerca-tunnel__sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.acerca-tunnel__space { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 50%; transform-style: preserve-3d; }
+.acerca-tunnel__img {
+  position: absolute; left: 50%; top: 50%;
+  width: min(46vw, 640px); height: auto; object-fit: cover;
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  will-change: transform, opacity; opacity: 0; backface-visibility: hidden;
+}
+.acerca-tunnel__img--portrait { width: min(27vw, 370px); }
+.acerca-tunnel__titlewrap { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.acerca-tunnel__title {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font-size: clamp(56px, 10vw, 140px); white-space: nowrap; pointer-events: none; z-index: 2;
+}
+/* Ghost reserves the final width; the typed text grows from the left edge of it. */
+.acerca-tunnel__ghost { visibility: hidden; }
+.acerca-tunnel__type { position: absolute; left: 0; top: 0; }
+.acerca-caret {
+  display: inline-block; width: .075em; height: .8em; margin-left: .07em; vertical-align: -.02em;
+  background: currentColor; animation: acerca-caret 1.05s steps(1) infinite;
+}
+@keyframes acerca-caret { 50% { opacity: 0; } }
+.acerca-tunnel__hint {
+  position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); z-index: 2;
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2);
+}
+.acerca-tunnel__hint i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line-strong); animation: acerca-hint 2s var(--ease-in-out) infinite; }
+@keyframes acerca-hint { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
+
+/* Fills the screen at the end of the tunnel so the text starts in the upper third (~20% from the top). */
+.acerca-story { min-height: 100vh; padding-top: max(calc(var(--header-h) + 24px), 20vh); padding-bottom: 22vh; }
+.acerca-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr); gap: clamp(40px, 7vw, 96px); align-items: start; }
+.acerca-heading { font-family: var(--font-display); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; color: var(--text); }
+
+/* Strengths + work philosophy: plain text straight on the page background. */
+.acerca-approach { max-width: 62ch; }
+.acerca-approach p { font-size: 17px; line-height: 1.75; }
+.acerca-approach .acerca-heading { margin-bottom: 28px; }
+.acerca-approach p + p { margin-top: 1.4em; }
+.acerca-typed { display: grid; }
+.acerca-typed > * { grid-area: 1 / 1; }
+.acerca-typed__ghost { visibility: hidden; }
+
+/* Interests: title above a browser-like window; minimised, only the rounded tab bar remains. */
+.acerca-win {
+  --bar: 46px;              /* height of the tab bar (= minimised window) */
+  --tab-r: 14px;            /* corner radius of the active tab and its flares */
+  --win-bar: rgba(214, 208, 195, .42);
+  --win-tab: rgba(255, 253, 248, .82);
+  margin-top: clamp(96px, 18vh, 180px); max-width: 860px;
+}
+[data-theme='dark'] .acerca-win { --win-bar: rgba(26, 26, 26, .6); --win-tab: rgba(50, 50, 48, .62); }
+.acerca-win .acerca-heading { margin-bottom: 20px; }
+.acerca-win__box {
+  overflow: hidden; background: var(--win-bar); border-radius: calc(var(--bar) / 2); box-shadow: var(--shadow);
+  transition: box-shadow var(--win) var(--ease-out), border-color var(--dur);
+}
+.acerca-win__box:hover { border-color: var(--line-strong); }
+.acerca-win.is-open .acerca-win__box { box-shadow: var(--shadow-lg); }
+.acerca-win__bar { height: var(--bar); display: flex; align-items: stretch; justify-content: space-between; gap: 12px; padding: 0 12px 0 var(--tab-r); cursor: pointer; }
+.acerca-win__ctrls { display: flex; align-items: center; gap: 4px; flex: none; }
+.acerca-win__ctl {
+  position: relative; width: 28px; height: 28px; border-radius: 50%; color: var(--text);
+  transition: color var(--dur), background-color var(--dur-fast), transform var(--dur) var(--ease-spring);
+}
+.acerca-win__ctl[aria-disabled='true'] { color: var(--text-3); opacity: .6; cursor: default; }
+.acerca-win__ctl[aria-disabled='false']:hover { background: var(--surface-dark); transform: scale(1.08); }
+.acerca-win__ctl::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.acerca-win__ctl--min::before { width: 11px; height: 1.5px; background: currentColor; border-radius: 1px; }
+.acerca-win__ctl--max::before { width: 10px; height: 10px; border: 1.5px solid currentColor; border-radius: 3px; }
+.acerca-win__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--win) var(--ease-out); }
+.acerca-win.is-open .acerca-win__body { grid-template-rows: 1fr; }
+.acerca-win__inner { min-height: 0; overflow: hidden; background: var(--win-tab); }
+
+/* Postage stamps: perforated edge via mask (holes along the border), paper margin, random tilt. */
+.acerca-stamp-wrap { rotate: var(--tilt, 0deg); filter: drop-shadow(0 8px 16px rgba(28, 27, 25, .14)); }
+[data-theme='dark'] .acerca-stamp-wrap { filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .5)); }
+.acerca-stamp {
+  --r: 5px;
+  position: relative; margin: 0; padding: calc(var(--r) * 2.6); background: #faf7f0;
+  will-change: transform, clip-path;
+  -webkit-mask:
+    radial-gradient(var(--r), #0000 97%, #000) round calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - var(--r) * 3) calc(100% - var(--r) * 3);
+  mask:
+    radial-gradient(var(--r), #0000 97%, #000) round calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - var(--r) * 3) calc(100% - var(--r) * 3);
+}
+.acerca-stamp__pic { width: 100%; height: 100%; overflow: hidden; background: var(--bg-3); }
+.acerca-stamp__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.acerca-portrait-wrap { position: sticky; top: calc(var(--header-h) + 48px); justify-self: center; width: min(100%, 290px); margin-top: 8px; }
+.acerca-portrait.is-crumpled { opacity: 0; }
+
+/* Tabs: --w is an idle tab's width, --wa the active one's, so the active shape slides with a transform. */
+.acerca-tabs { --i: 0; --w: calc(100% / var(--n)); --wa: var(--w); position: relative; flex: 1 1 auto; max-width: 660px; min-width: 0; display: flex; }
+.acerca-tab {
+  position: relative; width: var(--w); min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px;
+  font-size: 14.5px; color: var(--text-2); transition: color var(--dur) var(--ease-out), width var(--dur) var(--ease-out);
+}
+.acerca-tab[aria-selected='true'] { width: var(--wa); }
+.acerca-tab:hover, .acerca-tab[aria-selected='true'] { color: var(--text); }
+.acerca-tab__icon { flex: none; width: 16px; height: 16px; opacity: .75; transition: opacity var(--dur), transform var(--dur) var(--ease-spring); }
+.acerca-tab:hover .acerca-tab__icon, .acerca-tab[aria-selected='true'] .acerca-tab__icon { opacity: 1; }
+.acerca-tab:hover .acerca-tab__icon { transform: scale(1.12); }
+.acerca-tab__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Active tab: a floating pill while minimised, joined to the panel with flared corners when open. */
+.acerca-tabs__active {
+  position: absolute; left: 0; top: 6px; bottom: 6px; width: var(--wa); background: var(--win-tab);
+  border-radius: var(--tab-r); transform: translateX(calc(var(--i) * var(--step, 100%)));
+  transition: transform var(--dur) var(--ease-out), bottom var(--dur) var(--ease-out), border-radius var(--dur) var(--ease-out);
+}
+.acerca-win.is-open .acerca-tabs__active { bottom: 0; border-radius: var(--tab-r) var(--tab-r) 0 0; }
+.acerca-tabs__active::before, .acerca-tabs__active::after {
+  content: ''; position: absolute; bottom: 0; width: var(--tab-r); height: var(--tab-r); opacity: 0; transition: opacity var(--dur-fast);
+}
+.acerca-tabs__active::before { right: 100%; background: radial-gradient(circle at 0 0, #0000 calc(var(--tab-r) - .5px), var(--win-tab) var(--tab-r)); }
+.acerca-tabs__active::after { left: 100%; background: radial-gradient(circle at 100% 0, #0000 calc(var(--tab-r) - .5px), var(--win-tab) var(--tab-r)); }
+.acerca-win.is-open .acerca-tabs__active::before, .acerca-win.is-open .acerca-tabs__active::after { opacity: 1; transition-delay: 160ms; }
+.acerca-tab:focus-visible, .acerca-panel:focus-visible { outline-offset: -4px; border-radius: var(--tab-r); }
+
+.acerca-panel { display: grid; padding: clamp(24px, 3vw, 36px) clamp(20px, 3.4vw, 36px) clamp(28px, 3.4vw, 42px); }
+.acerca-panel > * { grid-area: 1 / 1; align-self: start; font-size: 16px; line-height: 1.75; }
+.acerca-panel__block { visibility: hidden; }
+/* Link line: the sentence rises in once the text has been typed, then the logo follows. */
+.acerca-more { margin-top: 26px; }
+.acerca-more > * { visibility: hidden; opacity: 0; transition: opacity var(--dur-fast) ease, visibility var(--dur-fast); }
+.acerca-panel__block.is-linked .acerca-more > * { visibility: visible; opacity: 1; animation: acerca-more var(--dur-slow) var(--ease-out) backwards; }
+.acerca-panel__block.is-linked .acerca-more > .acerca-more__link { animation-delay: 320ms; }
+@keyframes acerca-more { from { opacity: 0; translate: 0 12px; filter: blur(5px); } }
+.acerca-more > .acerca-more__link {
+  display: inline-grid; margin-top: 12px; border-radius: 50%; color: var(--text-2);
+  transition: opacity var(--dur-fast) ease, visibility var(--dur-fast), color var(--dur), transform var(--dur) var(--ease-spring);
+}
+.acerca-more__link:hover { color: var(--text); transform: scale(1.06); }
+.acerca-more__link svg { width: 44px; height: 44px; }
+.acerca-photo__crease {
+  position: absolute; inset: 0; pointer-events: none; background-size: cover;
+  mix-blend-mode: multiply; opacity: 0;
+}
+
+.acerca-reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease-out) var(--d, 0ms), transform .8s var(--ease-out) var(--d, 0ms); }
+.acerca-reveal.is-visible { opacity: 1; transform: none; }
+
+@media (max-width: 820px) {
+  .acerca-grid { grid-template-columns: 1fr; }
+  .acerca-portrait-wrap { position: relative; top: 0; order: -1; width: min(70%, 260px); }
+  .acerca-tunnel__img { width: 74vw; }
+  .acerca-tunnel__img--portrait { width: 52vw; }
+}
+/* Narrow screens: idle tabs shrink to their icon, like a crowded browser. */
+@media (max-width: 720px) {
+  .acerca-win { --win-idle: 38px; }
+  .acerca-win__bar { gap: 6px; padding-right: 8px; }
+  .acerca-tabs { --w: var(--win-idle); --wa: calc(100% - (var(--n) - 1) * var(--win-idle)); --step: var(--win-idle); }
+  .acerca-tab { padding: 0 6px; gap: 7px; font-size: 14px; }
+  .acerca-tab__label { transition: opacity var(--dur) var(--ease-out); }
+  .acerca-tab:not([aria-selected='true']) { gap: 0; }
+  .acerca-tab:not([aria-selected='true']) .acerca-tab__label { width: 0; opacity: 0; }
+}

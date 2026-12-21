@@ -1,0 +1,395 @@
+import { tr, h, loadSvg, reducedMotion, easeOutCubic, sleep } from '../utils.js';
+
+let s = null;
+
+const norm = a => ((a % 360) + 360) % 360;
+
+function cardContent(p, lang, t) {
+  return [
+    h('div', { class: 'proj-card__text' },
+      h('h2', { class: 'proj-card__title' }, p.title),
+      h('p', { class: 'proj-card__summary' }, tr(p.shortSummary, lang))
+    ),
+    h('div', { class: 'proj-card__foot' },
+      h('span', { class: 'proj-card__version mono' }, `${t('proj.version')}${p.version}`),
+      h('span', { class: 'proj-card__actions' },
+        h('button', { type: 'button', class: 'proj-btn', 'data-action': 'expand' }, t('proj.expand')),
+        h('a', { class: 'proj-gh', href: p.repoUrl, target: '_blank', rel: 'noopener', 'aria-label': `${t('proj.repo')} — ${p.title}`, 'data-action': 'repo' }, s.ghIcon.cloneNode(true))
+      )
+    )
+  ];
+}
+
+async function build() {
+  const { t, getLang, data, config } = s.ctx;
+  const lang = getLang();
+  const projects = data.projects.projects;
+  s.projects = projects;
+  s.ghIcon = await loadSvg('assets/svg/ui/github.svg');
+
+  const copies = Math.max(1, Math.ceil(config.projects.minSlots / Math.max(1, projects.length)));
+  s.slots = [];
+  for (let c = 0; c < copies; c++) projects.forEach((p, i) => s.slots.push({ p, primary: c === 0, idx: i }));
+  s.step = 360 / s.slots.length;
+
+  const ring = h('div', { class: 'proj-ring' });
+  s.cards = s.slots.map((slot, k) => {
+    const inner = h('div', { class: 'proj-card__inner glass' }, ...cardContent(slot.p, lang, t));
+    const card = h('article', { class: 'proj-card', 'data-slot': k, 'aria-hidden': slot.primary ? null : 'true' }, inner);
+    if (!slot.primary) card.querySelectorAll('button, a').forEach(n => n.setAttribute('tabindex', '-1'));
+    ring.append(card);
+    return card;
+  });
+
+  const input = h('input', {
+    class: 'proj-search__input', type: 'search', role: 'combobox', 'aria-expanded': 'false', 'aria-autocomplete': 'list',
+    'aria-controls': 'proj-results', autocomplete: 'off', placeholder: t('proj.search'), 'aria-label': t('proj.searchLabel')
+  });
+  const results = h('ul', { class: 'proj-results glass glass--solid', id: 'proj-results', role: 'listbox', hidden: true });
+  const stage = h('div', { class: 'proj-stage' }, ring);
+
+  s.root.innerHTML = '';
+  s.root.append(h('div', { class: 'proj' },
+    h('div', { class: 'proj-top', 'data-reveal': '' },
+      h('div', { class: 'proj-search' },
+        h('span', { class: 'proj-search__icon', html: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>' }),
+        input, results)
+    ),
+    h('div', { 'data-reveal': '' }, stage),
+    h('p', { class: 'proj-hint mono', 'data-i18n': 'proj.hint', 'data-reveal': '' }, t('proj.hint'))
+  ));
+  Object.assign(s, { ring, stage, input, results });
+  layout();
+  bindStage();
+  bindSearch();
+}
+
+function layout() {
+  const w = s.cards[0]?.offsetWidth || 260;
+  const R = (w / (2 * Math.tan(Math.PI / s.slots.length))) * s.cfg.radiusFactor;
+  s.R = R;
+  s.cards.forEach((c, k) => { c.style.transform = `rotateY(${k * s.step}deg) translateZ(${R}px)`; });
+  render();
+}
+
+function render() {
+  s.ring.style.transform = `translateZ(${-s.R}px) rotateY(${-s.rot}deg)`;
+  s.cards.forEach((c, k) => {
+    let rel = norm(k * s.step - s.rot);
+    if (rel > 180) rel -= 360;
+    const a = Math.abs(rel);
+    const vis = a >= 100 ? 0 : Math.max(0, Math.cos((a * Math.PI) / 180));
+    c.style.opacity = (0.15 + 0.85 * vis).toFixed(3);
+    c.classList.toggle('is-front', a < s.step / 2);
+    c.style.pointerEvents = a < 70 ? '' : 'none';
+  });
+}
+
+function loop(now) {
+  const dt = Math.min(50, now - (s.last || now));
+  s.last = now;
+  const cfg = s.cfg;
+  if (s.mode === 'inertia') {
+    s.rot += s.vel;
+    s.vel *= cfg.friction;
+    if (Math.abs(s.vel) < 0.02) { s.mode = 'idle'; s.idleSince = now; }
+  }
+  if (s.mode === 'idle') {
+    const held = now < (s.holdUntil || 0);
+    const want = !reducedMotion() && !s.hover && !held && now - s.idleSince > cfg.resumeDelay ? 1 : 0;
+    s.auto += (want - s.auto) * Math.min(1, dt / 400);
+    s.rot += cfg.autoSpeed * dt * s.auto;
+  }
+  render();
+  s.raf = requestAnimationFrame(loop);
+}
+
+function bindStage() {
+  const stage = s.stage;
+  let startX = 0, lastX = 0, lastT = 0, pressed = false, moved = false;
+  stage.addEventListener('pointerenter', () => { s.hover = true; });
+  stage.addEventListener('pointerleave', () => { s.hover = false; });
+  stage.addEventListener('pointerdown', e => {
+    if (s.mode === 'locked' || s.mode === 'reading' || e.button !== 0) return;
+    pressed = true; moved = false;
+    startX = lastX = e.clientX; lastT = performance.now();
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!pressed) return;
+    if (!moved && Math.abs(e.clientX - startX) > s.cfg.clickThreshold) {
+      moved = true;
+      s.mode = 'drag';
+      s.vel = 0;
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add('is-dragging');
+    }
+    if (!moved) return;
+    const now = performance.now();
+    const d = -(e.clientX - lastX) * s.cfg.dragFactor;
+    s.rot += d;
+    s.vel = (d / Math.max(1, now - lastT)) * 16;
+    lastX = e.clientX; lastT = now;
+  });
+  const end = e => {
+    if (!pressed) return;
+    pressed = false;
+    stage.classList.remove('is-dragging');
+    if (moved) {
+      if (performance.now() - lastT > 90) s.vel = 0;
+      s.mode = 'inertia';
+      s.idleSince = performance.now();
+    }
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.addEventListener('click', e => {
+    if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; return; }
+    const card = e.target.closest('.proj-card');
+    if (!card) return;
+    if (e.target.closest('[data-action="repo"]')) return;
+    if (e.target.closest('[data-action="expand"]')) open(+card.dataset.slot);
+    else focusCard(+card.dataset.slot);
+  }, true);
+}
+
+function search(q) {
+  const lang = s.ctx.getLang();
+  q = q.trim().toLowerCase();
+  if (!q) return [];
+  return s.projects.filter(p => [p.title, tr(p.shortSummary, lang), tr(p.fullDescription, lang)].some(v => v.toLowerCase().includes(q)))
+    .slice(0, s.cfg.searchLimit);
+}
+
+function bindSearch() {
+  const { input, results } = s;
+  let active = -1, matches = [];
+  const close = () => { results.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; };
+  const paint = () => {
+    const lang = s.ctx.getLang();
+    results.replaceChildren();
+    if (!input.value.trim()) return close();
+    if (!matches.length) {
+      results.append(h('li', { class: 'proj-results__empty', role: 'option', 'aria-disabled': 'true' }, s.ctx.t('proj.noResults')));
+    } else {
+      matches.forEach((p, i) => results.append(h('li', {
+        role: 'option', id: `proj-opt-${p.id}`, 'aria-selected': String(i === active), class: i === active ? 'is-active' : '',
+        onpointerdown: e => { e.preventDefault(); choose(p); }
+      }, h('strong', {}, p.title), h('span', {}, tr(p.shortSummary, lang)))));
+    }
+    results.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    if (active >= 0 && matches[active]) input.setAttribute('aria-activedescendant', `proj-opt-${matches[active].id}`);
+  };
+  const choose = p => {
+    close();
+    input.blur();
+    const slots = s.slots.map((sl, k) => ({ sl, k })).filter(o => o.sl.p.id === p.id);
+    const best = slots.reduce((a, b) => (distTo(b.k) < distTo(a.k) ? b : a));
+    open(best.k);
+  };
+  s.repaintSearch = () => { matches = search(input.value); paint(); };
+  input.addEventListener('input', () => { matches = search(input.value); active = matches.length ? 0 : -1; paint(); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && matches.length) { e.preventDefault(); active = (active + 1) % matches.length; paint(); }
+    else if (e.key === 'ArrowUp' && matches.length) { e.preventDefault(); active = (active - 1 + matches.length) % matches.length; paint(); }
+    else if (e.key === 'Enter' && matches[active]) { e.preventDefault(); choose(matches[active]); }
+    else if (e.key === 'Escape') { close(); }
+  });
+  input.addEventListener('blur', () => setTimeout(close, 120));
+  input.addEventListener('focus', () => { if (input.value) { matches = search(input.value); paint(); } });
+}
+
+function distTo(k) {
+  let d = norm(k * s.step - s.rot);
+  if (d > 180) d -= 360;
+  return Math.abs(d);
+}
+
+function tweenRot(target, duration) {
+  return new Promise(resolve => {
+    const from = s.rot, start = performance.now();
+    s.mode = 'locked';
+    const tick = now => {
+      if (!s) return resolve();
+      const t = Math.min(1, (now - start) / duration);
+      s.rot = from + (target - from) * easeOutCubic(t);
+      if (t < 1) requestAnimationFrame(tick); else resolve();
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/* Click on a card (not on Expand): bring it to the front and hold it there for a few seconds. */
+async function focusCard(k) {
+  if (s.mode === 'locked' || s.mode === 'reading') return;
+  let d = norm(k * s.step - s.rot);
+  if (d > 180) d -= 360;
+  s.auto = 0;
+  await tweenRot(s.rot + d, reducedMotion() ? 1 : s.cfg.brakeDuration);
+  if (!s) return;
+  s.mode = 'idle';
+  s.idleSince = performance.now();
+  s.holdUntil = s.idleSince + s.cfg.holdDuration;
+}
+
+async function open(k) {
+  if (s.mode === 'locked' || s.mode === 'reading') return;
+  const cfg = s.cfg;
+  const rm = reducedMotion();
+  s.openSlot = k;
+  s.returnFocus = s.cards[k].querySelector('[data-action="expand"]');
+
+  let d = norm(k * s.step - s.rot);
+  if (d > 180) d -= 360;
+  await tweenRot(s.rot + d, rm ? 1 : cfg.brakeDuration);
+  if (!s) return;
+  s.mode = 'reading';
+
+  const others = s.cards.filter((_, i) => i !== k).map(c => c.firstChild);
+  const chrome = [s.root.querySelector('.proj-top'), s.root.querySelector('.proj-hint')];
+  const hide = { duration: rm ? 1 : cfg.hideDuration, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' };
+  others.forEach(n => n.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0)', opacity: 0 }], hide));
+  chrome.forEach(n => n.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }], hide));
+  await sleep(rm ? 0 : cfg.hideDuration * 0.7);
+  if (!s) return;
+
+  const card = s.cards[k];
+  const rect = card.firstChild.getBoundingClientRect();
+  const p = s.slots[k].p;
+  const lang = s.ctx.getLang();
+  const t = s.ctx.t;
+
+  const body = h('div', { class: 'proj-reader__body' },
+    h('div', { class: 'proj-reader__head' },
+      h('h2', { class: 'proj-reader__title display', id: 'proj-reader-title' }, p.title),
+      h('span', { class: 'proj-card__version mono' }, `${t('proj.version')}${p.version}`)
+    ),
+    h('p', { class: 'proj-reader__lead' }, tr(p.shortSummary, lang)),
+    h('div', { class: 'proj-reader__text' }, tr(p.fullDescription, lang)),
+    h('a', { class: 'proj-btn proj-btn--repo', href: p.repoUrl, target: '_blank', rel: 'noopener' }, s.ghIcon.cloneNode(true), t('proj.repo'))
+  );
+  const closeBtn = h('button', { type: 'button', class: 'proj-reader__close', 'aria-label': t('proj.close'), onclick: () => close() },
+    h('span', { html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>' }));
+  const sheet = h('div', { class: 'proj-reader__card glass glass--solid' }, ...cardContent(p, lang, t));
+  const reader = h('div', { class: 'proj-reader', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'proj-reader-title' },
+    h('div', { class: 'proj-reader__backdrop', onclick: () => close() }),
+    sheet
+  );
+  document.body.append(reader);
+  card.firstChild.style.visibility = 'hidden';
+
+  const W = Math.min(cfg.readingWidth, innerWidth - 32);
+  const H = Math.min(innerHeight - 120, 900);
+  Object.assign(sheet.style, { width: `${rect.width}px`, height: `${rect.height}px` });
+  const cx = innerWidth / 2, cy = innerHeight / 2 + 20;
+  const dx = rect.left + rect.width / 2 - cx, dy = rect.top + rect.height / 2 - cy;
+  s.reader = { reader, sheet, body, closeBtn, rect, W, H, dx, dy, p };
+
+  const move = sheet.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0,0)' }],
+    { duration: rm ? 1 : cfg.moveDuration, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+  await move.finished.catch(() => {});
+  if (!s) return;
+
+  sheet.querySelectorAll('.proj-card__text, .proj-card__foot').forEach(n =>
+    n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rm ? 1 : 160, fill: 'forwards' }));
+  const grow = sheet.animate([
+    { width: `${rect.width}px`, height: `${rect.height}px` },
+    { width: `${rect.width}px`, height: `${H}px`, offset: 0.55 },
+    { width: `${W}px`, height: `${H}px` }
+  ], { duration: rm ? 1 : cfg.expandDuration, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
+  await grow.finished.catch(() => {});
+  if (!s) return;
+  sheet.replaceChildren(closeBtn, body);
+  sheet.classList.add('is-reading');
+  body.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: rm ? 1 : 360, easing: 'ease-out', fill: 'both' });
+  closeBtn.focus({ preventScroll: true });
+  s.onKey = e => {
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') {
+      const f = [...sheet.querySelectorAll('button, a')];
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+      else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+    }
+  };
+  window.addEventListener('keydown', s.onKey);
+}
+
+async function close() {
+  if (!s?.reader || s.closing) return;
+  s.closing = true;
+  const cfg = s.cfg;
+  const rm = reducedMotion();
+  const { reader, sheet, body, rect, W, H, dx, dy, p } = s.reader;
+  window.removeEventListener('keydown', s.onKey);
+
+  await body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rm ? 1 : 180, fill: 'forwards' }).finished.catch(() => {});
+  sheet.classList.remove('is-reading');
+  const lang = s.ctx.getLang();
+  sheet.replaceChildren(...cardContent(p, lang, s.ctx.t));
+  sheet.getAnimations().forEach(a => a.cancel());
+  const shrink = sheet.animate([
+    { width: `${W}px`, height: `${H}px`, transform: 'translate(0,0)' },
+    { width: `${rect.width}px`, height: `${H}px`, transform: 'translate(0,0)', offset: 0.45 },
+    { width: `${rect.width}px`, height: `${rect.height}px`, transform: 'translate(0,0)' }
+  ], { duration: rm ? 1 : cfg.expandDuration, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
+  sheet.querySelectorAll('.proj-card__text, .proj-card__foot').forEach(n =>
+    n.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: rm ? 1 : cfg.expandDuration }));
+  await shrink.finished.catch(() => {});
+  await sheet.animate([
+    { width: `${rect.width}px`, height: `${rect.height}px`, transform: 'translate(0,0)' },
+    { width: `${rect.width}px`, height: `${rect.height}px`, transform: `translate(${dx}px, ${dy}px)` }
+  ], { duration: rm ? 1 : cfg.moveDuration, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).finished.catch(() => {});
+  if (!s) return;
+
+  const card = s.cards[s.openSlot];
+  card.firstChild.style.visibility = '';
+  reader.remove();
+  const show = { duration: rm ? 1 : cfg.hideDuration, easing: 'cubic-bezier(.25,1,.5,1)' };
+  const reveal = (n, from) => { n.getAnimations().forEach(a => a.cancel()); n.animate([from, { opacity: 1, transform: 'none' }], show); };
+  s.cards.forEach((c, i) => { if (i !== s.openSlot) reveal(c.firstChild, { transform: 'scale(0)', opacity: 0 }); });
+  [s.root.querySelector('.proj-top'), s.root.querySelector('.proj-hint')].forEach(n => reveal(n, { opacity: 0, transform: 'scale(.96)' }));
+  s.reader = null;
+  s.closing = false;
+  s.mode = 'idle';
+  s.idleSince = performance.now();
+  s.returnFocus?.focus({ preventScroll: true });
+}
+
+export async function init(ctx) {
+  s = { ctx, root: ctx.root, cfg: ctx.config.projects, rot: 0, vel: 0, auto: 0, mode: 'idle', idleSince: 0, hover: false };
+  await build();
+  if (!s) return;
+  s.onResize = () => layout();
+  window.addEventListener('resize', s.onResize);
+  s.raf = requestAnimationFrame(loop);
+}
+
+export function destroy() {
+  if (!s) return;
+  cancelAnimationFrame(s.raf);
+  window.removeEventListener('resize', s.onResize);
+  if (s.onKey) window.removeEventListener('keydown', s.onKey);
+  s.reader?.reader.remove();
+  s = null;
+}
+
+export function updateLanguage(lang) {
+  if (!s) return;
+  const t = s.ctx.t;
+  s.cards.forEach((c, k) => {
+    const slot = s.slots[k];
+    c.firstChild.replaceChildren(...cardContent(slot.p, lang, t));
+    if (!slot.primary) c.querySelectorAll('button, a').forEach(n => n.setAttribute('tabindex', '-1'));
+  });
+  s.input.placeholder = t('proj.search');
+  s.input.setAttribute('aria-label', t('proj.searchLabel'));
+  s.repaintSearch?.();
+  if (s.reader && !s.closing) {
+    const p = s.reader.p;
+    const b = s.reader.body;
+    b.querySelector('.proj-reader__lead').textContent = tr(p.shortSummary, lang);
+    b.querySelector('.proj-reader__text').textContent = tr(p.fullDescription, lang);
+    b.querySelector('.proj-btn--repo').lastChild.textContent = t('proj.repo');
+    s.reader.closeBtn.setAttribute('aria-label', t('proj.close'));
+  }
+}

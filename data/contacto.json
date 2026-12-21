@@ -1,0 +1,39 @@
+{
+  "TODO": "Confirmar titular (headline)",
+  "name": "Mateo Hoek",
+  "username": "Mateo260108",
+  "headline": {
+    "en": "Mechanical engineering student · Backend developer",
+    "es": "Estudiante de ingeniería mecánica · Desarrollador backend"
+  },
+  "location": {
+    "en": "Alicante, Spain",
+    "es": "Alicante, España"
+  },
+  "email": "mhoek.contact@gmail.com",
+  "web3formsKey": "5d06bc7a-9c10-410b-806f-00f1f63df095",
+  "links": {
+    "linkedin": "https://www.linkedin.com/in/mateo-hoek-929206276/",
+    "github": "https://github.com/Mateo260108"
+  },
+  "bannerColors": {
+    "linkedin": [
+      "#e0f2fe",
+      "#7dd3fc",
+      "#3b82f6",
+      "#1d4ed8"
+    ],
+    "github": [
+      "#f3f4f6",
+      "#9ca3af",
+      "#4b5563",
+      "#111827"
+    ],
+    "email": [
+      "#fde68a",
+      "#fbbf24",
+      "#fb923c",
+      "#fb7185"
+    ]
+  }
+}

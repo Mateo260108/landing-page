@@ -1,0 +1,139 @@
+.contacto { position: relative; min-height: 100vh; overflow: hidden; }
+.contacto-grid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.contacto-content {
+  position: relative; z-index: 1; min-height: 100vh; max-width: var(--maxw); margin: 0 auto;
+  padding: calc(var(--header-h) + 56px) var(--page-pad) 64px;
+  display: grid; pointer-events: none;
+}
+.contacto-content > * { pointer-events: auto; }
+
+.contacto-dock {
+  list-style: none; margin: 0; padding: 0; align-self: center; justify-self: center;
+  display: flex; gap: clamp(20px, 5vw, 64px); flex-wrap: wrap; justify-content: center;
+}
+.contacto-item { position: relative; }
+.contacto-tile {
+  --size: clamp(110px, 13vw, 156px);
+  position: relative; display: block; width: var(--size); height: var(--size);
+  border-radius: 30px; overflow: hidden; text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur);
+}
+.contacto-tile:hover, .contacto-tile:focus-visible { transform: translateY(-6px) scale(1.03); box-shadow: var(--shadow-lg); }
+.contacto-tile > span { position: absolute; inset: 0; display: grid; place-items: center; }
+.contacto-tile svg { width: 42%; height: 42%; }
+.contacto-tile__mono { background: var(--bg-3); color: var(--text-2); }
+[data-theme='dark'] .contacto-tile__mono { background: #222; }
+.contacto-tile__color {
+  color: #fff;
+  -webkit-mask-image: radial-gradient(circle var(--reveal, 110px) at var(--mx, -999px) var(--my, -999px), #000 35%, transparent 100%);
+  mask-image: radial-gradient(circle var(--reveal, 110px) at var(--mx, -999px) var(--my, -999px), #000 35%, transparent 100%);
+}
+@media (hover: none) { .contacto-tile__color { -webkit-mask-image: none; mask-image: none; opacity: .9; } }
+
+.contacto-preview {
+  position: absolute; left: 50%; bottom: calc(100% + 14px); width: 270px; z-index: 5;
+  border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 10px) scale(.97); transform-origin: 50% 100%;
+  transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out), visibility 0s linear var(--dur);
+}
+.contacto-item:hover .contacto-preview, .contacto-item:focus-within .contacto-preview {
+  opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1);
+  transition: opacity var(--dur) var(--ease-out) 80ms, transform var(--dur) var(--ease-out) 80ms, visibility 0s;
+}
+.contacto-item::after { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; }
+.contacto-preview__banner {
+  height: 64px;
+  background: linear-gradient(135deg, var(--b1, var(--bg-2)), var(--b2, var(--bg-3)) 40%, var(--b3, var(--text-3)) 75%, var(--b4, var(--text-2)));
+  filter: grayscale(1); transition: filter .5s ease;
+}
+.contacto-item:hover .contacto-preview__banner { filter: none; }
+.contacto-preview__body { padding: 0 16px 16px; display: grid; gap: 2px; }
+.contacto-preview__avatar {
+  width: 56px; height: 56px; margin-top: -28px; margin-bottom: 6px; border-radius: 50%;
+  background: var(--bg); border: 3px solid var(--surface-solid); display: grid; place-items: center; padding: 6px; color: var(--text);
+}
+.contacto-preview__avatar svg path { stroke-width: 9; }
+.contacto-preview__body strong { font-weight: 600; font-size: 16px; }
+.contacto-preview__handle { font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }
+.contacto-preview__body p { font-size: 13.5px; color: var(--text-2); line-height: 1.4; margin-top: 6px; }
+.contacto-preview__loc { font-size: 12.5px; color: var(--text-3); }
+.contacto-preview__actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.contacto-chip {
+  height: 30px; padding: 0 12px; border-radius: var(--radius-pill); font-size: 13px; display: inline-flex; align-items: center;
+  border: 1px solid var(--line-strong); text-decoration: none; color: var(--text);
+}
+.contacto-chip--solid { background: var(--invert-bg); color: var(--invert-text); border-color: transparent; }
+.contacto-chip:hover { opacity: .85; }
+
+
+/* GitHub: contribution card */
+.contacto-gh { width: 330px; padding: 16px; display: grid; gap: 14px; text-decoration: none; color: var(--text); background: var(--surface-solid); }
+.contacto-gh__head { display: flex; gap: 12px; align-items: center; }
+.contacto-gh__head strong { display: block; font-weight: 600; font-size: 15.5px; }
+.contacto-gh__count { font-size: 12.5px; color: var(--text-3); }
+.contacto-gh__avatar {
+  width: 42px; height: 42px; flex: none; border-radius: 50%; padding: 5px; display: grid; place-items: center;
+  background: var(--bg); border: 1px solid var(--line); color: var(--text);
+}
+.contacto-gh__avatar svg path { stroke-width: 9; }
+.contacto-gh__grid {
+  display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(7, 1fr); gap: 2px;
+  aspect-ratio: calc(var(--cols) / 7);
+}
+.contacto-gh__grid i { border-radius: 1.5px; background: var(--gh-0); }
+.contacto-gh__grid i[data-l='-1'] { background: transparent; }
+.contacto-gh__grid i[data-l='1'] { background: var(--gh-1); }
+.contacto-gh__grid i[data-l='2'] { background: var(--gh-2); }
+.contacto-gh__grid i[data-l='3'] { background: var(--gh-3); }
+.contacto-gh__grid i[data-l='4'] { background: var(--gh-4); }
+.contacto { --gh-0: #ebe8e1; --gh-1: #c7c3ba; --gh-2: #9a968e; --gh-3: #5e5b55; --gh-4: #1f1e1c; }
+[data-theme='dark'] .contacto { --gh-0: #1f1f1f; --gh-1: #3d3d3b; --gh-2: #6b6a66; --gh-3: #a3a19b; --gh-4: #ecebe7; }
+
+/* Email: terminal composer */
+.contacto-mail { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: calc(var(--header-h) + 24px) 16px 24px; overflow-y: auto; }
+.contacto-mail__backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--bg) 45%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.contacto-mail__win { position: relative; width: min(620px, 100%); overflow: hidden; box-shadow: var(--shadow-lg); transform-origin: 50% 50%; }
+.contacto-mail__win .exp-window__bar { position: relative; }
+.contacto-mail__close { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--text-3); }
+.contacto-mail__close:hover { color: var(--text); background: var(--surface-dark); }
+.contacto-mail__body { padding: 18px 20px 20px; display: grid; gap: 10px; font-family: var(--font-mono); font-size: 13.5px; }
+.contacto-mail__prompt { margin: 0 0 4px; color: var(--text-2); min-height: 1.4em; white-space: pre-wrap; }
+.contacto-mail__row { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 10px; min-height: 30px; }
+.contacto-mail__key { color: var(--text-3); font-size: 12px; text-transform: lowercase; }
+.contacto-mail__key::after { content: ':'; }
+.contacto-mail__msgwrap .contacto-mail__key::after { content: none; }
+.contacto-mail__to { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text); overflow-wrap: anywhere; }
+.contacto-mail__copy, .contacto-mail__chip {
+  font-family: var(--font-mono); font-size: 11.5px; padding: 3px 9px; border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong); color: var(--text-2); transition: background-color var(--dur), color var(--dur), border-color var(--dur);
+}
+.contacto-mail__copy:hover, .contacto-mail__chip:hover { color: var(--text); border-color: var(--text-3); }
+.contacto-mail__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.contacto-mail__chip[aria-checked='true'] { background: var(--invert-bg); color: var(--invert-text); border-color: transparent; }
+.contacto-mail__input, .contacto-mail__msg {
+  width: 100%; border: 0; border-bottom: 1px dashed var(--line-strong); background: transparent; color: var(--text);
+  font: inherit; padding: 4px 0; outline: none; caret-color: var(--text); transition: border-color var(--dur);
+}
+.contacto-mail__input:focus, .contacto-mail__msg:focus { border-bottom: 1px solid var(--text); }
+.contacto-mail__msgwrap { display: grid; gap: 6px; margin-top: 6px; }
+.contacto-mail__msg {
+  resize: vertical; min-height: 120px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; line-height: 1.6;
+  background: var(--surface-dark);
+}
+.contacto-mail__msg:focus { border: 1px solid var(--text-3); }
+.contacto-mail__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.contacto-mail__hint { font-size: 11.5px; color: var(--text-3); }
+.contacto-mail__send {
+  height: 34px; padding: 0 16px; border-radius: var(--radius-pill); background: var(--invert-bg); color: var(--invert-text);
+  font-family: var(--font-mono); font-size: 13px; transition: transform var(--dur) var(--ease-spring), opacity var(--dur);
+}
+.contacto-mail__send:hover { transform: translateY(-1px); }
+.contacto-mail__send:disabled { opacity: .5; }
+.contacto-mail__log { display: grid; gap: 2px; min-height: 0; font-size: 12.5px; color: var(--text-2); }
+.contacto-mail__log b { font-weight: 600; color: var(--text); }
+.contacto-mail__err { color: #c4473a; }
+.contacto-mail__pending { color: var(--text-3); }
+.contacto-mail__fallback { color: var(--text-2); text-underline-offset: 3px; }
+.contacto-mail__fallback:hover { color: var(--text); }
+@media (max-width: 520px) { .contacto-mail__row { grid-template-columns: 1fr; gap: 2px; } }
