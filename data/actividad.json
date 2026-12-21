@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T23:30:44.902Z",
+  "generatedAt": "2026-12-21T23:49:48.307Z",
   "source": "github-action",
   "repo": "Mateo260108/80-20study",
   "repoUrl": "https://github.com/Mateo260108/80-20study",
@@ -8,9 +8,9 @@
   "url": "https://github.com/Mateo260108/80-20study/commit/4cf278232d82b4a5acc8e7210305394884bfc96a",
   "date": "2026-12-21T23:26:51Z",
   "contributions": {
-    "total": 94,
-    "source": "seed: commits locales; la GitHub Action lo sustituye por el calendario real",
-    "from": "2025-12-14",
+    "total": 99,
+    "source": "github-graphql",
+    "from": "2025-12-21",
     "weeks": [
       [
         0,
@@ -430,16 +430,7 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        12,
+        13,
         2,
         14,
         2
@@ -459,11 +450,11 @@
         0,
         6,
         4,
-        4,
+        6,
         0
       ],
       [
-        3,
+        4,
         5,
         0,
         3,
@@ -488,6 +479,15 @@
         0,
         0,
         0
+      ],
+      [
+        0,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null
       ]
     ]
   }
