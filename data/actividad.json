@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-21T23:49:48.307Z",
+  "generatedAt": "2026-12-22T06:48:10.257Z",
   "source": "github-action",
-  "repo": "Mateo260108/80-20study",
-  "repoUrl": "https://github.com/Mateo260108/80-20study",
-  "message": "1.1: Cambio en la interpretación de la gráfica: más limpieza, mejor interpretación. Añadido un filtro de ejercicios",
-  "sha": "4cf278232d82b4a5acc8e7210305394884bfc96a",
-  "url": "https://github.com/Mateo260108/80-20study/commit/4cf278232d82b4a5acc8e7210305394884bfc96a",
-  "date": "2026-12-21T23:26:51Z",
+  "repo": "Mateo260108/landing-page",
+  "repoUrl": "https://github.com/Mateo260108/landing-page",
+  "message": "Optimización con modo de bajos recursos",
+  "sha": "c99b6027a48efff44308bbfb3b1c5ed033da2d88",
+  "url": "https://github.com/Mateo260108/landing-page/commit/c99b6027a48efff44308bbfb3b1c5ed033da2d88",
+  "date": "2026-12-22T00:37:37Z",
   "contributions": {
-    "total": 99,
+    "total": 105,
     "source": "github-graphql",
     "from": "2025-12-21",
     "weeks": [
@@ -483,7 +483,7 @@
       [
         0,
         1,
-        null,
+        6,
         null,
         null,
         null,
