@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="currentColor">
+  <!-- AC_BetterAI: a racing helmet seen from the side, with visor and two stripes. -->
+  <path d="M12 68 C12 38 34 18 63 18 C90 18 108 38 108 64 L108 84 C108 94 101 100 91 100 L66 100 C60 100 56 97 53 92 L49 86 L22 86 C15 86 12 80 12 68 Z"/>
+  <path d="M12 52 L58 52 C65 52 69 56 69 62 C69 69 65 73 58 73 L12 73 Z" fill="var(--icon-bg, #f6f3ec)"/>
+  <path d="M8 56 L57 56 C62 56 65 58 65 62.5 C65 67 62 69 57 69 L8 69 C6 65 6 60 8 56 Z"/>
+  <g fill="none" stroke="var(--icon-bg, #f6f3ec)" stroke-width="3" stroke-linecap="round">
+    <path d="M46 30 C66 25 84 33 94 48"/>
+    <path d="M43 38 C61 33 76 39 85 53"/>
+  </g>
+</svg>

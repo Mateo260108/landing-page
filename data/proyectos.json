@@ -48,6 +48,21 @@
         "es": "Aplicación web local (FastAPI + SQLite + frontend en HTML, CSS y JS sin compilación) diseñada para optimizar el estudio a partir del principio de Pareto. Permite subir el índice de una asignatura (con soporte para sinónimos, exclusiones y prerrequisitos) junto con exámenes anteriores en PDF, imagen o texto. Lee los exámenes mediante capa de texto o Tesseract OCR, separa y pondera los ejercicios según su puntuación y antigüedad (decaimiento exponencial por año) y busca las apariciones de cada concepto. Ofrece una gráfica de Pareto interactiva con dos deslizadores enlazados (porcentaje/horas de temario vs. resultado esperado), ordenación por prioridad o con prerrequisitos incluidos y exportación de un índice reducido listo para reutilizar.",
         "en": "A local web app (FastAPI + SQLite + a build-free HTML, CSS and JS frontend) designed to optimise studying with the Pareto principle. You upload a subject's index (with support for synonyms, exclusions and prerequisites) together with past exams as PDF, image or text. It reads the exams through their text layer or Tesseract OCR, splits and weights each exercise by its score and age (exponential decay per year) and finds where every concept appears. It offers an interactive Pareto chart with two linked sliders (percentage/hours of syllabus vs. expected result), sorting by priority or with prerequisites included, and export of a reduced index ready to reuse."
       }
+    },
+    {
+      "id": "ac-betterai",
+      "title": "AC_BetterAI",
+      "version": "1.0.0",
+      "repoUrl": "https://github.com/Mateo260108/AC_BetterAI",
+      "icon": "assets/svg/projects/ac-betterai.svg",
+      "shortSummary": {
+        "es": "Rivales más humanos para Assetto Corsa: cogen rebufo, eligen cuándo adelantar y se defienden.",
+        "en": "More human rivals for Assetto Corsa: they slipstream, pick when to overtake and defend."
+      },
+      "fullDescription": {
+        "es": "Piloto externo en Python (NumPy) que sustituye a la IA de Assetto Corsa en los coches rivales, solo en carreras offline. Lee y conduce cada coche mediante memoria compartida con una app en Lua que corre dentro del juego, y sirve para cualquier coche y circuito cerrado con línea de IA. Su módulo de táctica decide cuándo seguir, adelantar, ir en paralelo, hacer una contratrazada o defender, y arriesga más cuanto más tiempo pierde detrás de otro. La fuerza y la agresividad se ajustan con los deslizadores de Content Manager. Tiene dos modos: base, que calcula la vuelta a partir de la línea de IA y la física del coche, y entrenado, que prueba cambios de velocidad, frenada, línea y gas en cada curva dentro de un simulador propio, unas 200 veces más rápido que el juego por procesador, y conserva los que ganan tiempo.",
+        "en": "An external driver written in Python (NumPy) that replaces Assetto Corsa's AI in the rival cars, for offline races only. It reads and drives each car through memory shared with a Lua app running inside the game, and works with any car and any closed circuit that has an AI line. Its tactics module decides when to follow, overtake, run side by side, try a switchback or defend, and takes more risks the more time it loses behind another car. Strength and aggression are set with the Content Manager sliders. It has two modes: base, which works out the lap from the AI line and the car's physics, and trained, which tries changes in speed, braking, line and throttle at every corner inside its own simulator, around 200 times faster than the game per processor, and keeps the ones that gain time."
+      }
     }
   ]
 }
