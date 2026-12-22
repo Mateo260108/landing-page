@@ -37,7 +37,7 @@ h1, h2, h3, p { margin: 0; }
 /* Low-resource mode (scripts/perf.js sets data-perf to 1 or 2). */
 [data-perf] :is(.glass, .proj-search__input, .intro-skip, .contacto-mail__backdrop) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :where([data-perf] .glass) { transition: background-color var(--dur) ease; }
-[data-perf='2'] :is(.acerca-tunnel__img, .acerca-stamp-wrap) { box-shadow: none; filter: none; }
+[data-perf='2'] .acerca-stamp-wrap { filter: none; }
 
 .glass--solid { background: var(--surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 

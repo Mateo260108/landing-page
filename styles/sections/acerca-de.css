@@ -1,6 +1,6 @@
 .acerca-tunnel { position: relative; }
 .acerca-tunnel__sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-.acerca-tunnel__space { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 50%; transform-style: preserve-3d; }
+.acerca-tunnel__space { position: absolute; inset: 0; perspective-origin: 50% 50%; transform-style: preserve-3d; }
 .acerca-tunnel__img {
   position: absolute; left: 50%; top: 50%;
   width: min(46vw, 640px); height: auto; object-fit: cover;
@@ -8,6 +8,9 @@
   will-change: transform, opacity; opacity: 0; backface-visibility: hidden;
 }
 .acerca-tunnel__img--portrait { width: min(27vw, 370px); }
+.acerca-tunnel.is-lite .acerca-tunnel__space { perspective: none !important; transform-style: flat; }
+.acerca-tunnel.is-lite .acerca-tunnel__img { box-shadow: none; }
+.acerca-tunnel.is-lite .acerca-tunnel__title { will-change: transform, opacity; }
 .acerca-tunnel__titlewrap { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .acerca-tunnel__title {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
@@ -29,8 +32,8 @@
 .acerca-tunnel__hint i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line-strong); animation: acerca-hint 2s var(--ease-in-out) infinite; }
 @keyframes acerca-hint { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
 
-/* Fills the screen at the end of the tunnel so the text starts in the upper third (~20% from the top). */
-.acerca-story { min-height: 100vh; padding-top: max(calc(var(--header-h) + 24px), 20vh); padding-bottom: 22vh; }
+/* Climbs over the tunnel's last, already empty half screen, so it comes in as the last image leaves. */
+.acerca-story { position: relative; z-index: 1; margin-top: -50vh; min-height: 100vh; padding-top: max(calc(var(--header-h) + 24px), 20vh); padding-bottom: 22vh; }
 .acerca-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr); gap: clamp(40px, 7vw, 96px); align-items: start; }
 .acerca-heading { font-family: var(--font-display); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; color: var(--text); }
 

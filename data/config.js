@@ -97,6 +97,7 @@ export const config = {
   about: {
     tunnelStep: 150,          // vh of scroll per tunnel image
     tunnelDepth: 1400,        // px of z travel per image
+    tunnelPerspective: 900,   // px of camera distance; lower = images grow faster as they approach
     introFade: 0.5,           // tunnel progress over which the "About me" title fades out (hint fades in half)
     tunnelDelay: 0.08,        // how long after the title starts fading the first image begins to appear
     typeSpeed: 13,            // ms per character (fast-ish typewriter)

@@ -2,6 +2,8 @@
   "tunnel": [
     {
       "src": "assets/img/tunel-tres-coches.webp",
+
+      "srcSmall": "assets/img/tunel-tres-coches-sm.webp",
       "aspectRatio": "16/9",
       "alt": {
         "en": "Three GT4 cars racing at dusk",
@@ -10,6 +12,8 @@
     },
     {
       "src": "assets/img/tunel-renault.webp",
+
+      "srcSmall": "assets/img/tunel-renault-sm.webp",
       "aspectRatio": "3/2",
       "alt": {
         "en": "A classic Renault 4 parked on a cobbled street",
@@ -18,6 +22,8 @@
     },
     {
       "src": "assets/img/tunel-box.webp",
+
+      "srcSmall": "assets/img/tunel-box-sm.webp",
       "aspectRatio": "2/3",
       "alt": {
         "en": "Yellow Mercedes-AMG GT3 in the Winward Racing garage",
@@ -26,6 +32,8 @@
     },
     {
       "src": "assets/img/tunel-parada.webp",
+
+      "srcSmall": "assets/img/tunel-parada-sm.webp",
       "aspectRatio": "3/2",
       "alt": {
         "en": "Bus stop between two orange trees",
@@ -34,6 +42,8 @@
     },
     {
       "src": "assets/img/tunel-plaza.webp",
+
+      "srcSmall": "assets/img/tunel-plaza-sm.webp",
       "aspectRatio": "2/3",
       "alt": {
         "en": "Street lamp in a sunlit square",
@@ -42,6 +52,8 @@
     },
     {
       "src": "assets/img/tunel-dos-coches.webp",
+
+      "srcSmall": "assets/img/tunel-dos-coches-sm.webp",
       "aspectRatio": "16/9",
       "alt": {
         "en": "Panning shot of two GT4 cars on the main straight",

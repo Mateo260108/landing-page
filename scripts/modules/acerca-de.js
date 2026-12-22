@@ -1,5 +1,5 @@
 import { tr, h, loadSvg, typewriter, reducedMotion, clamp, sleep } from '../utils.js';
-import { blurFx } from '../perf.js';
+import { blurFx, perfLevel } from '../perf.js';
 
 let s = null;
 
@@ -117,14 +117,18 @@ const isPortrait = ratio => {
   return w < hgt;
 };
 
+/* Light tunnel: phones and low-resource mode. Same look, cheaper to draw. */
+const wantsLite = () => perfLevel() > 0 || window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
 function buildTunnel(lang) {
   const imgs = s.data.tunnel;
-  const tunnel = h('section', { class: 'acerca-tunnel', style: { height: `${imgs.length * s.cfg.tunnelStep + 100}vh` }, 'aria-label': s.ctx.t('about.title') },
+  s.lite = wantsLite();
+  const tunnel = h('section', { class: `acerca-tunnel${s.lite ? ' is-lite' : ''}`, style: { height: `${imgs.length * s.cfg.tunnelStep + 100}vh` }, 'aria-label': s.ctx.t('about.title') },
     h('div', { class: 'acerca-tunnel__sticky' },
       h('div', { class: 'acerca-tunnel__space' },
         ...imgs.map((im, i) => h('img', {
           class: `acerca-tunnel__img${isPortrait(im.aspectRatio) ? ' acerca-tunnel__img--portrait' : ''}`,
-          src: im.src, alt: tr(im.alt, lang), 'data-i': i, decoding: 'async', style: { aspectRatio: im.aspectRatio }
+          src: s.lite ? im.srcSmall ?? im.src : im.src, alt: tr(im.alt, lang), 'data-i': i, decoding: 'async', style: { aspectRatio: im.aspectRatio }
         }))
       ),
       h('div', { class: 'acerca-tunnel__titlewrap', 'data-reveal': 'fade' },
@@ -146,36 +150,53 @@ function buildTunnel(lang) {
 
 const LANES = [[-0.2, -0.08], [0.22, 0.06], [-0.16, 0.1], [0.18, -0.1], [-0.22, 0.02], [0.14, 0.08]];
 
+/* Sizes are read only here: the sticky box keeps its height while a phone's address bar hides. */
+function measureTunnel() {
+  s.tunnelSize = { w: innerWidth, h: s.tunnel.firstElementChild.offsetHeight, top: s.tunnel.offsetTop, full: s.tunnel.offsetHeight };
+  s.tunnelP = null;
+}
+
 function updateTunnel() {
   s.tick = 0;
   if (!s.tunnel) return;
-  const rect = s.tunnel.getBoundingClientRect();
-  const total = rect.height - innerHeight;
-  const raw = clamp(-rect.top / Math.max(1, total), 0, 1);
+  if (!s.lite && wantsLite()) { s.lite = true; s.tunnel.classList.add('is-lite'); s.tunnelP = null; }
+  const { w, h: vh, top, full } = s.tunnelSize;
+  const raw = clamp((scrollY - top) / Math.max(1, full - vh), 0, 1);
   const n = s.tunnelImgs.length;
   /* Phase 0 (p < introFade): only the title and the hint, which fade as you scroll.
      The first image starts appearing `tunnelDelay` after the fade begins. */
-  const { introFade, tunnelDelay } = s.cfg;
+  const { introFade, tunnelDelay, tunnelDepth: depth, tunnelPerspective: persp } = s.cfg;
   const p = raw * ((n - 1) * 0.85 + 1.9 + tunnelDelay + 0.15);
-  const depth = s.cfg.tunnelDepth;
+  if (p === s.tunnelP) return;
+  s.tunnelP = p;
+  /* The light version shows at most two images at once and retires them before they get huge. */
+  const [enter, leave, leaveSpan] = s.lite ? [0.4, 0.88, 0.27] : [0.6, 0.95, 0.35];
   s.tunnelImgs.forEach((img, i) => {
     const local = p - 0.6 - tunnelDelay - i * 0.85;
+    const o = clamp((local + enter) / enter, 0, 1) * (1 - clamp((local - leave) / leaveSpan, 0, 1));
+    const shown = o > 0.001;
+    if (!shown && img.style.visibility === 'hidden') return;
+    img.style.visibility = shown ? 'visible' : 'hidden';
+    img.style.opacity = o.toFixed(3);
+    if (!shown) return;
     const z = (local - 1) * depth;
     const [lx, ly] = LANES[i % LANES.length];
     const spread = clamp(local, 0, 1.6);
-    const x = lx * innerWidth * (0.35 + spread);
-    const y = ly * innerHeight * (0.35 + spread);
-    const fadeIn = clamp((local + 0.6) / 0.6, 0, 1);
-    const fadeOut = 1 - clamp((local - 0.95) / 0.35, 0, 1);
-    const o = fadeIn * fadeOut;
-    img.style.opacity = o.toFixed(3);
-    img.style.visibility = o > 0.001 ? 'visible' : 'hidden';
-    img.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px)`;
+    const x = lx * w * (0.35 + spread);
+    const y = ly * vh * (0.35 + spread);
+    if (s.lite) {
+      const k = persp / (persp - z);   // the same perspective, worked out as a flat scale
+      img.style.transform = `translate(-50%, -50%) translate(${(x * k).toFixed(1)}px, ${(y * k).toFixed(1)}px) scale(${k.toFixed(4)})`;
+    } else {
+      img.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px)`;
+    }
   });
   const titleO = 1 - clamp(p / introFade, 0, 1);
+  s.tunnelTitle.style.visibility = titleO > 0 ? '' : 'hidden';
   s.tunnelTitle.style.opacity = titleO.toFixed(3);
-  s.tunnelTitle.style.transform = `translate(-50%, -50%) scale(${1 + p * 0.4})`;
+  if (titleO > 0) s.tunnelTitle.style.transform = `translate(-50%, -50%) scale(${1 + p * 0.4})`;
   const hintP = clamp(p / (introFade * 0.5), 0, 1);
+  s.tunnelHint.style.visibility = hintP < 1 ? '' : 'hidden';
   s.tunnelHint.style.opacity = (1 - hintP).toFixed(3);
   s.tunnelHint.style.translate = `0 ${(hintP * 14).toFixed(1)}px`;
 }
@@ -316,6 +337,8 @@ function build() {
   }, { threshold: s.cfg.approachThreshold });
   s.approachIo.observe(approach);
 
+  s.root.querySelector('.acerca-tunnel__space').style.perspective = `${s.cfg.tunnelPerspective}px`;
+  measureTunnel();
   updateTunnel();
   typeTitle();
 }
@@ -326,13 +349,14 @@ export function init(ctx) {
   build();
   s.onScroll = onScroll;
   window.addEventListener('scroll', s.onScroll, { passive: true });
-  window.addEventListener('resize', s.onScroll);
+  s.onResize = () => { measureTunnel(); onScroll(); };
+  window.addEventListener('resize', s.onResize);
 }
 
 export function destroy() {
   if (!s) return;
   window.removeEventListener('scroll', s.onScroll);
-  window.removeEventListener('resize', s.onScroll);
+  window.removeEventListener('resize', s.onResize);
   cancelAnimationFrame(s.tick);
   s.abort?.abort();
   s.ac.abort();
