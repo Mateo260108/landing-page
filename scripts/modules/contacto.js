@@ -1,4 +1,5 @@
 import { tr, h, loadSvg, reducedMotion, typewriter, sleep } from '../utils.js';
+import { perfLevel } from '../perf.js';
 import { createDotGrid } from '../lib/dot-grid.js';
 
 let s = null;
@@ -94,7 +95,9 @@ async function build() {
   s.dock.style.setProperty('--reveal', `${s.cfg.revealRadius}px`);
 
   readColors();
-  s.grid = createDotGrid(canvas, () => ({ ...s.cfg.dotGrid, baseColor: s.colors.base, activeColor: s.colors.active }));
+  const lite = s.ctx.config.performance.dotGrid;
+  const gap = lite[perfLevel()].gap ?? s.cfg.dotGrid.gap;   // fixed per visit to the section, so the dots never jump
+  s.grid = createDotGrid(canvas, () => ({ ...s.cfg.dotGrid, ...lite[perfLevel()], gap, baseColor: s.colors.base, activeColor: s.colors.active }));
 }
 
 /* Email: a terminal-style composer, the same window language as Experience. */

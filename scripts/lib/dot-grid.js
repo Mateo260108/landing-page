@@ -133,7 +133,7 @@ export function createDotGrid(canvas, getSettings) {
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, getSettings().maxRatio ?? 2);
     const width = Math.max(1, Math.round(rect.width)), height = Math.max(1, Math.round(rect.height));
     Object.assign(view, { width, height, ratio });
     canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);

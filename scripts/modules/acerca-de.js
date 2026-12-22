@@ -1,4 +1,5 @@
 import { tr, h, loadSvg, typewriter, reducedMotion, clamp, sleep } from '../utils.js';
+import { blurFx } from '../perf.js';
 
 let s = null;
 
@@ -86,7 +87,7 @@ async function selectInterest(i, { animate = true, delay = s.cfg.paragraphDelay 
 
   /* The previous text and link fade out, then the new text types and its link follows. */
   s.blocks.forEach(b => b.classList.remove('is-linked'));
-  s.liveFade = s.live.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(4px)' }],
+  s.liveFade = s.live.animate([{ opacity: 1, ...blurFx(0) }, { opacity: 0, ...blurFx(4) }],
     { duration: reducedMotion() ? 1 : s.cfg.paragraphDelay * 0.85, easing: 'ease-out', fill: 'forwards' });
   await sleep(delay);
   if (ac.signal.aborted) return;

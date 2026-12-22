@@ -2,6 +2,8 @@ import { config } from '../data/config.js';
 import { initTheme, onThemeChange, getTheme } from './theme.js';
 import { apply as applyI18n, onLangChange, getLang, setLang, t } from './i18n-engine.js';
 import { createRouter } from './router.js';
+import { initPerf } from './perf.js';
+import { initNavDrum } from './nav-drum.js';
 import { loadJSON, loadSvg } from './utils.js';
 import * as intro from './modules/intro.js';
 import * as portada from './modules/portada.js';
@@ -14,8 +16,10 @@ const load = (src, fallback) => loadJSON(src).catch(err => { console.warn(err); 
 
 async function boot() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  initPerf();
   initTheme();
   applyI18n();
+  initNavDrum();
 
   const [data, signature] = await Promise.all([
     Promise.all([

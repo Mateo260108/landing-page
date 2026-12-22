@@ -1,6 +1,7 @@
 import { dictionaries } from '../data/i18n.js';
 import { config } from '../data/config.js';
 import { reducedMotion } from './utils.js';
+import { blurFx } from './perf.js';
 
 let lang = config.defaultLang;
 let switching = null;
@@ -21,7 +22,7 @@ export async function setLang(next) {
   const targets = [document.querySelector('main'), document.querySelector('.site-nav')].filter(Boolean);
   const d = reducedMotion() ? 1 : config.transitions.langFade;
   switching = true;
-  await Promise.all(targets.map(n => n.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(4px)' }],
+  await Promise.all(targets.map(n => n.animate([{ opacity: 1, ...blurFx(0) }, { opacity: 0, ...blurFx(4) }],
     { duration: d, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {})));
   lang = next;
   document.documentElement.lang = lang;
@@ -29,7 +30,7 @@ export async function setLang(next) {
   await Promise.all([...listeners].map(fn => fn(lang)));
   targets.forEach(n => {
     n.getAnimations().forEach(a => a.cancel());
-    n.animate([{ opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: d * 1.4, easing: 'ease-out' });
+    n.animate([{ opacity: 0, ...blurFx(4) }, { opacity: 1, ...blurFx(0) }], { duration: d * 1.4, easing: 'ease-out' });
   });
   switching = null;
   window.dispatchEvent(new Event('resize'));

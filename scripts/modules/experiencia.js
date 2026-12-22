@@ -1,4 +1,5 @@
 import { tr, h, sleep, typewriter, reducedMotion, clamp, escapeHtml, loadSvg } from '../utils.js';
+import { blurFx } from '../perf.js';
 
 let s = null;
 
@@ -256,7 +257,7 @@ async function playPanel(item, signal, instant = false) {
   }
   s.panel.replaceChildren(win);
   if (!instant && !reducedMotion()) [win].forEach((n, i) => n.animate(
-    [{ opacity: 0, transform: 'translateY(12px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+    [{ opacity: 0, transform: 'translateY(12px)', ...blurFx(4) }, { opacity: 1, transform: 'none', ...blurFx(0) }],
     { duration: 650, delay: i * 90, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
   const output = () => renderers[item.format]?.(item.output, lang) ?? h('pre', {}, JSON.stringify(item.output, null, 2));
 

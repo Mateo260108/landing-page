@@ -1,5 +1,6 @@
 import { config } from '../data/config.js';
 import { reducedMotion } from './utils.js';
+import { perfLevel } from './perf.js';
 
 const listeners = new Set();
 
@@ -17,7 +18,7 @@ function apply(theme) {
 /* Circular reveal from (x, y), the same gesture as the intro's colour inversions. */
 export function setTheme(theme, origin) {
   if (theme === getTheme()) return;
-  if (!document.startViewTransition || reducedMotion() || !origin) return apply(theme);
+  if (!document.startViewTransition || reducedMotion() || perfLevel() > 1 || !origin) return apply(theme);
   const { x, y } = origin;
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   document.documentElement.classList.add('theme-switching');

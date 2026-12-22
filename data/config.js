@@ -8,6 +8,35 @@ export const config = {
     themeReveal: 750          // ms of the circular theme switch from the toggle button
   },
 
+  performance: {
+    minFps: [42, 26],         // below this, level 0 drops to 1 and level 1 drops to 2
+    window: 1500,             // ms of movement measured before each verdict
+    maxGap: 400,              // ms between frames treated as a paused window and ignored
+    strikes: 2,               // slow verdicts in a row needed to step down
+    settle: 700,              // ms ignored after a page change or a step down
+    entry: 4500,              // ms measured after entering a section
+    useTail: 1200,            // ms measured after the last scroll, drag or pointer move
+    remember: 86400000,       // ms a reduced level is kept for later visits (24 h)
+    weakMemory: 2,            // GB of memory or fewer: start at level 1
+    weakCores: 2,             // CPU cores or fewer: start at level 1
+    dotGrid: [                // contact background overrides per level
+      { maxRatio: 2 },
+      { maxRatio: 1.5, gap: 26 },
+      { maxRatio: 1, gap: 32, tension: 0 }
+    ]
+  },
+
+  navDrum: {
+    step: 60,                 // deg between sections
+    radius: 74,               // px radius of the drum
+    dragFactor: 0.6,          // deg per px dragged
+    edgeResistance: 0.3,      // drag factor past the first or last section (rubber band)
+    flick: 130,               // ms of release speed projected to choose the section
+    snapStiffness: 0.16,      // spring pull towards the chosen section
+    clickThreshold: 6,        // px of movement before a press counts as a drag
+    returnDelay: 6000         // ms before it turns back to the section being viewed
+  },
+
   githubUser: 'Mateo260108',
   defaultLang: 'en',
 

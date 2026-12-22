@@ -81,3 +81,7 @@
   --dot-base: #34332f;
   --dot-active: #f2f0ea;
 }
+
+/* Low-resource mode: opaque surfaces instead of blurred ones; level 2 also drops the large shadows. */
+[data-perf] { --surface: var(--surface-solid); }
+[data-perf='2'] { --shadow-lg: var(--shadow); }

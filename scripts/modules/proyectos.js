@@ -1,4 +1,5 @@
 import { tr, h, loadSvg, reducedMotion, easeOutCubic, sleep } from '../utils.js';
+import { perfLevel } from '../perf.js';
 
 let s = null;
 
@@ -73,6 +74,7 @@ function layout() {
 }
 
 function render() {
+  s.drawn = s.rot;
   s.ring.style.transform = `translateZ(${-s.R}px) rotateY(${-s.rot}deg)`;
   s.cards.forEach((c, k) => {
     let rel = norm(k * s.step - s.rot);
@@ -96,11 +98,11 @@ function loop(now) {
   }
   if (s.mode === 'idle') {
     const held = now < (s.holdUntil || 0);
-    const want = !reducedMotion() && !s.hover && !held && now - s.idleSince > cfg.resumeDelay ? 1 : 0;
+    const want = !reducedMotion() && perfLevel() < 2 && !s.hover && !held && now - s.idleSince > cfg.resumeDelay ? 1 : 0;
     s.auto += (want - s.auto) * Math.min(1, dt / 400);
     s.rot += cfg.autoSpeed * dt * s.auto;
   }
-  render();
+  if (s.rot !== s.drawn) render();
   s.raf = requestAnimationFrame(loop);
 }
 

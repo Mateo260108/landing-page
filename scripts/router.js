@@ -1,4 +1,6 @@
 import { reducedMotion } from './utils.js';
+import { blurFx, watch } from './perf.js';
+import { syncNavDrum } from './nav-drum.js';
 
 const ROUTES = ['home', 'about', 'projects', 'experience', 'contact'];
 
@@ -10,8 +12,8 @@ export function reveal(root, cfg, { delay = 0 } = {}) {
     if (reducedMotion()) return;
     const fadeOnly = n.dataset.reveal === 'fade';
     n.animate([
-      { opacity: 0, filter: 'blur(6px)', ...(fadeOnly ? {} : { transform: `translateY(${cfg.revealDistance}px)` }) },
-      { opacity: 1, filter: 'blur(0)', ...(fadeOnly ? {} : { transform: 'none' }) }
+      { opacity: 0, ...blurFx(6), ...(fadeOnly ? {} : { transform: `translateY(${cfg.revealDistance}px)` }) },
+      { opacity: 1, ...blurFx(0), ...(fadeOnly ? {} : { transform: 'none' }) }
     ], { duration: cfg.reveal, delay: delay + i * cfg.revealStagger, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
   });
 }
@@ -51,14 +53,15 @@ export function createRouter({ modules, ctx }) {
       else a.removeAttribute('aria-current');
     });
     moveIndicator(!!prev);
+    syncNavDrum(!!prev);
     document.querySelector('.site-sig')?.setAttribute('tabindex', next === 'home' ? '-1' : '0');
 
     if (prev) {
       const old = document.getElementById(`view-${prev}`);
       if (!reducedMotion()) {
         await old.animate([
-          { opacity: 1, transform: 'none', filter: 'blur(0)' },
-          { opacity: 0, transform: 'translateY(-10px) scale(.99)', filter: 'blur(6px)' }
+          { opacity: 1, transform: 'none', ...blurFx(0) },
+          { opacity: 0, transform: 'translateY(-10px) scale(.99)', ...blurFx(6) }
         ], { duration: cfg.viewOut, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished.catch(() => {});
       }
       modules[prev]?.destroy?.();
@@ -73,6 +76,7 @@ export function createRouter({ modules, ctx }) {
     await modules[next]?.init({ ...ctx, root: view });
     if (!prev && ctx.firstReveal) await ctx.firstReveal;
     if (current === next) reveal(view, cfg);
+    watch(ctx.config.performance.entry, { settle: true });
   }
 
   const queue = () => { busy = busy.then(go); return busy; };
