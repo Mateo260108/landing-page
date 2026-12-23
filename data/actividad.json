@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-22T23:19:17.256Z",
+  "generatedAt": "2026-12-23T06:07:19.202Z",
   "source": "github-action",
-  "repo": "Mateo260108/landing-page",
-  "repoUrl": "https://github.com/Mateo260108/landing-page",
-  "message": "Añadir AC_BetterAI a proyectos",
-  "sha": "615368c15da19e15c443890f6cd3107555d7665f",
-  "url": "https://github.com/Mateo260108/landing-page/commit/615368c15da19e15c443890f6cd3107555d7665f",
-  "date": "2026-12-22T23:16:34Z",
+  "repo": "Mateo260108/AC_BetterAI",
+  "repoUrl": "https://github.com/Mateo260108/AC_BetterAI",
+  "message": "1.1.0: Cambios en respuestas y añadidos los requisitos al README",
+  "sha": "08c22234fa5f8da09138ce5d5de67cc93a5738d6",
+  "url": "https://github.com/Mateo260108/AC_BetterAI/commit/08c22234fa5f8da09138ce5d5de67cc93a5738d6",
+  "date": "2026-12-22T23:27:19Z",
   "contributions": {
-    "total": 107,
+    "total": 110,
     "source": "github-graphql",
     "from": "2025-12-21",
     "weeks": [
@@ -484,7 +484,7 @@
         0,
         1,
         8,
-        null,
+        3,
         null,
         null,
         null
