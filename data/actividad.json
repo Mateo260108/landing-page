@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-23T06:07:19.202Z",
+  "generatedAt": "2026-12-24T14:00:20.081Z",
   "source": "github-action",
-  "repo": "Mateo260108/AC_BetterAI",
-  "repoUrl": "https://github.com/Mateo260108/AC_BetterAI",
-  "message": "1.1.0: Cambios en respuestas y añadidos los requisitos al README",
-  "sha": "08c22234fa5f8da09138ce5d5de67cc93a5738d6",
-  "url": "https://github.com/Mateo260108/AC_BetterAI/commit/08c22234fa5f8da09138ce5d5de67cc93a5738d6",
-  "date": "2026-12-22T23:27:19Z",
+  "repo": "Mateo260108/landing-page",
+  "repoUrl": "https://github.com/Mateo260108/landing-page",
+  "message": "Mejora de fluidez en túnel en móvil",
+  "sha": "c1974d01f486fda272fd88dbf75eebc7754c6420",
+  "url": "https://github.com/Mateo260108/landing-page/commit/c1974d01f486fda272fd88dbf75eebc7754c6420",
+  "date": "2026-12-24T08:51:39Z",
   "contributions": {
-    "total": 110,
+    "total": 114,
     "source": "github-graphql",
     "from": "2025-12-21",
     "weeks": [
@@ -485,7 +485,7 @@
         1,
         8,
         3,
-        null,
+        4,
         null,
         null
       ]
