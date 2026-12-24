@@ -3,7 +3,9 @@ import { config } from '../data/config.js';
 import { reducedMotion } from './utils.js';
 import { blurFx } from './perf.js';
 
-let lang = config.defaultLang;
+const asked = new URLSearchParams(location.search).get('lang');   // ?lang=es opens the page in Spanish, for shared links
+let lang = dictionaries[asked] ? asked : config.defaultLang;
+document.documentElement.lang = lang;
 let switching = null;
 const listeners = new Set();
 

@@ -1,21 +1,14 @@
-import { tr, h, loadSvg, escapeHtml } from '../utils.js';
+import { tr, h, loadSvg } from '../utils.js';
+
+const ARROW = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 let ctx = null;
 let root = null;
 
-function relativeDate(iso, lang) {
-  if (!iso) return '';
-  const diff = (new Date(iso).getTime() - Date.now()) / 1000;
-  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
-  const units = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
-  for (const [unit, s] of units) if (Math.abs(diff) >= s) return rtf.format(Math.round(diff / s), unit);
-  return rtf.format(Math.round(diff), 'second');
-}
-
 async function render() {
   const { t, getLang, data } = ctx;
   const lang = getLang();
-  const act = data.activity;
+  const post = data.columns.posts[0];
   const learn = data.home?.learning;
 
   root.innerHTML = '';
@@ -34,24 +27,16 @@ async function render() {
     )
   );
 
-  const commit = h('article', { class: 'portada-card portada-commit glass', 'data-reveal': '' });
-  if (act?.message) {
-    const gh = await loadSvg('assets/svg/ui/github.svg');
-    commit.append(
-      h('div', { class: 'portada-card__head' },
-        h('span', { class: 'portada-card__label', 'data-i18n': 'home.latest' }, t('home.latest')),
-        h('a', { class: 'portada-gh', href: act.url || act.repoUrl, target: '_blank', rel: 'noopener', 'aria-label': t('home.openGithub') }, gh)
-      ),
-      h('p', { class: 'portada-commit__msg' }, act.message),
-      h('div', { class: 'portada-commit__meta mono' },
-        h('a', { href: act.repoUrl, target: '_blank', rel: 'noopener' }, act.repo),
-        h('span', {}, (act.sha || '').slice(0, 7)),
-        h('time', { datetime: act.date }, relativeDate(act.date, lang))
-      )
-    );
-  } else {
-    commit.append(h('p', { class: 'portada-card__label' }, t('home.noActivity')));
-  }
+  const column = post && h('a', { class: 'portada-card portada-column glass', href: `#/columns/${post.id}`, 'data-reveal': '' },
+    h('span', { class: 'portada-card__head' },
+      h('span', { class: 'portada-card__label', 'data-i18n': 'home.latest' }, t('home.latest')),
+      h('span', { class: 'portada-column__arrow', html: ARROW })
+    ),
+    h('strong', { class: 'portada-column__title' }, tr(post.title, lang)),
+    h('span', { class: 'portada-column__lead' }, tr(post.lead, lang)),
+    h('span', { class: 'portada-column__meta mono' },
+      h('span', {}, tr(data.columns.column, lang)), h('span', {}, tr(post.date, lang)))
+  );
 
   const learning = h('article', { class: 'portada-card portada-learning glass', 'data-reveal': '' });
   if (learn) {
@@ -68,7 +53,7 @@ async function render() {
     );
   }
 
-  wrap.append(hero, h('div', { class: 'portada-modules' }, commit, learning));
+  wrap.append(hero, h('div', { class: 'portada-modules' }, column, learning));
   root.append(wrap);
 }
 

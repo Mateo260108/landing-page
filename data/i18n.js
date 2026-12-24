@@ -1,6 +1,7 @@
 export const dictionaries = {
   en: {
     'nav.about': 'About',
+    'nav.columns': 'Columns',
     'nav.projects': 'Projects',
     'nav.experience': 'Experience',
     'nav.contact': 'Contact',
@@ -14,10 +15,8 @@ export const dictionaries = {
     'home.selectLang': 'Select your language',
     'home.lang.en': 'English',
     'home.lang.es': 'Spanish',
-    'home.latest': 'Latest commit',
-    'home.openGithub': 'Open on GitHub',
+    'home.latest': 'Latest column',
     'home.learning': 'Learning now',
-    'home.noActivity': 'No recent activity cached yet.',
 
     'about.title': 'About me',
     'about.scrollHint': 'Scroll down',
@@ -25,6 +24,10 @@ export const dictionaries = {
     'about.minimise': 'Minimise',
     'about.maximise': 'Maximise',
     'about.approach': 'Strengths & work philosophy',
+
+    'col.title': 'Columns',
+    'col.hint': 'Drag the rope · Tap a sheet to read it',
+    'col.close': 'Close',
 
     'exp.title': 'Experience',
     'exp.listLabel': 'Fields of experience',
@@ -69,6 +72,7 @@ export const dictionaries = {
   },
   es: {
     'nav.about': 'Acerca de',
+    'nav.columns': 'Columnas',
     'nav.projects': 'Proyectos',
     'nav.experience': 'Experiencia',
     'nav.contact': 'Contacto',
@@ -82,10 +86,8 @@ export const dictionaries = {
     'home.selectLang': 'Selecciona tu idioma',
     'home.lang.en': 'Inglés',
     'home.lang.es': 'Español',
-    'home.latest': 'Último commit',
-    'home.openGithub': 'Abrir en GitHub',
+    'home.latest': 'Última columna',
     'home.learning': 'Aprendiendo ahora',
-    'home.noActivity': 'Aún no hay actividad en caché.',
 
     'about.title': 'Sobre mí',
     'about.scrollHint': 'Desliza hacia abajo',
@@ -93,6 +95,10 @@ export const dictionaries = {
     'about.minimise': 'Minimizar',
     'about.maximise': 'Maximizar',
     'about.approach': 'Aptitudes y filosofía de trabajo',
+
+    'col.title': 'Columnas',
+    'col.hint': 'Arrastra la cuerda · Toca un papel para leerlo',
+    'col.close': 'Cerrar',
 
     'exp.title': 'Experiencia',
     'exp.listLabel': 'Campos de experiencia',

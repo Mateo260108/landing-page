@@ -2,7 +2,7 @@ import { reducedMotion } from './utils.js';
 import { blurFx, watch } from './perf.js';
 import { syncNavDrum } from './nav-drum.js';
 
-const ROUTES = ['home', 'about', 'projects', 'experience', 'contact'];
+const ROUTES = ['home', 'about', 'columns', 'projects', 'experience', 'contact'];
 
 /* Staggered entrance for every [data-reveal] element inside `root`. */
 export function reveal(root, cfg, { delay = 0 } = {}) {
@@ -41,9 +41,12 @@ export function createRouter({ modules, ctx }) {
     return ROUTES.includes(name) ? name : 'home';
   };
 
+  /* What follows the section in the address: #/columns/<post>. */
+  const path = () => location.hash.replace(/^#\/?/, '').split('?')[0].split('/').slice(1).join('/');
+
   async function go() {
     const next = parse();
-    if (next === current) return;
+    if (next === current) { modules[next]?.updatePath?.(path()); return; }
     const prev = current;
     current = next;
     document.body.dataset.route = next;
@@ -75,7 +78,7 @@ export function createRouter({ modules, ctx }) {
 
     await modules[next]?.init({ ...ctx, root: view });
     if (!prev && ctx.firstReveal) await ctx.firstReveal;
-    if (current === next) reveal(view, cfg);
+    if (current === next) { reveal(view, cfg); modules[next]?.updatePath?.(path(), { entering: true }); }
     watch(ctx.config.performance.entry, { settle: true });
   }
 

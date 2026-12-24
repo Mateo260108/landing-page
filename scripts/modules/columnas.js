@@ -1,0 +1,422 @@
+import { tr, h, reducedMotion, sleep, clamp } from '../utils.js';
+import { perfLevel } from '../perf.js';
+import { createReader } from '../reader.js';
+
+let s = null;
+
+const MARGIN = 140;        // px of rope beyond each side of the window
+const STEP = 1 / 240;      // s per simulation step
+const PIVOT = 0.38;        // where the clothespin holds the paper, as a fraction of its width
+
+const still = () => reducedMotion() || perfLevel() > 1;
+
+/* ---------- Content ---------- */
+
+function blocks(post, lang) {
+  let first = true;
+  return post.body.map(b => {
+    if (b.type === 'h') return h('h3', { class: 'col-text__h' }, tr(b.text, lang));
+    if (b.type === 'list') return h('ul', { class: 'col-text__list' }, b.items.map(i => h('li', {}, tr(i, lang))));
+    if (b.type === 'table') {
+      const [head, ...rest] = b.head;
+      return h('table', { class: 'col-text__table mono' },
+        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, tr(head, lang)), rest.map(c => h('th', { scope: 'col' }, tr(c, lang))))),
+        h('tbody', {}, b.rows.map(([name, ...cells]) =>
+          h('tr', {}, h('th', { scope: 'row' }, tr(name, lang)), cells.map(c => h('td', {}, tr(c, lang)))))));
+    }
+    const cap = first ? ' reader__text--cap' : '';
+    first = false;
+    return h('p', { class: `reader__text${cap}` }, tr(b.text, lang));
+  });
+}
+
+/* The sheet as seen on the rope: the article itself follows, too small to be read. */
+function paperContent(post, lang) {
+  return [
+    h('p', { class: 'col-paper__date mono' }, tr(post.date, lang)),
+    h('h2', { class: 'col-paper__title' },
+      h('button', { type: 'button', class: 'col-paper__open', 'aria-haspopup': 'dialog' }, tr(post.title, lang))),
+    h('p', { class: 'col-paper__lead' }, tr(post.lead, lang)),
+    h('div', { class: 'col-paper__tiny', 'aria-hidden': 'true' }, blocks(post, lang))
+  ];
+}
+
+function readerContent(post, lang) {
+  return [
+    h('p', { class: 'col-kicker mono' },
+      h('span', {}, tr(s.ctx.data.columns.column, lang)), h('span', {}, tr(post.date, lang))),
+    h('h2', { class: 'reader__title display', id: 'col-reader-title' }, tr(post.title, lang)),
+    h('p', { class: 'reader__lead' }, tr(post.lead, lang)),
+    h('div', { class: 'col-text' }, blocks(post, lang))
+  ];
+}
+
+const PIN = `<svg viewBox="0 0 44 66" aria-hidden="true">
+  <path class="col-pin__half col-pin__half--l" d="M6.2 4.4Q5.9 2 8.3 2h6.2q2 0 2.5 2l4.6 21v36.4q0 2.6-2.6 2.6h-5q-2.4 0-2.5-2.4l-.3-16.4q4.4-1.8 4.4-6.4t-4.6-6.6z"/>
+  <path class="col-pin__half col-pin__half--r" d="M37.8 4.4Q38.1 2 35.7 2h-6.2q-2 0-2.5 2l-4.6 21v36.4q0 2.6 2.6 2.6h5q2.4 0 2.5-2.4l.3-16.4q-4.4-1.8-4.4-6.4t4.6-6.6z"/>
+  <path class="col-pin__spring" d="M9.4 22.6 17 25.4M34.6 22.6 27 25.4"/>
+  <circle class="col-pin__coil" cx="22" cy="27" r="5"/><circle class="col-pin__coil" cx="22" cy="27" r="2"/>
+</svg>`;
+
+/* ---------- Layout ---------- */
+
+function build() {
+  const { t, getLang, data } = s.ctx;
+  const lang = getLang();
+
+  s.items = data.columns.posts.map((post, i) => {
+    const paper = h('div', { class: 'col-paper' }, paperContent(post, lang));
+    const pin = h('div', { class: 'col-pin', html: PIN });
+    const node = h('article', { class: 'col-item', 'data-slot': i }, paper, pin);
+    return { post, paper, pin, node, load: 1, rest: i % 2 ? 0.9 : -0.9, th: 0, om: 0, stiff: 88 + (i * 37) % 23 };
+  });
+
+  const svg = h('div', { class: 'col-rope', 'aria-hidden': 'true', html: '<svg><path class="col-rope__edge"/><path class="col-rope__core"/><path class="col-rope__marks"/></svg>' });
+  s.svg = svg.firstChild;
+  s.paths = [...svg.querySelectorAll('path')];
+  s.stage = h('div', { class: 'col-stage' }, svg, s.items.map(i => i.node));
+  s.hint = h('p', { class: 'col-hint mono', 'data-i18n': 'col.hint', 'data-reveal': '' }, t('col.hint'));
+  s.root.innerHTML = '';
+  s.root.append(h('div', { class: 'col' },
+    h('h1', { class: 'sr-only', 'data-i18n': 'col.title' }, t('col.title')),
+    h('div', { class: 'col-wrap', 'data-reveal': 'fade' }, s.stage),
+    s.hint));
+  layout();
+  bind();
+}
+
+function layout() {
+  const W = s.stage.clientWidth;
+  const n = s.items.length;
+  const pw = s.items[0]?.paper.offsetWidth || 250;
+  const narrow = W <= 640;
+  const pad = narrow ? (W - pw) / 2 : Math.max(W * 0.04, (W - 1200) / 2);
+  const pitch = pw + (narrow ? 34 : clamp(W * 0.08, 60, 120));
+  s.W = W;
+  s.pw = pw;
+  s.ropeY = Math.round(innerHeight * s.cfg.ropeHeight);
+  s.min = Math.min(0, W - (pad * 2 + (n - 1) * pitch + pw));
+  s.items.forEach((it, i) => { it.x = pad + i * pitch + pw * PIVOT; });
+  s.dx = (W + 2 * MARGIN) / (s.cfg.nodes - 1);
+  s.svg.setAttribute('width', W);
+  s.svg.setAttribute('height', s.ropeY + 90);
+  s.x = clamp(s.x, s.min, 0);
+  s.edge = null;
+  render();
+  wake();
+}
+
+/* ---------- Rope ---------- */
+
+const nodeAt = x => clamp((x + MARGIN) / s.dx, 0, s.cfg.nodes - 1.001);
+const slack = x => (x / s.W - 0.5) * 6;                       // the rope hangs a touch lower on the right
+function ropeAt(x) {
+  const f = nodeAt(x), i = Math.floor(f);
+  return s.ropeY + slack(x) + s.y[i] + (s.y[i + 1] - s.y[i]) * (f - i);
+}
+const slopeAt = x => (Math.atan2(ropeAt(x + 14) - ropeAt(x - 14), 28) * 180) / Math.PI;
+
+function simulate(dt) {
+  const c = s.cfg, { y, v } = s, last = c.nodes - 1;
+
+  // Sideways: a flick glides, and past either end a spring brings the rope back with a few bounces.
+  if (!s.drag) {
+    if (s.goal != null) {
+      s.vx += ((s.goal - s.x) * 90 - s.vx * 19) * dt;
+      if (Math.abs(s.goal - s.x) < 0.5 && Math.abs(s.vx) < 4) { s.x = s.goal; s.vx = 0; s.goal = null; }
+    } else {
+      // Once past an end it stays tied to it, or the spring would throw the rope far back inside.
+      if (s.x > 0) s.edge = 0; else if (s.x < s.min) s.edge = s.min;
+      if (s.edge != null) s.vx -= ((s.x - s.edge) * c.edgeStiffness + s.vx * c.edgeDamping) * dt;
+      else s.vx *= Math.exp(-c.friction * dt);
+    }
+    s.x += s.vx * dt;
+  }
+
+  // Up and down: waves along a stretched rope that carries the papers.
+  const load = c.paperWeight * 2 * Math.sqrt(c.tension * c.ground);
+  s.force.fill(0);
+  for (const it of s.items) {
+    const px = it.x + s.x;
+    if (!it.load || px < -MARGIN || px > s.W + MARGIN) continue;
+    const f = nodeAt(px), i = Math.floor(f);
+    s.force[i] += load * (1 - (f - i));
+    s.force[i + 1] += load * (f - i);
+  }
+  for (let i = 1; i < last; i++) v[i] += (c.tension * (y[i - 1] - 2 * y[i] + y[i + 1]) - c.ground * y[i] - c.damping * v[i] + s.force[i]) * dt;
+  for (let i = 1; i < last; i++) y[i] += v[i] * dt;
+  if (s.drag) {
+    const g = clamp(Math.round(nodeAt(s.drag.x)), 1, last - 1);
+    const next = y[g] + (s.drag.pull - y[g]) * 0.08;
+    v[g] = (next - y[g]) / dt * 0.25;
+    y[g] = next;
+  }
+
+  // Papers swing from their clothespin and lag behind the rope.
+  for (const it of s.items) {
+    const lean = clamp(s.speed * c.swing, -c.maxSwing, c.maxSwing) + it.rest;
+    it.om += ((lean - it.th) * it.stiff - it.om * 4.2) * dt;
+    it.th += it.om * dt;
+  }
+}
+
+/* Without waves or swinging: everything goes straight to where it would come to rest. */
+function settle() {
+  if (s.goal != null) { s.x = s.goal; s.goal = null; }
+  s.edge = null;
+  if (!s.drag) s.x = clamp(s.x, s.min, 0);
+  s.vx = 0;
+  s.y.fill(0);
+  s.v.fill(0);
+  s.items.forEach(it => { it.th = it.rest; it.om = 0; });
+}
+
+function render() {
+  const n = s.cfg.nodes;
+  const at = i => [i * s.dx - MARGIN, s.ropeY + slack(i * s.dx - MARGIN) + s.y[i]];
+  let [px, py] = at(0);
+  let d = `M${px.toFixed(1)} ${py.toFixed(2)}`;
+  for (let i = 1; i < n; i++) {
+    const [x, y] = at(i);
+    d += `Q${px.toFixed(1)} ${py.toFixed(2)} ${((px + x) / 2).toFixed(1)} ${((py + y) / 2).toFixed(2)}`;
+    px = x; py = y;
+  }
+  s.paths[0].setAttribute('d', d);
+  s.paths[1].setAttribute('d', d);
+
+  // Twist marks travel with the rope, so it is seen to move even without papers.
+  let m = '';
+  const every = 34, from = Math.floor((-s.x - 40) / every);
+  for (let k = from; k * every + s.x < s.W + 40; k++) {
+    const seed = ((k * 7919) % 11 + 11) % 11;
+    if (seed % 3 === 0) continue;
+    const x = k * every + s.x + seed;
+    m += `M${(x - 5).toFixed(1)} ${(ropeAt(x - 5) + 2.2).toFixed(2)}L${(x + 5).toFixed(1)} ${(ropeAt(x + 5) - 2.2).toFixed(2)}`;
+  }
+  s.paths[2].setAttribute('d', m);
+
+  for (const it of s.items) {
+    const x = it.x + s.x;
+    const tilt = slopeAt(x);
+    it.node.style.transform = `translate3d(${x.toFixed(2)}px, ${ropeAt(x).toFixed(2)}px, 0)`;
+    it.paper.style.transform = `rotate(${(it.th + tilt * 0.4).toFixed(3)}deg)`;
+    it.pin.style.transform = `rotate(${(6 + tilt + it.th * 0.25).toFixed(3)}deg)`;
+  }
+}
+
+function resting() {
+  if (s.drag || s.goal != null || Math.abs(s.vx) > 1 || (s.edge != null && Math.abs(s.x - s.edge) > 0.3)) return false;
+  return s.v.every(v => Math.abs(v) < 0.6) && s.items.every(it => Math.abs(it.om) < 0.12 && Math.abs(it.th - it.rest) < 0.05);
+}
+
+function loop(now) {
+  s.raf = 0;
+  const dt = Math.min(0.04, (now - (s.last || now - 16)) / 1000);
+  s.last = now;
+  s.speed += ((s.x - s.lastX) / Math.max(dt, 0.004) - s.speed) * 0.25;
+  s.lastX = s.x;
+  if (still()) settle();
+  else for (s.rest += dt; s.rest >= STEP; s.rest -= STEP) simulate(STEP);
+  render();
+  // Nothing runs while the rope is still.
+  s.quiet = (still() ? !s.drag : resting()) ? s.quiet + 1 : 0;
+  if (s.quiet > 12) { s.last = 0; s.rest = 0; s.speed = 0; return; }
+  s.raf = requestAnimationFrame(loop);
+}
+
+function wake() {
+  s.quiet = 0;
+  if (!s.raf) { s.last = 0; s.lastX = s.x; s.raf = requestAnimationFrame(loop); }
+}
+
+/* ---------- Input ---------- */
+
+/* Brings a paper into view when it is not fully there. */
+function bringIntoView(it) {
+  const left = it.x - s.pw * PIVOT + s.x, gap = 24;
+  const by = left < gap ? gap - left : left + s.pw > s.W - gap ? s.W - gap - left - s.pw : 0;
+  const goal = clamp(s.x + by, s.min, 0);
+  if (Math.abs(goal - s.x) < 1) return false;
+  s.goal = goal;
+  s.edge = null;
+  wake();
+  return true;
+}
+
+function bind() {
+  const { stage, cfg } = s;
+  let startX = 0, startY = 0, startRope = 0, lastT = 0, pressed = false, moved = false;
+  const band = x => (x > 0 ? x * cfg.edgeResistance : x < s.min ? s.min + (x - s.min) * cfg.edgeResistance : x);
+
+  stage.addEventListener('pointerdown', e => {
+    if (s.busy || e.button !== 0) return;
+    pressed = true; moved = false;
+    startX = e.clientX; startY = e.clientY; lastT = performance.now();
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!pressed) return;
+    if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) > cfg.clickThreshold) {
+      moved = true;
+      startX = e.clientX;
+      startRope = s.x;
+      s.goal = s.edge = null;
+      s.vx = 0;
+      s.drag = { x: e.clientX, pull: 0 };
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add('is-dragging');
+    }
+    if (!moved) return;
+    const now = performance.now();
+    const before = s.x;
+    s.x = band(startRope + e.clientX - startX);
+    s.vx = s.vx * 0.4 + ((s.x - before) / Math.max(4, now - lastT)) * 1000 * 0.6;
+    s.drag.x = e.clientX;
+    s.drag.pull = cfg.pull * Math.tanh((e.clientY - startY) / (cfg.pull * 3));
+    lastT = now;
+    wake();
+  });
+  const end = () => {
+    if (!pressed) return;
+    pressed = false;
+    stage.classList.remove('is-dragging');
+    if (!moved) return;
+    if (performance.now() - lastT > 90) s.vx = 0;
+    s.vx = clamp(s.vx, -2600, 2600);
+    s.drag = null;
+    wake();
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.addEventListener('dragstart', e => e.preventDefault());
+  stage.addEventListener('wheel', e => {
+    if (s.busy || !s.min || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    s.goal = s.edge = null;
+    s.vx = 0;
+    s.x = clamp(s.x - e.deltaX, s.min, 0);
+    wake();
+  }, { passive: false });
+  stage.addEventListener('click', e => {
+    if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; return; }
+    const node = e.target.closest('.col-item');
+    if (!node || s.busy || !e.target.closest('.col-paper, .col-pin')) return;
+    s.fromHere = true;                                        // closing goes back instead of adding history
+    location.hash = `#/columns/${s.items[+node.dataset.slot].post.id}`;
+  }, true);
+  stage.addEventListener('focusin', e => {
+    if (!s.busy && e.target.matches(':focus-visible')) bringIntoView(s.items[+e.target.closest('.col-item').dataset.slot]);
+  });
+}
+
+/* ---------- Reading ---------- */
+
+const hold = ms => sleep(reducedMotion() ? 0 : ms);
+
+function fadeLine(show) {
+  const [a, b] = show ? [0, 1] : [1, 0];
+  s.faded?.forEach(f => f.cancel());
+  const opts = { duration: reducedMotion() ? 1 : s.cfg.hideDuration, easing: 'ease-in-out', fill: show ? 'none' : 'forwards' };
+  s.faded = [s.stage, s.hint].map(n => n.animate([{ opacity: a }, { opacity: b }], opts));
+}
+
+async function open(it) {
+  const me = s;
+  me.busy = true;
+  if (bringIntoView(it)) await hold(650);
+  if (s !== me) return;
+  it.pin.classList.add('is-open');
+  await hold(me.cfg.pinDuration);
+  if (s !== me) return;
+
+  const lang = me.ctx.getLang();
+  me.reader = createReader({
+    cfg: me.ctx.config.reader,
+    from: () => {
+      const r = it.paper.getBoundingClientRect();             // its centre does not depend on the tilt
+      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, width: it.paper.offsetWidth, height: it.paper.offsetHeight, angle: it.th };
+    },
+    front: h('div', { class: 'col-paper col-paper--copy' }, paperContent(it.post, lang)),
+    skin: 'col-sheet',
+    body: readerContent(it.post, lang),
+    labelledby: 'col-reader-title',
+    closeLabel: me.ctx.t('col.close'),
+    fall: me.cfg.fall,
+    onRequestClose: leave
+  });
+  const opened = me.reader.open();
+  it.paper.style.visibility = 'hidden';
+  it.load = 0;                                                // the rope springs up without its weight
+  wake();
+  hold(130).then(() => { if (s === me) { it.pin.classList.remove('is-open'); fadeLine(false); } });
+  await opened;
+}
+
+async function close(it) {
+  const me = s;
+  const lang = me.ctx.getLang();
+  me.reader.face.firstChild.replaceChildren(...paperContent(it.post, lang));
+  await me.reader.close({ onReturn: () => { if (s === me) { fadeLine(true); it.pin.classList.add('is-open'); } } });
+  if (s !== me) return;
+  it.paper.style.visibility = '';
+  me.reader.remove();
+  me.reader = null;
+  it.pin.classList.remove('is-open');
+  it.load = 1;
+  it.th = 0;
+  it.om = 26;
+  wake();
+  it.paper.querySelector('.col-paper__open').focus({ preventScroll: true });
+  me.busy = false;
+}
+
+/* The address decides what is open; closing only changes the address. */
+function leave() {
+  if (s.fromHere) { s.fromHere = false; history.back(); return; }
+  history.replaceState(null, '', '#/columns');
+  updatePath('');
+}
+
+export async function updatePath(path, { entering = false } = {}) {
+  if (!s) return;
+  const me = s;
+  me.wanted = me.items.find(it => it.post.id === path) || null;
+  if (me.moving) return;
+  me.moving = true;
+  if (entering && me.wanted) await hold(me.ctx.config.transitions.reveal);
+  while (s === me && me.shown !== me.wanted) {
+    const next = me.shown ? null : me.wanted;
+    if (next) await open(next); else await close(me.shown);
+    me.shown = next;
+  }
+  me.moving = false;
+}
+
+/* ---------- Module ---------- */
+
+export async function init(ctx) {
+  const cfg = ctx.config.columns;
+  s = {
+    ctx, cfg, root: ctx.root, x: 0, vx: 0, speed: 0, lastX: 0, rest: 0, quiet: 0, goal: null, edge: null, drag: null,
+    y: new Float64Array(cfg.nodes), v: new Float64Array(cfg.nodes), force: new Float64Array(cfg.nodes), shown: null, wanted: null
+  };
+  build();
+  s.onResize = layout;
+  window.addEventListener('resize', s.onResize);
+}
+
+export function destroy() {
+  if (!s) return;
+  cancelAnimationFrame(s.raf);
+  window.removeEventListener('resize', s.onResize);
+  s.reader?.remove({ fade: true });
+  s = null;
+}
+
+export function updateLanguage(lang) {
+  if (!s) return;
+  s.items.forEach(it => it.paper.replaceChildren(...paperContent(it.post, lang)));
+  if (s.reader && s.shown) {
+    s.reader.content.replaceChildren(...readerContent(s.shown.post, lang));
+    s.reader.closeBtn.setAttribute('aria-label', s.ctx.t('col.close'));
+  }
+}

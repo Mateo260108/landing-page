@@ -86,10 +86,33 @@ export const config = {
     clickThreshold: 6,        // px of movement before a press counts as a drag
     resumeDelay: 1600,        // ms after release before auto-rotation resumes
     brakeDuration: 950,       // ms to brake and centre the chosen card
-    hideDuration: 560,        // ms for the other cards to shrink away
+    hideDuration: 560         // ms for the other cards to shrink away
+  },
+
+  reader: {                   // reading sheet of Projects and Columns
     moveDuration: 760,        // ms for the card to travel to screen centre
     expandDuration: 820,      // ms for the vertical expansion into a reading column
     readingWidth: 640         // px max width of the reading column
+  },
+
+  columns: {
+    ropeHeight: 0.31,         // height of the rope, as a fraction of the window
+    nodes: 61,                // points of the rope; more = finer waves, more work
+    tension: 14400,           // speed of the waves along the rope
+    ground: 64,               // how strongly the rope returns to its place; lower = wider dips
+    damping: 3.2,             // how soon the rope stops shaking
+    paperWeight: 7,           // px each paper pulls the rope down
+    pull: 24,                 // px the rope can be pulled up or down at most
+    swing: 0.011,             // deg a paper tilts per px/s of sideways speed
+    maxSwing: 9,              // deg of tilt at most
+    friction: 2.6,            // how soon a flick stops
+    edgeStiffness: 170,       // spring that brings the rope back past its ends
+    edgeDamping: 8,           // lower = more bounces after letting go
+    edgeResistance: 0.35,     // drag factor past the ends (rubber band)
+    clickThreshold: 6,        // px of movement before a press counts as a drag
+    pinDuration: 220,         // ms for a clothespin to open
+    fall: 46,                 // px a paper drops when its clothespin lets go
+    hideDuration: 480         // ms for the rope to fade out while reading
   },
 
   about: {

@@ -1,5 +1,6 @@
 import { tr, h, loadSvg, reducedMotion, easeOutCubic, sleep } from '../utils.js';
 import { perfLevel } from '../perf.js';
+import { createReader } from '../reader.js';
 
 let s = null;
 
@@ -286,64 +287,36 @@ async function open(k) {
   await sleep(rm ? 0 : cfg.hideDuration * 0.7);
   if (!s) return;
 
-  const card = s.cards[k];
-  const rect = card.firstChild.getBoundingClientRect();
+  const card = s.cards[k].firstChild;
   const p = s.slots[k].p;
   const lang = s.ctx.getLang();
   const t = s.ctx.t;
+  s.reader = createReader({
+    cfg: s.ctx.config.reader,
+    from: () => {
+      const r = card.getBoundingClientRect();
+      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, width: r.width, height: r.height };
+    },
+    front: h('div', { class: 'proj-card__inner proj-card__inner--copy' }, ...cardContent(p, lang, t)),
+    vars: { '--card': `${s.cards[k].offsetWidth}px` },
+    body: readerContent(p, lang, t),
+    labelledby: 'proj-reader-title',
+    closeLabel: t('proj.close'),
+    onRequestClose: close
+  });
+  s.openProject = p;
+  const opened = s.reader.open();
+  card.style.visibility = 'hidden';
+  await opened;
+}
 
-  const body = h('div', { class: 'proj-reader__body' },
-    h('div', { class: 'proj-reader__head' },
-      h('h2', { class: 'proj-reader__title display', id: 'proj-reader-title' }, p.title)
-    ),
-    h('p', { class: 'proj-reader__lead' }, tr(p.shortSummary, lang)),
-    h('div', { class: 'proj-reader__text' }, tr(p.fullDescription, lang)),
+function readerContent(p, lang, t) {
+  return [
+    h('h2', { class: 'reader__title display', id: 'proj-reader-title' }, p.title),
+    h('p', { class: 'reader__lead' }, tr(p.shortSummary, lang)),
+    h('div', { class: 'reader__text reader__text--cap' }, tr(p.fullDescription, lang)),
     h('a', { class: 'proj-btn proj-btn--repo', href: p.repoUrl, target: '_blank', rel: 'noopener' }, s.ghIcon.cloneNode(true), t('proj.repo'))
-  );
-  const closeBtn = h('button', { type: 'button', class: 'proj-reader__close', 'aria-label': t('proj.close'), onclick: () => close() },
-    h('span', { html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>' }));
-  const sheet = h('div', { class: 'proj-reader__card glass glass--solid' }, ...cardContent(p, lang, t));
-  const reader = h('div', { class: 'proj-reader', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'proj-reader-title' },
-    h('div', { class: 'proj-reader__backdrop', onclick: () => close() }),
-    sheet
-  );
-  document.body.append(reader);
-  card.firstChild.style.visibility = 'hidden';
-
-  const W = Math.min(cfg.readingWidth, innerWidth - 32);
-  const H = Math.min(innerHeight - 120, 900);
-  Object.assign(sheet.style, { width: `${rect.width}px`, height: `${rect.height}px` });
-  const cx = innerWidth / 2, cy = innerHeight / 2 + 20;
-  const dx = rect.left + rect.width / 2 - cx, dy = rect.top + rect.height / 2 - cy;
-  s.reader = { reader, sheet, body, closeBtn, rect, W, H, dx, dy, p };
-
-  const move = sheet.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0,0)' }],
-    { duration: rm ? 1 : cfg.moveDuration, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
-  await move.finished.catch(() => {});
-  if (!s) return;
-
-  sheet.querySelectorAll('.proj-card__text, .proj-card__foot').forEach(n =>
-    n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rm ? 1 : 160, fill: 'forwards' }));
-  const grow = sheet.animate([
-    { width: `${rect.width}px`, height: `${rect.height}px` },
-    { width: `${rect.width}px`, height: `${H}px`, offset: 0.55 },
-    { width: `${W}px`, height: `${H}px` }
-  ], { duration: rm ? 1 : cfg.expandDuration, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
-  await grow.finished.catch(() => {});
-  if (!s) return;
-  sheet.replaceChildren(closeBtn, body);
-  sheet.classList.add('is-reading');
-  body.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: rm ? 1 : 360, easing: 'ease-out', fill: 'both' });
-  closeBtn.focus({ preventScroll: true });
-  s.onKey = e => {
-    if (e.key === 'Escape') close();
-    if (e.key === 'Tab') {
-      const f = [...sheet.querySelectorAll('button, a')];
-      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
-      else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
-    }
-  };
-  window.addEventListener('keydown', s.onKey);
+  ];
 }
 
 async function close() {
@@ -351,31 +324,13 @@ async function close() {
   s.closing = true;
   const cfg = s.cfg;
   const rm = reducedMotion();
-  const { reader, sheet, body, rect, W, H, dx, dy, p } = s.reader;
-  window.removeEventListener('keydown', s.onKey);
-
-  await body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rm ? 1 : 180, fill: 'forwards' }).finished.catch(() => {});
-  sheet.classList.remove('is-reading');
-  const lang = s.ctx.getLang();
-  sheet.replaceChildren(...cardContent(p, lang, s.ctx.t));
-  sheet.getAnimations().forEach(a => a.cancel());
-  const shrink = sheet.animate([
-    { width: `${W}px`, height: `${H}px`, transform: 'translate(0,0)' },
-    { width: `${rect.width}px`, height: `${H}px`, transform: 'translate(0,0)', offset: 0.45 },
-    { width: `${rect.width}px`, height: `${rect.height}px`, transform: 'translate(0,0)' }
-  ], { duration: rm ? 1 : cfg.expandDuration, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
-  sheet.querySelectorAll('.proj-card__text, .proj-card__foot').forEach(n =>
-    n.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: rm ? 1 : cfg.expandDuration }));
-  await shrink.finished.catch(() => {});
-  await sheet.animate([
-    { width: `${rect.width}px`, height: `${rect.height}px`, transform: 'translate(0,0)' },
-    { width: `${rect.width}px`, height: `${rect.height}px`, transform: `translate(${dx}px, ${dy}px)` }
-  ], { duration: rm ? 1 : cfg.moveDuration, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).finished.catch(() => {});
+  const p = s.openProject;
+  s.reader.face.firstChild.replaceChildren(...cardContent(p, s.ctx.getLang(), s.ctx.t));   // the language may have changed
+  await s.reader.close();
   if (!s) return;
 
-  const card = s.cards[s.openSlot];
-  card.firstChild.style.visibility = '';
-  reader.remove();
+  s.cards[s.openSlot].firstChild.style.visibility = '';
+  s.reader.remove();
   const show = { duration: rm ? 1 : cfg.hideDuration, easing: 'cubic-bezier(.25,1,.5,1)' };
   // Cancel exactly what open() hid, so nothing can stay invisible.
   s.hidden.forEach(({ n, from, anim }) => { anim.cancel(); n.animate([from, { opacity: 1, transform: 'none' }], show); });
@@ -401,8 +356,7 @@ export function destroy() {
   if (!s) return;
   cancelAnimationFrame(s.raf);
   window.removeEventListener('resize', s.onResize);
-  if (s.onKey) window.removeEventListener('keydown', s.onKey);
-  s.reader?.reader.remove();
+  s.reader?.remove({ fade: true });
   s = null;
 }
 
@@ -418,11 +372,7 @@ export function updateLanguage(lang) {
   s.input.setAttribute('aria-label', t('proj.searchLabel'));
   applyFilter();
   if (s.reader && !s.closing) {
-    const p = s.reader.p;
-    const b = s.reader.body;
-    b.querySelector('.proj-reader__lead').textContent = tr(p.shortSummary, lang);
-    b.querySelector('.proj-reader__text').textContent = tr(p.fullDescription, lang);
-    b.querySelector('.proj-btn--repo').lastChild.textContent = t('proj.repo');
+    s.reader.content.replaceChildren(...readerContent(s.openProject, lang, t));
     s.reader.closeBtn.setAttribute('aria-label', t('proj.close'));
   }
 }

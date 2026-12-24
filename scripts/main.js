@@ -8,6 +8,7 @@ import { loadJSON, loadSvg } from './utils.js';
 import * as intro from './modules/intro.js';
 import * as portada from './modules/portada.js';
 import * as acerca from './modules/acerca-de.js';
+import * as columnas from './modules/columnas.js';
 import * as experiencia from './modules/experiencia.js';
 import * as proyectos from './modules/proyectos.js';
 import * as contacto from './modules/contacto.js';
@@ -28,10 +29,13 @@ async function boot() {
       load('data/experiencia.json', { items: [] }),
       load('data/actividad.json', null),
       load('data/portada.json', null),
-      load('data/contacto.json', null)
-    ]).then(([about, projects, experience, activity, home, contact]) => ({ about, projects, experience, activity, home, contact })),
+      load('data/contacto.json', null),
+      load('data/columnas.json', { posts: [] })
+    ]).then(([about, projects, experience, activity, home, contact, columns]) => ({ about, projects, experience, activity, home, contact, columns })),
     loadSvg('assets/svg/firma.svg')
   ]);
+
+  data.columns.posts.sort((a, b) => b.sort.localeCompare(a.sort));   // newest first, for Columns and the home page
 
   const sig = signature.cloneNode(true);
   document.querySelector('.site-sig').append(sig);
@@ -39,7 +43,7 @@ async function boot() {
   const ctx = { config, data, t, getLang, setLang, getTheme, signature };
   const introDone = intro.init({ ...ctx, root: document.getElementById('intro') });
   const router = createRouter({
-    modules: { home: portada, about: acerca, projects: proyectos, experience: experiencia, contact: contacto },
+    modules: { home: portada, about: acerca, columns: columnas, projects: proyectos, experience: experiencia, contact: contacto },
     ctx: { ...ctx, firstReveal: introDone }
   });
 

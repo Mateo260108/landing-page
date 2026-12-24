@@ -1,0 +1,77 @@
+.col { position: relative; height: 100vh; height: 100dvh; min-height: 560px; overflow: hidden; overflow: clip; }
+.col-wrap { position: absolute; inset: 0; }
+.col-stage { position: absolute; inset: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.col-stage.is-dragging { cursor: grabbing; }
+
+/* Two strokes, one inside the other, draw the outline of the rope. */
+.col-rope { position: absolute; left: 0; top: 0; pointer-events: none; }
+.col-rope path { fill: none; stroke-linecap: round; }
+.col-rope svg { overflow: visible; max-width: none; }
+.col-rope__edge { stroke: var(--text-2); stroke-width: 10; }
+.col-rope__core { stroke: var(--bg-2); stroke-width: 7.4; }
+.col-rope__marks { stroke: var(--text-3); stroke-width: 1.2; }
+
+/* Zero-sized point on the rope: paper and clothespin hang from it. */
+.col-item { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.col-paper {
+  --w: clamp(236px, 21vw, 288px);
+  position: absolute; left: calc(var(--w) * -.38); top: 13px;
+  width: var(--w); height: clamp(300px, 54vh, 500px);
+  padding: 30px 22px 0; overflow: hidden; border-radius: 6px;
+  background: var(--paper-card); border: 1px solid var(--line-strong); box-shadow: var(--shadow);
+  transform-origin: 38% -13px; cursor: pointer;
+}
+.col-stage.is-dragging .col-paper { cursor: grabbing; }
+.col-paper__date { font-size: 11px; color: var(--text-2); margin-bottom: 10px; }
+.col-paper__title { font-family: var(--font-display); font-weight: 400; font-size: 23px; line-height: 1.14; text-wrap: balance; }
+.col-paper__open { font: inherit; color: inherit; letter-spacing: inherit; text-align: left; cursor: inherit; text-wrap: inherit; }
+.col-paper__open:focus-visible { outline: none; }
+.col-paper:has(.col-paper__open:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+.col-paper__lead { margin-top: 12px; font-size: 14.5px; line-height: 1.45; font-style: italic; color: var(--text-2); }
+/* The article in miniature: it looks printed, but it is not meant to be read. */
+.col-paper__tiny {
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); height: 400px; overflow: hidden;
+  font-size: 4.6px; line-height: 1.6; color: var(--text-3); pointer-events: none;
+}
+.col-paper__tiny :is(p, h3, ul, li, table, th, td) { font-size: inherit; line-height: inherit; }
+.col-paper::after { content: ''; position: absolute; inset: auto 0 0; height: 46px; background: linear-gradient(to top, var(--paper-card) 35%, transparent); }
+
+/* The copy that falls off the rope: the sheet draws its surface. */
+.col-paper--copy { position: relative; left: 0; top: 0; width: 100%; height: 100%; background: none; border-color: transparent; box-shadow: none; }
+.reader__card.col-sheet { border-radius: 6px; background: var(--paper-card); border-color: var(--line-strong); }
+
+.col-pin { position: absolute; left: -26px; top: -44px; width: 52px; height: 78px; transform-origin: 26px 44px; cursor: pointer; }
+.col-pin svg { overflow: visible; width: 100%; height: 100%; }
+.col-pin__half { fill: var(--bg-3); stroke: var(--text-2); stroke-width: 1.2; stroke-linejoin: round; transform-origin: 22px 27px; transition: transform .26s var(--ease-spring); }
+.col-pin__spring { fill: none; stroke: var(--text-2); stroke-width: 1.4; stroke-linecap: round; }
+.col-pin__coil { fill: var(--bg-2); stroke: var(--text-2); stroke-width: 1.2; }
+.col-pin.is-open .col-pin__half--l { transform: rotate(11deg); }
+.col-pin.is-open .col-pin__half--r { transform: rotate(-11deg); }
+
+.col-hint { position: absolute; inset: auto 0 22px; padding: 0 var(--page-pad); text-align: center; font-size: 12px; color: var(--text-3); letter-spacing: .04em; pointer-events: none; }
+
+/* Article */
+.col-kicker { display: flex; flex-wrap: wrap; gap: 2px 18px; padding-right: 44px; margin-bottom: 18px; font-size: 12.5px; color: var(--text-2); }
+.col-kicker span:first-child { color: var(--text); font-weight: 500; }
+.col-text .reader__text { margin-bottom: 16px; }
+.col-text__h { font-family: var(--font-display); font-weight: 400; font-size: 22px; line-height: 1.2; margin: 34px 0 10px; }
+.col-text__h:first-child { margin-top: 26px; }
+.col-text__list { margin: 0 0 16px; padding-left: 1.2em; font-size: 16.5px; line-height: 1.75; }
+.col-text__table { width: 100%; margin: 6px 0 22px; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; }
+.col-text__table th { font-weight: 400; text-align: left; }
+.col-text__table thead th { color: var(--text-2); font-size: 12px; vertical-align: bottom; }
+.col-text__table :is(th, td) { padding: 9px 0 9px 14px; border-bottom: 1px solid var(--line); }
+.col-text__table :is(th, td):first-child { padding-left: 0; }
+.col-text__table :is(td, th:not(:first-child)) { text-align: right; font-variant-numeric: tabular-nums; }
+.col-text__table tbody td { white-space: nowrap; }
+.col-paper__tiny .reader__text { margin-bottom: 4px; }
+.col-paper__tiny .reader__text--cap::first-letter { padding: 0 2px 0 0; }
+.col-paper__tiny .col-text__h { margin: 7px 0 2px; font-size: 6.5px; }
+.col-paper__tiny .col-text__h:first-child { margin-top: 0; }
+.col-paper__tiny .col-text__table { margin: 2px 0 6px; font-size: inherit; }
+.col-paper__tiny .col-text__table :is(thead, tbody) :is(th, td) { padding-block: 2px; font-size: inherit; line-height: inherit; }
+.col-paper__tiny .col-text__list { margin-bottom: 4px; }
+
+@media (max-width: 640px) {
+  .reader__card.col-sheet .reader__text, .reader__card.col-sheet .col-text__list { font-size: 16px; }
+}

@@ -64,7 +64,7 @@ main { min-height: 100vh; }
 .site-nav__ring { display: contents; }
 .site-nav__arrow { display: none; }
 
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .site-header { padding-top: 10px; }
   .site-header__inner { gap: 8px; }
   .site-sig { width: calc(var(--header-h) * 1.5); }

@@ -1,0 +1,26 @@
+/* Reading sheet shared by Projects and Columns (scripts/reader.js). */
+.reader { position: fixed; inset: 0; z-index: 60; }
+.reader__backdrop { position: absolute; inset: 0; }
+.reader__card {
+  position: fixed; left: 50%; top: calc(50% + 20px); translate: -50% -50%;
+  overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+}
+/* The border belongs to the sheet; the copy sits over it to land exactly on the card. */
+.reader__front { position: absolute; left: -1px; top: -1px; }
+.reader__body { height: 100%; overflow-y: auto; padding: 40px clamp(22px, 5vw, 48px) 40px; overscroll-behavior: contain; }
+.reader__body:focus-visible { outline: none; }
+.reader__title { font-size: clamp(30px, 4vw, 42px); margin-bottom: 26px; text-wrap: balance; }
+.reader__lead { font-size: 18px; font-style: italic; color: var(--text-2); padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); line-height: 1.5; }
+.reader__text { font-size: 16.5px; line-height: 1.75; hyphens: auto; text-align: justify; margin-bottom: 28px; }
+.reader__text--cap::first-letter { font-family: var(--font-display); float: left; font-size: 3.2em; line-height: .9; padding: 4px 8px 0 0; }
+.reader__close {
+  position: absolute; top: 14px; right: 14px; z-index: 2; width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--bg-3); color: var(--text-2);
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.reader__close:hover { color: var(--text); background: var(--bg-2); }
+
+/* Phones have no side margin for the close button: the text scrolls below it instead of behind it. */
+@media (max-width: 640px) {
+  .reader__body { height: calc(100% - 58px); margin-top: 58px; padding-top: 6px; }
+}
