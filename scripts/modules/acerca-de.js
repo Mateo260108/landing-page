@@ -157,12 +157,23 @@ function measureTunnel() {
   s.tunnelP = null;
 }
 
+/* Turning the phone changes the tunnel's length: go to the same point of it, so the same photo stays. */
+function resizeTunnel() {
+  const { full } = s.tunnelSize;
+  const raw = s.tunnelRaw;
+  measureTunnel();
+  const size = s.tunnelSize;
+  if (size.full !== full && raw > 0 && raw < 1) window.scrollTo(0, size.top + raw * (size.full - size.h));
+  onScroll();
+}
+
 function updateTunnel() {
   s.tick = 0;
-  if (!s.tunnel) return;
+  if (!s.tunnel || innerWidth !== s.tunnelSize.w) return;   // mid-turn: resizeTunnel() comes next
   if (!s.lite && wantsLite()) { s.lite = true; s.tunnel.classList.add('is-lite'); s.tunnelP = null; }
   const { w, h: vh, top, full } = s.tunnelSize;
   const raw = clamp((scrollY - top) / Math.max(1, full - vh), 0, 1);
+  s.tunnelRaw = raw;
   const n = s.tunnelImgs.length;
   /* Phase 0 (p < introFade): only the title and the hint, which fade as you scroll.
      The first image starts appearing `tunnelDelay` after the fade begins. */
@@ -351,7 +362,7 @@ export function init(ctx) {
   build();
   s.onScroll = onScroll;
   window.addEventListener('scroll', s.onScroll, { passive: true });
-  s.onResize = () => { measureTunnel(); onScroll(); };
+  s.onResize = resizeTunnel;
   window.addEventListener('resize', s.onResize);
 }
 

@@ -63,7 +63,7 @@
   ],
   "intro": {
     "imagen": {
-      "src": "assets/img/retrato.webp",
+      "src": "assets/img/retrato-sm.webp",
       "aspectRatio": "3/4",
       "alt": {
         "en": "Portrait",
