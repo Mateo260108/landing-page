@@ -85,13 +85,11 @@ export const config = {
     dragFactor: 0.25,         // deg per px dragged
     clickThreshold: 6,        // px of movement before a press counts as a drag
     resumeDelay: 1600,        // ms after release before auto-rotation resumes
-    brakeDuration: 950,
-    holdDuration: 3500,       // ms a clicked card stays still at the front before the ring resumes spinning       // ms to brake and centre the chosen card
+    brakeDuration: 950,       // ms to brake and centre the chosen card
     hideDuration: 560,        // ms for the other cards to shrink away
     moveDuration: 760,        // ms for the card to travel to screen centre
     expandDuration: 820,      // ms for the vertical expansion into a reading column
-    readingWidth: 640,        // px max width of the reading column
-    searchLimit: 6
+    readingWidth: 640         // px max width of the reading column
   },
 
   about: {

@@ -34,10 +34,8 @@ export const dictionaries = {
     'proj.search': 'Search projects…',
     'proj.searchLabel': 'Search projects',
     'proj.noResults': 'No matches',
-    'proj.expand': 'Expand',
     'proj.repo': 'Repository',
     'proj.close': 'Close',
-    'proj.version': 'v',
     'proj.hint': 'Drag to spin',
 
     'contact.title': 'Contact',
@@ -104,10 +102,8 @@ export const dictionaries = {
     'proj.search': 'Buscar proyectos…',
     'proj.searchLabel': 'Buscar proyectos',
     'proj.noResults': 'Sin coincidencias',
-    'proj.expand': 'Ampliar',
     'proj.repo': 'Repositorio',
     'proj.close': 'Cerrar',
-    'proj.version': 'v',
     'proj.hint': 'Arrastra para girar',
 
     'contact.title': 'Contacto',

@@ -62,7 +62,9 @@ function stamp(img, lang, cls = '') {
   return h('div', { class: 'acerca-stamp-wrap', style: { '--tilt': tilt() } }, figure);
 }
 
+/* s.tab is the highlighted tab; s.active, the interest whose text is in the panel. They differ while minimised. */
 function markTab(i) {
+  s.tab = i;
   s.tabs.forEach((tab, k) => {
     tab.setAttribute('aria-selected', String(k === i));
     tab.tabIndex = k === i ? 0 : -1;
@@ -74,7 +76,6 @@ function markTab(i) {
 async function selectInterest(i, { animate = true, delay = s.cfg.paragraphDelay } = {}) {
   const lang = s.ctx.getLang();
   s.active = i;
-  markTab(i);
 
   s.abort?.abort();
   const ac = new AbortController();
@@ -220,19 +221,20 @@ function interestsWindow(tablist, panel) {
     h('h2', { class: 'acerca-heading', 'data-i18n': 'about.interestsLabel' }, t('about.interestsLabel')),
     h('div', { class: 'acerca-win__box glass' }, bar, h('div', { class: 'acerca-win__body' }, inner)));
 
-  function setOpen(open, tab = Math.max(0, s.active)) {
-    const wasOpen = win.classList.contains('is-open');
+  function setOpen(open) {
     win.classList.toggle('is-open', open);
     inner.inert = !open;
     min.setAttribute('aria-disabled', String(!open));
     max.setAttribute('aria-disabled', String(open));
-    if (open && tab !== s.active) selectInterest(tab, wasOpen ? {} : { delay: s.cfg.windowTypeDelay });
+    if (open && s.tab !== s.active) selectInterest(s.tab, { delay: s.cfg.windowTypeDelay });
   }
   min.setAttribute('aria-disabled', 'true');
   max.setAttribute('aria-disabled', 'false');
-  /* The empty part of the bar toggles the window too. */
-  bar.addEventListener('click', e => { if (!e.target.closest('button')) setOpen(!win.classList.contains('is-open')); });
-  s.openTab = i => setOpen(true, i);
+  /* Changing tab never opens the window: minimised, it only moves the highlight. */
+  s.pickTab = i => {
+    markTab(i);
+    if (win.classList.contains('is-open') && i !== s.active) selectInterest(i);
+  };
   return win;
 }
 
@@ -267,7 +269,7 @@ function build() {
     loadSvg(it.icon).then(svg => icon.append(svg));
     return h('button', {
       type: 'button', role: 'tab', id: `acerca-tab-${it.id}`, class: 'acerca-tab', 'aria-controls': 'acerca-panel',
-      onclick: () => s.openTab(i)
+      onclick: () => s.pickTab(i)
     }, icon, h('span', { class: 'acerca-tab__label' }, tr(it.label, lang)));
   });
   const tablist = h('div', { class: 'acerca-tabs', role: 'tablist', 'aria-label': t('about.interestsLabel'), style: { '--n': tabs.length } },
@@ -277,9 +279,9 @@ function build() {
     if (e.key === 'Home' || e.key === 'End' || dir) {
       e.preventDefault();
       const n = tabs.length;
-      const next = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (Math.max(0, s.active) + dir + n) % n;
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (s.tab + dir + n) % n;
       tabs[next].focus();
-      s.openTab(next);
+      s.pickTab(next);
     }
   });
 

@@ -62,7 +62,7 @@
 }
 .acerca-win__box:hover { border-color: var(--line-strong); }
 .acerca-win.is-open .acerca-win__box { box-shadow: var(--shadow-lg); }
-.acerca-win__bar { height: var(--bar); display: flex; align-items: stretch; justify-content: space-between; gap: 12px; padding: 0 12px 0 var(--tab-r); cursor: pointer; }
+.acerca-win__bar { height: var(--bar); display: flex; align-items: stretch; justify-content: space-between; gap: 12px; padding: 0 12px 0 var(--tab-r); }
 .acerca-win__ctrls { display: flex; align-items: center; gap: 4px; flex: none; }
 .acerca-win__ctl {
   position: relative; width: 28px; height: 28px; border-radius: 50%; color: var(--text);
