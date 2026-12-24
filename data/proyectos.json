@@ -59,6 +59,20 @@
         "es": "Piloto externo en Python (NumPy) que sustituye a la IA de Assetto Corsa en los coches rivales, solo en carreras offline. Lee y conduce cada coche mediante memoria compartida con una app en Lua que corre dentro del juego, y sirve para cualquier coche y circuito cerrado con línea de IA. Su módulo de táctica decide cuándo seguir, adelantar, ir en paralelo, hacer una contratrazada o defender, y arriesga más cuanto más tiempo pierde detrás de otro. La fuerza y la agresividad se ajustan con los deslizadores de Content Manager. Tiene dos modos: base, que calcula la vuelta a partir de la línea de IA y la física del coche, y entrenado, que prueba cambios de velocidad, frenada, línea y gas en cada curva dentro de un simulador propio, unas 200 veces más rápido que el juego por procesador, y conserva los que ganan tiempo.",
         "en": "An external driver written in Python (NumPy) that replaces Assetto Corsa's AI in the rival cars, for offline races only. It reads and drives each car through memory shared with a Lua app running inside the game, and works with any car and any closed circuit that has an AI line. Its tactics module decides when to follow, overtake, run side by side, try a switchback or defend, and takes more risks the more time it loses behind another car. Strength and aggression are set with the Content Manager sliders. It has two modes: base, which works out the lap from the AI line and the car's physics, and trained, which tries changes in speed, braking, line and throttle at every corner inside its own simulator, around 200 times faster than the game per processor, and keeps the ones that gain time."
       }
+    },
+    {
+      "id": "swing-strat1",
+      "title": "Swing-strat1",
+      "repoUrl": "https://github.com/Mateo260108/Swing-strat1",
+      "icon": "assets/svg/projects/swing-strat1.svg",
+      "shortSummary": {
+        "es": "Dos estrategias de inversión probadas con datos históricos, sin ocultar sus límites.",
+        "en": "Two investment strategies tested on historical data, without hiding their limits."
+      },
+      "fullDescription": {
+        "es": "Investigación en Python sobre dos estrategias de inversión con reglas fijas, pensadas para caer menos que la bolsa. El modelo estrella combina cuatro reglas sobre el Nasdaq 100 y el DAX en velas de 15 minutos; el modelo mezcla reparte entre bolsa de EE. UU., sectores tranquilos y el bono a 10 años, con una revisión al mes. Las pruebas descuentan costes, simulan miles de historias posibles (Monte Carlo) y comprueban que ninguna decisión use datos futuros. Entre 1994 y noviembre de 2025 ninguno gana al SP500: rinden un 6,9 % y un 7,5 % anual, frente al 10,9 %. A cambio, sus peores caídas fueron del 21 % y del 14 %, frente al 55 %. Son simulaciones: los modelos se eligieron viendo buena parte de esos años y ninguno se ha usado con dinero real. No es un consejo de inversión, y los resultados pasados no garantizan nada.",
+        "en": "Python research on two rule-based investment strategies designed to fall less than the stock market. The star model combines four rules on the Nasdaq 100 and the DAX using 15-minute bars; the blend model splits between US stocks, quiet sectors and the 10-year bond, reviewed once a month. The tests deduct costs, simulate thousands of possible histories (Monte Carlo) and check that no decision uses future data. Between 1994 and November 2025 neither beats the S&P 500: they return 6.9% and 7.5% a year, against 10.9%. In exchange, their worst drawdowns were 21% and 14%, against 55%. These are simulations: the models were chosen after seeing much of that period, and neither has been used with real money. This is not investment advice, and past results guarantee nothing."
+      }
     }
   ]
 }

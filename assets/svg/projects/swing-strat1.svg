@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Swing-strat1: two paths from the same start. The thin one climbs higher but falls hard; the thick one stays calmer. -->
+  <path d="M14 14 V104 H108" stroke-width="5"/>
+  <path d="M26 88 L46 48 L62 82 L82 32 L104 22" stroke-width="3" stroke-dasharray="1 7"/>
+  <path d="M26 88 L46 74 L62 76 L82 58 L104 46" stroke-width="7"/>
+</svg>
