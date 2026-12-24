@@ -6,8 +6,9 @@
 .proj-top { padding: 0 var(--page-pad); display: flex; align-items: flex-end; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 8px; position: relative; z-index: 5; }
 .proj-top .section-title { margin-bottom: 0; }
 
+/* The input's backdrop-filter paints it as its own layer: without z-index it covers the icon. */
 .proj-search { position: relative; width: min(360px, 100%); }
-.proj-search__icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+.proj-search__icon { position: absolute; z-index: 1; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
 .proj-search__input {
   width: 100%; height: 44px; padding: 0 16px 0 38px; border-radius: var(--radius-pill);
   border: 1px solid var(--line); background: var(--surface);

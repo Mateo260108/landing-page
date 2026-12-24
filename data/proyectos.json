@@ -10,7 +10,7 @@
       "repoUrl": "https://github.com/Mateo260108/BusinessFinder",
       "icon": "assets/svg/projects/businessfinder.svg",
       "shortSummary": {
-        "es": "A partir de un sector y un área de búsqueda proporcionada por el usuario, devuelve una lista de resultados con diversos campos.",
+        "es": "A partir de un sector y una zona, devuelve una lista de resultados con varios campos.",
         "en": "Given a sector and a search area chosen by the user, it returns a list of results with several fields."
       },
       "fullDescription": {
@@ -24,8 +24,8 @@
       "repoUrl": "https://github.com/Mateo260108/proxdecay",
       "icon": "assets/svg/projects/proxdecay.svg",
       "shortSummary": {
-        "es": "Librería pública en PyPI. Mide distancias entre puntos con latitud y longitud, y es capaz de medir concentración y dispersión de puntos.",
-        "en": "Public library on PyPI. It measures distances between latitude/longitude points and can measure how concentrated or dispersed they are."
+        "es": "Librería en PyPI que mide distancias, concentración y dispersión entre coordenadas.",
+        "en": "PyPI library that measures distances between coordinates and how spread out they are."
       },
       "fullDescription": {
         "es": "Librería de Python publicada en PyPI que mide la concentración y dispersión espacial entre coordenadas (latitud, longitud) usando la distancia de Haversine y una función de decaimiento exponencial gaussiano. Incluye las funciones haversine, gaussian, score, batch_score, radius, weight (escala logarítmica), poi_distances (distancia al punto de interés más cercano por tipo, ordenada de menor a mayor) y geo_features. Esta última genera una ventana de contexto comparando λ_local y λ_global para clasificar cada lugar en cuatro fases: concentración generalizada, dispersión local en entorno concentrado, concentración local en entorno disperso y dispersión generalizada.",
@@ -38,7 +38,7 @@
       "repoUrl": "https://github.com/Mateo260108/80-20study",
       "icon": "assets/svg/projects/80-20study.svg",
       "shortSummary": {
-        "es": "Herramienta basada en el principio de Pareto para optimizar temario y maximizar resultados con el menor tiempo posible.",
+        "es": "Basada en el principio de Pareto: optimiza el temario para rendir más en menos tiempo.",
         "en": "A tool based on the Pareto principle to trim a syllabus and get the best results in the least time."
       },
       "fullDescription": {

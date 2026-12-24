@@ -24,11 +24,11 @@ function moveIndicator(animate = true) {
   if (!ind) return;
   const active = nav.querySelector('a[aria-current="page"]');
   if (!active) { ind.style.opacity = '0'; return; }
-  const nr = nav.getBoundingClientRect(), ar = active.getBoundingClientRect();
+  // offset* ignores transforms: on leaving the mobile drum, the links still carry its inline ones.
   ind.style.transition = animate ? '' : 'none';
   ind.style.opacity = '1';
-  ind.style.width = `${ar.width}px`;
-  ind.style.transform = `translateX(${ar.left - nr.left + nav.scrollLeft}px)`;
+  ind.style.width = `${active.offsetWidth}px`;
+  ind.style.transform = `translateX(${active.offsetLeft}px)`;
 }
 
 export function createRouter({ modules, ctx }) {

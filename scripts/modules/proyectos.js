@@ -180,11 +180,16 @@ function bindStage() {
   }, true);
 }
 
+const plain = v => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/* Ignores accents. Titles match anywhere ("finder"); the texts, only from the start of a word. */
 function search(q) {
   const lang = s.ctx.getLang();
-  q = q.trim().toLowerCase();
+  q = plain(q.trim());
   if (!q) return s.projects;
-  return s.projects.filter(p => [p.title, tr(p.shortSummary, lang), tr(p.fullDescription, lang)].some(v => v.toLowerCase().includes(q)));
+  const word = new RegExp(`(?<![\\p{L}\\p{N}])${q.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}`, 'u');
+  return s.projects.filter(p => plain(p.title).includes(q)
+    || [p.shortSummary, p.fullDescription].some(v => word.test(plain(tr(v, lang)))));
 }
 
 /* Leaves only the matching projects on the wheel, once each and side by side in front.

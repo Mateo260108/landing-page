@@ -36,7 +36,7 @@ export const dictionaries = {
     'proj.noResults': 'No matches',
     'proj.repo': 'Repository',
     'proj.close': 'Close',
-    'proj.hint': 'Drag to spin',
+    'proj.hint': 'Drag to spin · Tap to open',
 
     'contact.title': 'Contact',
     'contact.copy': 'Copy',
@@ -104,7 +104,7 @@ export const dictionaries = {
     'proj.noResults': 'Sin coincidencias',
     'proj.repo': 'Repositorio',
     'proj.close': 'Cerrar',
-    'proj.hint': 'Arrastra para girar',
+    'proj.hint': 'Arrastra para girar · Toca para abrir',
 
     'contact.title': 'Contacto',
     'contact.copy': 'Copiar',
