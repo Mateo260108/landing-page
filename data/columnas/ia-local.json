@@ -1,0 +1,124 @@
+{
+  "date": { "es": "23-24 de diciembre de 2026", "en": "23-24 December 2026" },
+  "title": {
+    "es": "Intenté ahorrar cuota de Claude con una IA local",
+    "en": "I tried to save Claude quota with a local AI"
+  },
+  "lead": {
+    "es": "No compensó. Pero al medir por qué, encontré dónde se iba el gasto.",
+    "en": "It wasn't worth it. But by measuring why, I found where the usage was going."
+  },
+  "body": [
+    { "type": "h", "text": { "es": "Qué quería conseguir", "en": "What I wanted" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "Quería gastar menos cuota de Claude pasando parte del trabajo de código a una IA que corre en mi propio equipo. Me puse un listón: ahorrar al menos un 30 % sin tardar más del doble.",
+        "en": "I wanted to use less of my Claude quota by handing part of the coding work to an AI running on my own computer. I set myself a bar: save at least 30% without taking more than twice as long."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué probé", "en": "What I tried" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "Primero, 30 pruebas de código. Las hizo Qwen4 en local, con razonamiento muy alto, y también Claude Haiku 5.5, que usé como referencia. Después pasé a 5 cambios reales de código.",
+        "en": "First, 30 coding tests. Qwen4 ran them locally, with very high reasoning, and so did Claude Haiku 5.5, which I used as a reference. Then I moved on to 5 real code changes."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué medí", "en": "What I measured" } },
+    {
+      "type": "table",
+      "head": [
+        { "es": "30 pruebas", "en": "30 tests" },
+        { "es": "Aciertos", "en": "Correct" },
+        { "es": "Tiempo medio", "en": "Average time" }
+      ],
+      "rows": [
+        [
+          { "es": "Qwen4 en local", "en": "Qwen4, local" },
+          "28",
+          { "es": "unos 160 s", "en": "about 160 s" }
+        ],
+        ["Claude Haiku 5.5", "30", { "es": "unos 16 s", "en": "about 16 s" }]
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "En aciertos quedaron cerca. En tiempo no: el modelo local tardó unas diez veces más.",
+        "en": "They were close on correct answers. Not on time: the local model took about ten times longer."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "En los 5 cambios reales ahorré un 28 %, pero tardé unas 8 veces más. El ahorro se quedó a dos puntos del listón; el tiempo, muy lejos.",
+        "en": "On the 5 real changes I saved 28%, but it took about 8 times longer. The saving fell two points short of the bar; the time was nowhere near it."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Entonces miré dónde se iba el gasto en 27 chats:",
+        "en": "So I looked at where the usage was going across 27 chats:"
+      }
+    },
+    {
+      "type": "table",
+      "head": [{ "es": "En qué se iba", "en": "Where it went" }, { "es": "Gasto", "en": "Share" }],
+      "rows": [
+        [
+          { "es": "Releer la conversación", "en": "Rereading the conversation" },
+          { "es": "36 %", "en": "36%" }
+        ],
+        [{ "es": "Contenido nuevo", "en": "New content" }, { "es": "27 %", "en": "27%" }],
+        [{ "es": "Respuestas", "en": "Replies" }, { "es": "27 %", "en": "27%" }],
+        [
+          { "es": "Recargar chats caducados", "en": "Reloading expired chats" },
+          { "es": "10 %", "en": "10%" }
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Lo que más pesaba era releer la conversación, por delante de las propias respuestas.",
+        "en": "The biggest share was rereading the conversation, ahead of the replies themselves."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué decidí", "en": "What I decided" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "Descarté la IA local y cambié la forma de trabajar. Ahora abro un chat nuevo por iteración, con las notas en archivos, y uso una herramienta que calcula la longitud de chat que menos gasta. En ese proyecto salió en unos 224.000 tokens.",
+        "en": "I dropped the local AI and changed the way I work. Now I open a new chat for each iteration, with my notes in files, and use a tool that works out the chat length that costs least. For that project it came out at about 224,000 tokens."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "El ahorro que estimo con este método es del 5-10 %. Esta optimización sigue en progreso y habrá futuras actualizaciones sobre ello.",
+        "en": "I estimate this method saves 5-10%. This optimization is still in progress, and there will be future updates on it."
+      }
+    },
+    { "type": "h", "text": { "es": "Límites", "en": "Limits" } },
+    {
+      "type": "list",
+      "items": [
+        { "es": "La muestra es pequeña.", "en": "The sample is small." },
+        { "es": "Lo medí en un solo equipo.", "en": "I measured it on a single computer." },
+        {
+          "es": "El gasto está calculado a precio de API; no es lo que pago.",
+          "en": "Usage is worked out at API prices; it is not what I pay."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Lo hice con ayuda de Claude. La pregunta, el listón y la decisión de descartarlo fueron míos.",
+        "en": "I did this with Claude's help. The question, the bar and the decision to drop it were mine."
+      }
+    }
+  ]
+}

@@ -112,7 +112,8 @@ export const config = {
     clickThreshold: 6,        // px of movement before a press counts as a drag
     pinDuration: 220,         // ms for a clothespin to open
     fall: 46,                 // px a paper drops when its clothespin lets go
-    hideDuration: 480         // ms for the rope to fade out while reading
+    hideDuration: 480,        // ms for the rope to fade out while reading
+    turnDuration: 1050        // ms for the sheet to turn over when its language changes
   },
 
   about: {

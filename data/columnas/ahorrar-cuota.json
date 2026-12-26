@@ -1,0 +1,132 @@
+{
+  "date": { "es": "11-26 de diciembre de 2026", "en": "11-26 December 2026" },
+  "title": {
+    "es": "Cómo ahorrar un 18 % en cuota",
+    "en": "How to save 18% on quota"
+  },
+  "lead": {
+    "es": "Es lo que habría ahorrado en 27 chats míos, según una simulación. Bastan tres cambios, y la IA local no es uno de ellos.",
+    "en": "That is what I would have saved across 27 of my chats, according to a simulation. It takes three changes, and local AI isn't one of them."
+  },
+  "body": [
+    { "type": "h", "text": { "es": "Qué quería conseguir", "en": "What I wanted" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "Al probar la IA local encontré dónde se iba el gasto, pero no sabía cuánto podía ahorrar en total. Quería ponerle una cifra: qué habrían costado los mismos chats con las mejoras que uso ahora.",
+        "en": "Trying local AI showed me where the usage was going, but not how much I could save overall. I wanted to put a figure on it: what the same chats would have cost with the improvements I use now."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué cambié", "en": "What I changed" } },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Abrir otro chat hacia los 250.000 tokens: las notas están en archivos y el chat nuevo empieza leyéndolas.",
+          "en": "Opening another chat at around 250,000 tokens: my notes are in files, and the new chat starts by reading them."
+        },
+        {
+          "es": "No retomar un chat tras más de una hora de pausa: al volver, hay que procesar entera la conversación.",
+          "en": "Not resuming a chat after a break of over an hour: on return, the whole conversation has to be processed again."
+        },
+        {
+          "es": "Quitar las herramientas que no uso: con el mismo encargo, un chat pasó de empezar con 71.943 tokens a hacerlo con 59.054.",
+          "en": "Removing the tools I don't use: with the same request, a chat went from starting at 71,943 tokens to starting at 59,054."
+        }
+      ]
+    },
+    { "type": "h", "text": { "es": "Qué medí", "en": "What I measured" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "El 73 % del gasto se va en leer y releer la conversación. El texto que Claude me escribe es cerca del 1 %, así que pedirle respuestas más cortas apenas ahorra.",
+        "en": "Reading and rereading the conversation takes 73% of the usage. The text Claude writes to me is about 1%, so asking for shorter replies saves very little."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Después simulé los tres cambios sobre 27 chats anteriores a ellos:",
+        "en": "Then I simulated the three changes on 27 chats from before I made them:"
+      }
+    },
+    {
+      "type": "table",
+      "head": [{ "es": "Cambio", "en": "Change" }, { "es": "Ahorro", "en": "Saving" }],
+      "rows": [
+        [
+          { "es": "No retomar chats caducados", "en": "Not resuming expired chats" },
+          { "es": "11 %", "en": "11%" }
+        ],
+        [
+          { "es": "Otro chat a los 250.000 tokens", "en": "Another chat at 250,000 tokens" },
+          { "es": "8 %", "en": "8%" }
+        ],
+        [
+          { "es": "Quitar herramientas", "en": "Removing tools" },
+          { "es": "3 %", "en": "3%" }
+        ],
+        [{ "es": "Los tres juntos", "en": "All three together" }, { "es": "18 %", "en": "18%" }]
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Juntos ahorran menos que la suma, porque se solapan. El 18 % supone releer 30.000 tokens de código en cada chat nuevo. Con 50.000 baja a un 15 %; con 15.000 sube a algo más del 20 %.",
+        "en": "Together they save less than the sum, because they overlap. The 18% assumes rereading 30,000 tokens of code in each new chat. With 50,000 it drops to 15%; with 15,000 it rises to just over 20%."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué no compensó", "en": "What wasn't worth it" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "Probé otra IA local más rápida, GPT-OSS 20B, con una comprobación automática de su código. Acertó 27 de 30 tareas en 59 s de media, frente a los 160 s de la primera. El ahorro calculado al escribir código fue del 34 %.",
+        "en": "I tried another, faster local AI, GPT-OSS 20B, with an automatic check on its code. It got 27 out of 30 tasks right, averaging 59 s, against 160 s for the first one. The calculated saving on writing code was 34%."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "El problema es que escribir código es una parte pequeña del gasto. Sobre el total, se queda entre un 3 y un 6 %.",
+        "en": "The problem is that writing code is a small part of the usage. Over the total, it comes to between 3% and 6%."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué decidí", "en": "What I decided" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "Mantengo los tres cambios y dejo la IA local desactivada por defecto. El 18 % no la incluye.",
+        "en": "I'm keeping the three changes and leaving local AI off by default. The 18% does not include it."
+      }
+    },
+    { "type": "h", "text": { "es": "Límites", "en": "Limits" } },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Es una simulación: recalcula chats reales con otros hábitos, pero no es un ahorro medido en el uso diario.",
+          "en": "It is a simulation: it recalculates real chats with different habits, but it is not a saving measured in daily use."
+        },
+        {
+          "es": "Puede quedarse alta: supone que nunca retomo un chat caducado y no cuenta lo que costaría abrir otro en su lugar.",
+          "en": "It may be on the high side: it assumes I never resume an expired chat, and leaves out the cost of opening another one instead."
+        },
+        {
+          "es": "El gasto está calculado a precio de API, y todo al de Opus 5.6, aunque parte de los chats usó Opus 5.5. La cuota puede no bajar en la misma proporción.",
+          "en": "Usage is worked out at API prices, all at the Opus 5.6 rate, although some of the chats used Opus 5.5. The quota may not drop in the same proportion."
+        },
+        {
+          "es": "Son 27 chats de una sola persona: con chats cortos, el ahorro será menor.",
+          "en": "These are 27 chats from one person: with short chats, the saving will be smaller."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Lo hice con ayuda de Claude, que también calculó el total a partir de mis chats.",
+        "en": "I did this with Claude's help; it also worked out the total from my chats."
+      }
+    }
+  ]
+}

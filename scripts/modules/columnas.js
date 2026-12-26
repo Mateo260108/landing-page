@@ -1,6 +1,7 @@
 import { tr, h, reducedMotion, sleep, clamp } from '../utils.js';
 import { perfLevel } from '../perf.js';
 import { createReader } from '../reader.js';
+import { turnPage } from '../page-turn.js';
 
 let s = null;
 
@@ -19,10 +20,10 @@ function blocks(post, lang) {
     if (b.type === 'list') return h('ul', { class: 'col-text__list' }, b.items.map(i => h('li', {}, tr(i, lang))));
     if (b.type === 'table') {
       const [head, ...rest] = b.head;
-      return h('table', { class: 'col-text__table mono' },
+      return h('div', { class: 'col-text__scroll' }, h('table', { class: `col-text__table mono${rest.length > 2 ? ' col-text__table--wide' : ''}` },
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, tr(head, lang)), rest.map(c => h('th', { scope: 'col' }, tr(c, lang))))),
         h('tbody', {}, b.rows.map(([name, ...cells]) =>
-          h('tr', {}, h('th', { scope: 'row' }, tr(name, lang)), cells.map(c => h('td', {}, tr(c, lang)))))));
+          h('tr', {}, h('th', { scope: 'row' }, tr(name, lang)), cells.map(c => h('td', {}, tr(c, lang))))))));
     }
     const cap = first ? ' reader__text--cap' : '';
     first = false;
@@ -61,10 +62,10 @@ const PIN = `<svg viewBox="0 0 44 66" aria-hidden="true">
 /* ---------- Layout ---------- */
 
 function build() {
-  const { t, getLang, data } = s.ctx;
+  const { t, getLang } = s.ctx;
   const lang = getLang();
 
-  s.items = data.columns.posts.map((post, i) => {
+  s.items = s.posts.map((post, i) => {
     const paper = h('div', { class: 'col-paper' }, paperContent(post, lang));
     const pin = h('div', { class: 'col-pin', html: PIN });
     const node = h('article', { class: 'col-item', 'data-slot': i }, paper, pin);
@@ -308,6 +309,81 @@ function bind() {
   });
 }
 
+/* ---------- Language: the other one is on the next sheet ---------- */
+
+const otherLang = () => (s.ctx.getLang() === 'es' ? 'en' : 'es');
+
+function cornerContent() {
+  const lang = otherLang();
+  return [
+    h('span', { class: 'col-corner__fold', 'aria-hidden': 'true' }),
+    h('span', { class: 'col-corner__label mono', lang }, s.ctx.t('col.otherLang'))
+  ];
+}
+
+async function switchLang() {
+  const me = s;
+  if (me.turning) return;
+  me.turning = true;
+  me.corner.classList.add('is-lifted');                       // the corner rises while the rest of the page changes
+  const before = me.ctx.getLang();
+  await me.ctx.setLang(otherLang());
+  if (me.ctx.getLang() !== before) return;
+  me.corner.classList.remove('is-lifted');
+  me.turning = false;
+}
+
+/* Where the reader is: block and how far into it, since both languages have the same blocks. */
+function readingPlace(content) {
+  if (content.scrollTop < 40) return null;
+  const top = content.getBoundingClientRect().top;
+  const list = [...content.querySelector('.col-text').children];
+  const at = list.findIndex(n => n.getBoundingClientRect().bottom > top);
+  if (at < 0) return null;
+  const r = list[at].getBoundingClientRect();
+  return { at, into: (top - r.top) / r.height };
+}
+
+function returnTo(content, place) {
+  content.scrollTop = 0;
+  if (!place) return;
+  const r = content.querySelector('.col-text').children[place.at].getBoundingClientRect();
+  content.scrollTop = r.top - content.getBoundingClientRect().top + r.height * place.into;
+}
+
+async function translate(post, lang) {
+  const me = s;
+  const { reader, corner } = me;
+  const { content, sheet } = reader;
+  const place = readingPlace(content);
+  const old = content.cloneNode(true);
+  const scrolled = content.scrollTop;
+  const lifted = corner.firstChild.getBoundingClientRect().width;
+  old.querySelector('#col-reader-title').removeAttribute('id');
+
+  content.replaceChildren(...readerContent(post, lang));
+  returnTo(content, place);
+  reader.closeBtn.setAttribute('aria-label', me.ctx.t('col.close'));
+  corner.replaceChildren(...cornerContent());
+  corner.classList.remove('is-lifted');
+
+  const [fold, label] = corner.children;
+  if (still()) {
+    const d = reducedMotion() ? 1 : me.ctx.config.transitions.langFade;
+    await content.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: 'ease-out' }).finished.catch(() => {});
+  } else {
+    fold.style.visibility = label.style.visibility = 'hidden';
+    me.turn = turnPage(sheet, old, { from: lifted, duration: me.cfg.turnDuration });
+    old.scrollTop = scrolled;
+    await me.turn.finished;
+    me.turn = null;
+    fold.style.visibility = label.style.visibility = '';
+    fold.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.34, 1.56, .64, 1)' });
+    label.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+  }
+  me.turning = false;
+}
+
 /* ---------- Reading ---------- */
 
 const hold = ms => sleep(reducedMotion() ? 0 : ms);
@@ -329,6 +405,7 @@ async function open(it) {
   if (s !== me) return;
 
   const lang = me.ctx.getLang();
+  me.corner = h('button', { type: 'button', class: 'col-corner', onclick: switchLang }, cornerContent());
   me.reader = createReader({
     cfg: me.ctx.config.reader,
     from: () => {
@@ -340,6 +417,7 @@ async function open(it) {
     body: readerContent(it.post, lang),
     labelledby: 'col-reader-title',
     closeLabel: me.ctx.t('col.close'),
+    tools: [me.corner],
     fall: me.cfg.fall,
     onRequestClose: leave
   });
@@ -353,6 +431,7 @@ async function open(it) {
 
 async function close(it) {
   const me = s;
+  me.turn?.cancel();
   const lang = me.ctx.getLang();
   me.reader.face.firstChild.replaceChildren(...paperContent(it.post, lang));
   await me.reader.close({ onReturn: () => { if (s === me) { fadeLine(true); it.pin.classList.add('is-open'); } } });
@@ -395,8 +474,9 @@ export async function updatePath(path, { entering = false } = {}) {
 
 export async function init(ctx) {
   const cfg = ctx.config.columns;
+  const posts = await ctx.data.columns.all();
   s = {
-    ctx, cfg, root: ctx.root, x: 0, vx: 0, speed: 0, lastX: 0, rest: 0, quiet: 0, goal: null, edge: null, drag: null,
+    ctx, cfg, posts, root: ctx.root, x: 0, vx: 0, speed: 0, lastX: 0, rest: 0, quiet: 0, goal: null, edge: null, drag: null,
     y: new Float64Array(cfg.nodes), v: new Float64Array(cfg.nodes), force: new Float64Array(cfg.nodes), shown: null, wanted: null
   };
   build();
@@ -415,8 +495,5 @@ export function destroy() {
 export function updateLanguage(lang) {
   if (!s) return;
   s.items.forEach(it => it.paper.replaceChildren(...paperContent(it.post, lang)));
-  if (s.reader && s.shown) {
-    s.reader.content.replaceChildren(...readerContent(s.shown.post, lang));
-    s.reader.closeBtn.setAttribute('aria-label', s.ctx.t('col.close'));
-  }
+  if (s.reader?.content.isConnected && s.shown) translate(s.shown.post, lang);   // not awaited: the page behind comes back meanwhile
 }

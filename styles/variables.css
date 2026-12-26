@@ -54,6 +54,7 @@
   --invert-text: #f6f3ec;
   --icon-bg: #f6f3ec;
   --paper-card: #f1eee6;
+  --fold-shade: rgba(28, 27, 25, .17); /* shadow next to a fold in the paper */
   --dot-base: #c9c4b8;
   --dot-active: #1c1b19;
 }
@@ -78,6 +79,7 @@
   --invert-text: #121212;
   --icon-bg: #1a1a1a;
   --paper-card: #1a1a19;
+  --fold-shade: rgba(0, 0, 0, .55);
   --dot-base: #34332f;
   --dot-active: #f2f0ea;
 }

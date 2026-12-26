@@ -7,8 +7,9 @@ const UNFOLD = 'cubic-bezier(.7,0,.2,1)';
    from():  where the card is now: { cx, cy, width, height, angle }. Asked again on closing.
    front:   copy of the card, shown while travelling. It keeps the card's size, so its text never reflows.
    vars:    CSS variables the copy needs, since it lives outside its section.
+   tools:   more buttons for the open sheet, next to the close one.
    fall:    px the card drops before travelling. */
-export function createReader({ cfg, from, front, body, labelledby, closeLabel, skin = '', vars = {}, fall = 0, onRequestClose }) {
+export function createReader({ cfg, from, front, body, labelledby, closeLabel, skin = '', vars = {}, tools = [], fall = 0, onRequestClose }) {
   const ms = v => (reducedMotion() ? 1 : v);
   let ready = false;   // a second click while it opens must not close it halfway
   const requestClose = () => { if (ready) onRequestClose(); };
@@ -23,7 +24,7 @@ export function createReader({ cfg, from, front, body, labelledby, closeLabel, s
   const onKey = e => {
     if (e.key === 'Escape') requestClose();
     if (e.key !== 'Tab') return;
-    const f = [closeBtn, content, ...content.querySelectorAll('a, button')];
+    const f = [closeBtn, ...tools, content, ...content.querySelectorAll('a, button')];
     const at = f.indexOf(document.activeElement);
     if (e.shiftKey && at <= 0) { e.preventDefault(); f.at(-1).focus(); }
     else if (!e.shiftKey && at === f.length - 1) { e.preventDefault(); f[0].focus(); }
@@ -46,7 +47,7 @@ export function createReader({ cfg, from, front, body, labelledby, closeLabel, s
   }
 
   return {
-    root, content, closeBtn, face,
+    root, sheet, content, closeBtn, face,
 
     async open() {
       const a = from();
@@ -65,9 +66,9 @@ export function createReader({ cfg, from, front, body, labelledby, closeLabel, s
       if (!root.isConnected) return;
       sheet.style.width = `min(${cfg.readingWidth}px, 100vw - 32px)`;            // follows the window from here on
       sheet.style.height = 'min(100dvh - 120px, 900px)';
-      sheet.append(closeBtn, content);
+      sheet.append(closeBtn, ...tools, content);
       content.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: ms(360), easing: 'ease-out', fill: 'backwards' });
-      closeBtn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(360), easing: 'ease-out', fill: 'backwards' });
+      for (const b of [closeBtn, ...tools]) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(360), easing: 'ease-out', fill: 'backwards' });
       content.focus({ preventScroll: true });
       window.addEventListener('keydown', onKey);
       ready = true;
@@ -78,11 +79,11 @@ export function createReader({ cfg, from, front, body, labelledby, closeLabel, s
       ready = false;
       window.removeEventListener('keydown', onKey);
       const fade = { duration: ms(180), fill: 'forwards' };
-      closeBtn.animate([{ opacity: 1 }, { opacity: 0 }], fade);
+      for (const b of [closeBtn, ...tools]) b.animate([{ opacity: 1 }, { opacity: 0 }], fade);
       await content.animate([{ opacity: 1 }, { opacity: 0 }], fade).finished.catch(() => {});
       const W = sheet.offsetWidth, H = sheet.offsetHeight;
       content.remove();
-      closeBtn.remove();
+      for (const b of [closeBtn, ...tools]) b.remove();
       let a = from();
       size(a);
       face.getAnimations().forEach(n => n.cancel());

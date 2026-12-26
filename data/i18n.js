@@ -28,6 +28,7 @@ export const dictionaries = {
     'col.title': 'Columns',
     'col.hint': 'Drag the rope · Tap a sheet to read it',
     'col.close': 'Close',
+    'col.otherLang': 'Leer en español',
 
     'exp.title': 'Experience',
     'exp.listLabel': 'Fields of experience',
@@ -99,6 +100,7 @@ export const dictionaries = {
     'col.title': 'Columnas',
     'col.hint': 'Arrastra la cuerda · Toca un papel para leerlo',
     'col.close': 'Cerrar',
+    'col.otherLang': 'Read in English',
 
     'exp.title': 'Experiencia',
     'exp.listLabel': 'Campos de experiencia',

@@ -1,0 +1,158 @@
+{
+  "date": { "es": "25 de diciembre de 2026", "en": "25 December 2026" },
+  "title": { "es": "Cómo de difícil es batir al SP500*", "en": "How hard is it to beat the SP500*" },
+  "lead": {
+    "es": "Después de 60 iteraciones y más de 100 pruebas, ninguno de los dos modelos gana al SP500. Pero ambos caen mucho menos.",
+    "en": "After 60 iterations and over 100 tests, neither model beats the SP500. But both fall much less."
+  },
+  "body": [
+    { "type": "h", "text": { "es": "Qué quería conseguir", "en": "What I wanted" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "En un principio no buscaba un modelo como este. Empecé intentando algo más ambicioso, con reglas de traders conocidos y redes neuronales, pero la prueba y error —y descartar todo lo que no aguantaba sin overfitting— me fue llevando hacia alternativas más sencillas y con fundamento real.",
+        "en": "At first I wasn't looking for a model like this. I started trying something more ambitious, using rules from well-known traders and neural networks, but trial and error—and dropping anything that didn't hold up without overfitting—kept pushing me toward simpler alternatives with real foundations."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "De ahí salió Swing-strat1 (versión 2): dos estrategias sistemáticas pensadas para compararlas con el SP500, fondos conocidos y la inflación.",
+        "en": "That is how Swing-strat1 (version 2) came about: two systematic strategies built to compare against the SP500, well-known funds, and inflation."
+      }
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Modelo estrella: Nasdaq 100 y DAX en velas de 15 minutos, con cuatro reglas basadas en quien compra o vende por obligación, miedo y movimientos fuertes del día.",
+          "en": "Star model: Nasdaq 100 and DAX on 15-minute candles, with four rules based on forced buyers/sellers, fear, and strong intraday moves."
+        },
+        {
+          "es": "Modelo mezcla: bolsa de EE. UU., bono a 10 años y sectores tranquilos, con una revisión al mes.",
+          "en": "Blend model: US equities, 10-year bond, and low-beta sectors, reviewed once a month."
+        }
+      ]
+    },
+    {
+      "type": "h",
+      "text": { "es": "Qué medí (1994 a noviembre de 2025)", "en": "What I measured (1994 to November 2025)" }
+    },
+    {
+      "type": "table",
+      "head": [
+        { "es": "Modelo / Referencia", "en": "Model / Benchmark" },
+        { "es": "Anual compuesto", "en": "CAGR" },
+        { "es": "Sharpe", "en": "Sharpe" },
+        { "es": "Mayor caída", "en": "Max drawdown" },
+        { "es": "Peor año", "en": "Worst year" }
+      ],
+      "rows": [
+        [
+          { "es": "Estrella", "en": "Star" },
+          { "es": "6,9 %", "en": "6.9%" },
+          { "es": "0,67", "en": "0.67" },
+          { "es": "20,7 %", "en": "20.7%" },
+          { "es": "-8,9 %", "en": "-8.9%" }
+        ],
+        [
+          { "es": "Mezcla", "en": "Blend" },
+          { "es": "7,5 %", "en": "7.5%" },
+          { "es": "0,63", "en": "0.63" },
+          { "es": "13,9 %", "en": "13.9%" },
+          { "es": "-5,9 %", "en": "-5.9%" }
+        ],
+        [
+          { "es": "SP500 con dividendos", "en": "SP500 with dividends" },
+          { "es": "10,9 %", "en": "10.9%" },
+          { "es": "0,52", "en": "0.52" },
+          { "es": "55,3 %", "en": "55.3%" },
+          { "es": "-37,0 %", "en": "-37.0%" }
+        ],
+        [
+          { "es": "Wellesley (40 % bolsa)", "en": "Wellesley (40% equities)" },
+          { "es": "7,4 %", "en": "7.4%" },
+          { "es": "0,75", "en": "0.75" },
+          { "es": "21,7 %", "en": "21.7%" },
+          { "es": "-9,8 %", "en": "-9.8%" }
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Ninguno gana al SP500 (6,9 % y 7,5 % frente al 10,9 % anual), pero sus peores caídas fueron del 20,7 % y del 13,9 %, frente al 55,3 % del índice. Además, un fondo corriente como Wellesley rindió lo mismo que la mezcla, con mejor Sharpe y sin apalancarse.",
+        "en": "Neither beats the SP500 (6.9% and 7.5% vs. 10.9% annually), but their worst drawdowns were 20.7% and 13.9%, compared to 55.3% for the index. A standard fund like Wellesley also matched the blend model, with a better Sharpe ratio and no leverage."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué no funcionó", "en": "What didn't work" } },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Reglas discrecionales programadas (áreas de valor, subastas fallidas, PBD, VWAP): entre -15,0 % y -6,7 % anual, sin distinguirse de entrar al azar.",
+          "en": "Coded discretionary rules (value areas, failed auctions, PBD, VWAP): -15.0% to -6.7% annually, indistinguishable from chance."
+        },
+        {
+          "es": "Seis diseños de red neuronal (de la A a la F): ninguno superó con claridad al mismo sistema sin red.",
+          "en": "Six neural network designs (A through F): none clearly outperformed the same system without a network."
+        },
+        {
+          "es": "Ventanas rodantes, más mercados con tendencia o carry, futuros del VIX, oro, tipos de interés y noticias.",
+          "en": "Rolling windows, more trend or carry markets, VIX futures, gold, interest rates, and news."
+        },
+        {
+          "es": "Subir el tamaño para igualar al SP500: obliga a mirar el resultado antes de decidir y dispara el riesgo.",
+          "en": "Scaling up to match the SP500: requires looking at the outcome first and drives risk up sharply."
+        }
+      ]
+    },
+    { "type": "h", "text": { "es": "Qué aprendí", "en": "What I learned" } },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Los costes deciden: varias señales existen de verdad, pero ganan menos de lo que cuesta operarlas.",
+          "en": "Costs decide: several signals truly exist, but they earn less than it costs to trade them."
+        },
+        {
+          "es": "Controlar la caída cuesta rentabilidad: o ganas al SP500 o caes poco; los dos modelos no consiguen ambas cosas.",
+          "en": "Controlling drawdowns costs return: you either beat the SP500 or fall little; neither model achieves both."
+        },
+        {
+          "es": "El riesgo se mide con años malos: calculado solo desde 2010 parecía unas cien veces menor.",
+          "en": "Risk is measured in bad years: calculated only from 2010 onwards it looked roughly a hundred times smaller."
+        },
+        {
+          "es": "Lo que protege es el tamaño: las reglas ayudan, pero la mayor parte de la calma viene de invertir menos.",
+          "en": "Sizing is what protects you: rules help, but most of the calm comes from investing less."
+        }
+      ]
+    },
+    { "type": "h", "text": { "es": "Límites y seguimiento", "en": "Limits and tracking" } },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Sesgo de selección: aunque intenté evitar el overfitting, más de cien pruebas sobre años parecidos hacen que los resultados sean optimistas.",
+          "en": "Selection bias: even while trying to avoid overfitting, over a hundred tests on similar years make the results optimistic."
+        },
+        {
+          "es": "Ninguna ventaja sobre el SP500 se distingue del azar y ninguno se ha usado con dinero real.",
+          "en": "No edge over the SP500 is distinguishable from chance, and neither has been traded with real money."
+        },
+        {
+          "es": "Seguimiento futuro congelado desde el 16 de noviembre de 2026 (estrella a 0,30 y mezcla a 1,71), con una revisión anual en diciembre.",
+          "en": "Forward tracking frozen from 16 November 2026 (star at 0.30 and blend at 1.71), with an annual review in December."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Es un trabajo de investigación con datos históricos. No es un consejo de inversión, y los resultados pasados no garantizan nada.",
+        "en": "This is research work using historical data. It is not investment advice, and past results guarantee nothing."
+      }
+    }
+  ]
+}

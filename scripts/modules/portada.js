@@ -8,7 +8,7 @@ let root = null;
 async function render() {
   const { t, getLang, data } = ctx;
   const lang = getLang();
-  const post = data.columns.posts[0];
+  const post = await data.columns.latest();
   const learn = data.home?.learning;
 
   root.innerHTML = '';

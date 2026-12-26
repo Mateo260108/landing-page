@@ -4,6 +4,7 @@ import { apply as applyI18n, onLangChange, getLang, setLang, t } from './i18n-en
 import { createRouter } from './router.js';
 import { initPerf } from './perf.js';
 import { initNavDrum } from './nav-drum.js';
+import { loadColumns } from './columns.js';
 import { loadJSON, loadSvg } from './utils.js';
 import * as intro from './modules/intro.js';
 import * as portada from './modules/portada.js';
@@ -30,12 +31,10 @@ async function boot() {
       load('data/actividad.json', null),
       load('data/portada.json', null),
       load('data/contacto.json', null),
-      load('data/columnas.json', { posts: [] })
+      loadColumns()
     ]).then(([about, projects, experience, activity, home, contact, columns]) => ({ about, projects, experience, activity, home, contact, columns })),
     loadSvg('assets/svg/firma.svg')
   ]);
-
-  data.columns.posts.sort((a, b) => b.sort.localeCompare(a.sort));   // newest first, for Columns and the home page
 
   const sig = signature.cloneNode(true);
   document.querySelector('.site-sig').append(sig);
@@ -53,6 +52,7 @@ async function boot() {
   await router.start();
   await introDone;
   document.body.classList.remove('is-intro');
+  data.columns.all();   // the rest of the posts, ready before Columns is opened
 }
 
 boot();
