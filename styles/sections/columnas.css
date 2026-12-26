@@ -98,6 +98,9 @@
 .col-text__table :is(th, td):first-child { padding-left: 0; }
 .col-text__table :is(td, th:not(:first-child)) { text-align: right; font-variant-numeric: tabular-nums; }
 .col-text__table tbody td { white-space: nowrap; }
+.col-text__figure { margin: 24px 0 26px; }
+.col-text__figure img { width: 100%; height: auto; border-radius: var(--radius-sm); background: var(--bg-3); }
+.col-text__figure figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.45; font-style: italic; color: var(--text-2); }
 .col-paper__tiny .reader__text { margin-bottom: 4px; }
 .col-paper__tiny .reader__text--cap::first-letter { padding: 0 2px 0 0; }
 .col-paper__tiny .col-text__h { margin: 7px 0 2px; font-size: 6.5px; }
@@ -105,6 +108,9 @@
 .col-paper__tiny .col-text__table { margin: 2px 0 6px; font-size: inherit; }
 .col-paper__tiny .col-text__table :is(thead, tbody) :is(th, td) { padding-block: 2px; font-size: inherit; line-height: inherit; }
 .col-paper__tiny .col-text__list { margin-bottom: 4px; }
+.col-paper__tiny .col-text__figure { margin: 6px 0 7px; }
+.col-paper__tiny .col-text__figure img { border-radius: 2px; }
+.col-paper__tiny .col-text__figure figcaption { margin-top: 2px; font-size: inherit; line-height: inherit; }
 
 @media (max-width: 640px) {
   .reader__card.col-sheet .reader__text, .reader__card.col-sheet .col-text__list { font-size: 16px; }

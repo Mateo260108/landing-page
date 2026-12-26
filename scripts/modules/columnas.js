@@ -13,7 +13,7 @@ const still = () => reducedMotion() || perfLevel() > 1;
 
 /* ---------- Content ---------- */
 
-function blocks(post, lang) {
+function blocks(post, lang, tiny = false) {
   let first = true;
   return post.body.map(b => {
     if (b.type === 'h') return h('h3', { class: 'col-text__h' }, tr(b.text, lang));
@@ -24,6 +24,11 @@ function blocks(post, lang) {
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, tr(head, lang)), rest.map(c => h('th', { scope: 'col' }, tr(c, lang))))),
         h('tbody', {}, b.rows.map(([name, ...cells]) =>
           h('tr', {}, h('th', { scope: 'row' }, tr(name, lang)), cells.map(c => h('td', {}, tr(c, lang))))))));
+    }
+    if (b.type === 'image') {
+      return h('figure', { class: 'col-text__figure' },
+        h('img', { loading: tiny ? 'lazy' : 'eager', src: b.src, alt: tr(b.alt, lang), width: b.width, height: b.height, draggable: 'false' }),
+        b.caption && h('figcaption', {}, tr(b.caption, lang)));
     }
     const cap = first ? ' reader__text--cap' : '';
     first = false;
@@ -38,7 +43,7 @@ function paperContent(post, lang) {
     h('h2', { class: 'col-paper__title' },
       h('button', { type: 'button', class: 'col-paper__open', 'aria-haspopup': 'dialog' }, tr(post.title, lang))),
     h('p', { class: 'col-paper__lead' }, tr(post.lead, lang)),
-    h('div', { class: 'col-paper__tiny', 'aria-hidden': 'true' }, blocks(post, lang))
+    h('div', { class: 'col-paper__tiny', 'aria-hidden': 'true' }, blocks(post, lang, true))
   ];
 }
 

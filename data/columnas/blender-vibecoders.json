@@ -1,0 +1,134 @@
+{
+  "date": { "es": "25 de diciembre de 2026", "en": "25 December 2026" },
+  "title": { "es": "Blender para vibecoders", "en": "Blender for vibecoders" },
+  "lead": {
+    "es": "Probando varias formas con Sculta.",
+    "en": "Trying out different shapes with Sculta."
+  },
+  "body": [
+    { "type": "h", "text": { "es": "Qué quería conseguir", "en": "What I wanted" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "Quería aprender a usar Sculta, una alternativa a Blender en la que las piezas 3D se describen con texto. Está pensada para que el código lo escriba una IA.",
+        "en": "I wanted to learn Sculta, an alternative to Blender where 3D parts are described in text. It is designed for an AI to write the code."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Me puse cuatro piezas, de menos a más difícil, y una norma: modelar solo con Sculta. La clave era la última, el alerón delantero de un F1 de 2017, que tenía que cumplir el reglamento y compararse con fotos reales.",
+        "en": "I set myself four parts, from easiest to hardest, and one rule: model only with Sculta. The key one was the last, the front wing of a 2017 F1 car, which had to follow the regulations and be compared with real photos."
+      }
+    },
+    {
+      "type": "image",
+      "src": "assets/img/columnas/blender-aleron.webp",
+      "width": 1100,
+      "height": 579,
+      "alt": { "es": "Alerón delantero rojo, blanco y negro de un F1, en 3D", "en": "Red, white and black F1 front wing in 3D" },
+      "caption": {
+        "es": "El alerón terminado: 40 piezas y 165.500 triángulos.",
+        "en": "The finished wing: 40 parts and 165,500 triangles."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué medí", "en": "What I measured" } },
+    {
+      "type": "table",
+      "head": [
+        { "es": "Pieza", "en": "Part" },
+        { "es": "Líneas de código", "en": "Lines of code" },
+        { "es": "Desviación", "en": "Deviation" }
+      ],
+      "rows": [
+        [{ "es": "Tornillo M10", "en": "M10 bolt" }, "53", { "es": "0,2°", "en": "0.2°" }],
+        [{ "es": "Perfiles de ala", "en": "Wing profiles" }, "28", { "es": "0,03 mm", "en": "0.03 mm" }],
+        [{ "es": "Bicicleta", "en": "Bicycle" }, "225", { "es": "< 0,1 mm", "en": "< 0.1 mm" }],
+        [{ "es": "Alerón de F1", "en": "F1 front wing" }, "325", { "es": "1,9 mm", "en": "1.9 mm" }]
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Cada pieza se compara con lo suyo: el tornillo, con el ángulo de su rosca; los perfiles, con la fórmula; la bicicleta, con la distancia teórica entre ejes. En el alerón es la mediana de 51 puntos leídos en una foto, en una pieza de 1,8 m de ancho. El peor se va a 8,9 mm.",
+        "en": "Each part is compared with its own reference: the bolt, with its thread angle; the profiles, with the formula; the bicycle, with its theoretical wheelbase. For the wing it is the median of 51 points read from a photo, on a part 1.8 m wide. The worst one is 8.9 mm off."
+      }
+    },
+    {
+      "type": "image",
+      "src": "assets/img/columnas/blender-bicicleta.webp",
+      "width": 1100,
+      "height": 703,
+      "alt": { "es": "Bicicleta de carretera verde oscuro vista de lado, en 3D", "en": "Dark green road bike seen from the side, in 3D" },
+      "caption": {
+        "es": "La bicicleta: 42 piezas, más los 104 eslabones de la cadena.",
+        "en": "The bicycle: 42 parts, plus the 104 links of the chain."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué no funcionó", "en": "What didn't work" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "El primer alerón completo estuvo listo en menos de una hora y cumplía el reglamento. Pero se separaba entre 10 y 25 mm del coche real. Corregirlo con las fotos ocupó buena parte del día.",
+        "en": "The first complete wing was ready in under an hour and followed the regulations. But it was 10 to 25 mm off the real car. Correcting it against the photos took a good part of the day."
+      }
+    },
+    {
+      "type": "image",
+      "src": "assets/img/columnas/blender-aleron-detalle.webp",
+      "width": 1100,
+      "height": 744,
+      "alt": { "es": "Primer plano del lateral del alerón, con sus aletas blancas", "en": "Close-up of the side of the wing, with its white flaps" },
+      "caption": {
+        "es": "Las aletas pequeñas, rehechas siguiendo su contorno en tres fotos.",
+        "en": "The small flaps, rebuilt by following their outline in three photos."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "También probé las piezas en un túnel de viento virtual hecho para esto. A 180 km/h, el alerón empuja hacia abajo con entre 1.370 y 1.550 N. Es solo una estimación: en perfiles con ensayos reales, el túnel da entre un 8 y un 14 % de sustentación de más, y no ve cuándo el aire se despega del ala.",
+        "en": "I also tested the parts in a virtual wind tunnel built for this. At 180 km/h, the wing pushes down with between 1,370 and 1,550 N. That is only an estimate: on profiles with real test data, the tunnel gives 8 to 14% too much lift, and it doesn't see when the air separates from the wing."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué aprendí", "en": "What I learned" } },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Cumplir las medidas no es parecerse: el reglamento fija los límites, pero la forma salió de las fotos.",
+          "en": "Meeting the dimensions is not the same as looking alike: the regulations set the limits, but the shape came from the photos."
+        },
+        {
+          "es": "Con texto, corregir es cambiar un número: la pieza se vuelve a construir entera y se puede medir otra vez.",
+          "en": "With text, correcting means changing a number: the whole part is rebuilt and can be measured again."
+        }
+      ]
+    },
+    { "type": "h", "text": { "es": "Límites", "en": "Limits" } },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "No hice las mismas piezas en Blender, así que no sé cuál de los dos es mejor.",
+          "en": "I didn't make the same parts in Blender, so I don't know which of the two is better."
+        },
+        {
+          "es": "La foto con la que mido el alerón también sirvió para corregirlo: no es una prueba independiente.",
+          "en": "The photo I measure the wing against was also used to correct it, so it is not an independent test."
+        },
+        {
+          "es": "Las piezas solo existen en pantalla: no he impreso ninguna.",
+          "en": "The parts only exist on screen: I haven't printed any of them."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "El código lo escribió Claude. Las piezas, la norma de usar solo Sculta y la idea de compararlo con fotos reales fueron mías.",
+        "en": "Claude wrote the code. The parts, the rule of using only Sculta and the idea of comparing it with real photos were mine."
+      }
+    }
+  ]
+}
