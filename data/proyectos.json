@@ -1,11 +1,46 @@
 {
   "meta": {
-    "schemaVersion": "1.2",
-    "notes": "Sin fecha, estado ni tags. Textos en { en, es }. Iconos en assets/svg/projects/."
+    "schemaVersion": "1.3",
+    "notes": "Sin fecha, estado ni tags. Textos en { en, es }. Iconos en assets/svg/projects/. Cada proyecto lleva en category el id de una de las categorías."
   },
+  "categories": [
+    {
+      "id": "automovilismo",
+      "icon": "assets/svg/ui/volante.svg",
+      "label": {
+        "es": "Automovilismo",
+        "en": "Motorsport"
+      }
+    },
+    {
+      "id": "finanzas",
+      "icon": "assets/svg/ui/grafica.svg",
+      "label": {
+        "es": "Finanzas",
+        "en": "Finance"
+      }
+    },
+    {
+      "id": "programacion",
+      "icon": "assets/svg/ui/codigo.svg",
+      "label": {
+        "es": "Programación",
+        "en": "Programming"
+      }
+    },
+    {
+      "id": "otros",
+      "icon": "assets/svg/ui/puntos.svg",
+      "label": {
+        "es": "Otros",
+        "en": "Other"
+      }
+    }
+  ],
   "projects": [
     {
       "id": "businessfinder",
+      "category": "otros",
       "title": "BusinessFinder",
       "repoUrl": "https://github.com/Mateo260108/BusinessFinder",
       "icon": "assets/svg/projects/businessfinder.svg",
@@ -20,6 +55,7 @@
     },
     {
       "id": "proxdecay",
+      "category": "programacion",
       "title": "proxdecay",
       "repoUrl": "https://github.com/Mateo260108/proxdecay",
       "icon": "assets/svg/projects/proxdecay.svg",
@@ -34,6 +70,7 @@
     },
     {
       "id": "80-20study",
+      "category": "otros",
       "title": "80-20study",
       "repoUrl": "https://github.com/Mateo260108/80-20study",
       "icon": "assets/svg/projects/80-20study.svg",
@@ -48,6 +85,7 @@
     },
     {
       "id": "ac-betterai",
+      "category": "automovilismo",
       "title": "AC_BetterAI",
       "repoUrl": "https://github.com/Mateo260108/AC_BetterAI",
       "icon": "assets/svg/projects/ac-betterai.svg",
@@ -62,6 +100,7 @@
     },
     {
       "id": "swing-strat1",
+      "category": "finanzas",
       "title": "Swing-strat1",
       "repoUrl": "https://github.com/Mateo260108/Swing-strat1",
       "icon": "assets/svg/projects/swing-strat1.svg",
@@ -72,6 +111,21 @@
       "fullDescription": {
         "es": "Investigación en Python sobre dos estrategias de inversión con reglas fijas, pensadas para caer menos que la bolsa. El modelo estrella combina cuatro reglas sobre el Nasdaq 100 y el DAX en velas de 15 minutos; el modelo mezcla reparte entre bolsa de EE. UU., sectores tranquilos y el bono a 10 años, con una revisión al mes. Las pruebas descuentan costes, simulan miles de historias posibles (Monte Carlo) y comprueban que ninguna decisión use datos futuros. Entre 1994 y noviembre de 2025 ninguno gana al SP500: rinden un 6,9 % y un 7,5 % anual, frente al 10,9 %. A cambio, sus peores caídas fueron del 21 % y del 14 %, frente al 55 %. Son simulaciones: los modelos se eligieron viendo buena parte de esos años y ninguno se ha usado con dinero real. No es un consejo de inversión, y los resultados pasados no garantizan nada.",
         "en": "Python research on two rule-based investment strategies designed to fall less than the stock market. The star model combines four rules on the Nasdaq 100 and the DAX using 15-minute bars; the blend model splits between US stocks, quiet sectors and the 10-year bond, reviewed once a month. The tests deduct costs, simulate thousands of possible histories (Monte Carlo) and check that no decision uses future data. Between 1994 and November 2025 neither beats the S&P 500: they return 6.9% and 7.5% a year, against 10.9%. In exchange, their worst drawdowns were 21% and 14%, against 55%. These are simulations: the models were chosen after seeing much of that period, and neither has been used with real money. This is not investment advice, and past results guarantee nothing."
+      }
+    },
+    {
+      "id": "modo-a-fondo",
+      "category": "programacion",
+      "title": "Modo a fondo",
+      "repoUrl": "https://github.com/Mateo260108/Modo-a-fondo",
+      "icon": "assets/svg/projects/modo-a-fondo.svg",
+      "shortSummary": {
+        "es": "Claude Code desarrolla una idea por su cuenta, chat tras chat, hasta acabarla.",
+        "en": "Claude Code develops an idea on its own, chat after chat, until it is finished."
+      },
+      "fullDescription": {
+        "es": "Sistema en Python para que Claude Code desarrolle ideas de forma autónoma, encadenando chats hasta completarlas o agotar el plazo fijado. Cada idea se describe en una ficha, con puntos comprobables que definen cuándo está terminada, y se arranca desde la terminal o desde un chat de la app. El trabajo avanza por iteraciones: al cerrar cada una, un programa de control guarda las notas, hace el commit y decide si toca seguir, esperar a que se renueve el límite de uso o dar el relevo a un chat nuevo, que continúa con las notas del anterior. El esfuerzo del modelo se ajusta a la dificultad de la idea y, de forma opcional, un modelo local escribe piezas de código que solo se aceptan si superan los tests. El diseño se apoya en mediciones propias, con Opus 5.6 y el plan Pro: el 73 % del gasto se va en leer y releer la conversación, así que se ahorra más reduciendo el arranque y la longitud de los chats que acortando las respuestas. Cada chat tiene instrucciones de no hacer push, publicar ni usar claves, y anota como pregunta lo que necesite intervención.",
+        "en": "A Python system that lets Claude Code develop ideas autonomously, chaining chats until they are complete or the set deadline runs out. Each idea is described in a brief, with verifiable points that define when it is finished, and is started from the terminal or from a chat in the app. Work moves forward in iterations: at the end of each one, a control program saves the notes, makes the commit and decides whether to carry on, wait for the usage limit to renew or hand over to a new chat, which continues from the previous one's notes. The model's effort is matched to the difficulty of the idea and, optionally, a local model writes pieces of code that are only accepted if they pass the tests. The design is based on my own measurements, with Opus 5.6 and the Pro plan: 73% of the cost goes into reading and rereading the conversation, so more is saved by cutting the start-up size and length of the chats than by shortening the answers. Every chat is instructed not to push, publish or use keys, and to note down as a question anything that needs intervention."
       }
     }
   ]

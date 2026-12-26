@@ -54,20 +54,30 @@ async function build() {
   const input = h('input', {
     class: 'proj-search__input', type: 'search', autocomplete: 'off', placeholder: t('proj.search'), 'aria-label': t('proj.searchLabel')
   });
+  const cats = data.projects.categories ?? [];
+  const catBtns = cats.map((c, i) => {
+    const btn = h('button', { type: 'button', class: 'proj-cat', 'aria-pressed': 'false', onclick: () => pickCategory(i) });
+    loadSvg(c.icon).then(svg => btn.append(svg));
+    return btn;
+  });
+  const catBar = h('div', { class: 'proj-cats', role: 'group' }, h('span', { class: 'proj-cats__active' }), ...catBtns);
   const empty = h('p', { class: 'proj-empty', role: 'status' });
   const stage = h('div', { class: 'proj-stage', style: `--proj-hide: ${config.projects.hideDuration}ms` }, ring, empty);
 
   s.root.innerHTML = '';
   s.root.append(h('div', { class: 'proj' },
     h('div', { class: 'proj-top', 'data-reveal': '' },
-      h('div', { class: 'proj-search' },
-        h('span', { class: 'proj-search__icon', html: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>' }),
-        input)
+      h('div', { class: 'proj-find' },
+        h('div', { class: 'proj-search' },
+          h('span', { class: 'proj-search__icon', html: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>' }),
+          input),
+        cats.length ? catBar : null)
     ),
     h('div', { 'data-reveal': '' }, stage),
     h('p', { class: 'proj-hint mono', 'data-i18n': 'proj.hint', 'data-reveal': '' }, t('proj.hint'))
   ));
-  Object.assign(s, { ring, stage, input, empty });
+  Object.assign(s, { ring, stage, input, empty, cats, catBtns, catBar, cat: -1 });
+  labelSearch();
   layout();
   bindStage();
   bindSearch();
@@ -186,10 +196,11 @@ const plain = v => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 /* Ignores accents. Titles match anywhere ("finder"); the texts, only from the start of a word. */
 function search(q) {
   const lang = s.ctx.getLang();
+  const pool = s.cat < 0 ? s.projects : s.projects.filter(p => p.category === s.cats[s.cat].id);
   q = plain(q.trim());
-  if (!q) return s.projects;
+  if (!q) return pool;
   const word = new RegExp(`(?<![\\p{L}\\p{N}])${q.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}`, 'u');
-  return s.projects.filter(p => plain(p.title).includes(q)
+  return pool.filter(p => plain(p.title).includes(q)
     || [p.shortSummary, p.fullDescription].some(v => word.test(plain(tr(v, lang)))));
 }
 
@@ -240,6 +251,36 @@ function applyFilter() {
   s.auto = 0;
   s.mode = 'idle';
   s.idleSince = performance.now();
+}
+
+/* One category at a time; pressing the chosen one again brings everything back. s.cat is -1 with none. */
+function pickCategory(i) {
+  const was = s.cat;
+  s.cat = i === was ? -1 : i;
+  s.catBtns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === s.cat)));
+  if (s.cat >= 0) {
+    const mark = s.catBar.firstChild;
+    if (was < 0) mark.style.transition = 'none';   // with none chosen, the mark appears in place instead of sliding in
+    s.catBar.style.setProperty('--i', s.cat);
+    mark.getBoundingClientRect();
+    mark.style.transition = '';
+  }
+  s.catBar.classList.toggle('is-on', s.cat >= 0);
+  s.input.classList.add('is-relabel');
+  clearTimeout(s.relabel);
+  s.relabel = setTimeout(() => { if (!s) return; labelSearch(); s.input.classList.remove('is-relabel'); }, reducedMotion() ? 0 : 160);
+  applyFilter();
+}
+
+/* Names the search box after the chosen category, and the category buttons, in the current language. */
+function labelSearch() {
+  const { t, getLang } = s.ctx;
+  const name = c => tr(c.label, getLang());
+  const inCat = s.cat < 0 ? null : t('proj.searchIn').replace('{c}', name(s.cats[s.cat]));
+  s.input.placeholder = inCat ?? t('proj.search');
+  s.input.setAttribute('aria-label', inCat ?? t('proj.searchLabel'));
+  s.catBar.setAttribute('aria-label', t('proj.categories'));
+  s.catBtns.forEach((b, k) => { b.title = name(s.cats[k]); b.setAttribute('aria-label', b.title); });
 }
 
 function bindSearch() {
@@ -368,8 +409,7 @@ export function updateLanguage(lang) {
     c.firstChild.replaceChildren(...cardContent(slot.p, lang, t));
     setReach(c, s.reach[k]);
   });
-  s.input.placeholder = t('proj.search');
-  s.input.setAttribute('aria-label', t('proj.searchLabel'));
+  labelSearch();
   applyFilter();
   if (s.reader && !s.closing) {
     s.reader.content.replaceChildren(...readerContent(s.openProject, lang, t));

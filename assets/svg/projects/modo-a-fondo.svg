@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Modo a fondo: one chat hands over to the next. -->
+  <path d="M14 18 H58 V46 H32 L22 55 V46 H14 Z" stroke-width="6"/>
+  <path d="M62 65 H106 V93 H98 V102 L88 93 H62 Z" fill="currentColor" stroke-width="6"/>
+  <path d="M74 32 H90 V50 M82 42 L90 50 L98 42" stroke-width="6"/>
+</svg>
