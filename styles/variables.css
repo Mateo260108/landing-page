@@ -1,15 +1,15 @@
-@font-face { font-family: 'Limelight'; src: url('../assets/fonts/Limelight-Regular.ttf') format('truetype'); font-display: swap; }
-@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Light.ttf') format('truetype'); font-weight: 300; font-display: swap; }
-@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Italic.ttf') format('truetype'); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
-@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'IBM Plex Mono'; src: url('../assets/fonts/IBMPlexMono-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'IBM Plex Mono'; src: url('../assets/fonts/IBMPlexMono-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
-@font-face { font-family: 'IBM Plex Mono'; src: url('../assets/fonts/IBMPlexMono-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Gloock'; src: url('../assets/fonts/Gloock-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../assets/fonts/IBMPlexMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../assets/fonts/IBMPlexMono-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../assets/fonts/IBMPlexMono-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 
 :root {
-  --font-display: 'Limelight', 'IBM Plex Serif', serif;
+  --font-display: 'Gloock', 'IBM Plex Serif', serif;
   --font-body: 'IBM Plex Serif', Georgia, serif;
   --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
 
@@ -19,8 +19,7 @@
   --radius-pill: 999px;
 
   --header-h: 52px;           /* height of the nav bar; the small signature matches it */
-  --page-pad: clamp(16px, 4vw, 48px);
-  --maxw: 1200px;
+  --page-pad: clamp(16px, 3.4vw, 72px);   /* side margin: every section goes from one to the other */
 
   --blur: 18px;               /* backdrop blur of glass surfaces */
   --ease-out: cubic-bezier(.22, 1, .36, 1);
@@ -41,7 +40,8 @@
   --bg-3: #e5e1d7;
   --text: #1c1b19;
   --text-2: #57554f;
-  --text-3: #8d8a83;
+  --text-3: #66635c;            /* textos pequeños: 4,5:1 sobre todos los fondos */
+  --ink-soft: #8d8a83;          /* solo dibujo y letras grandes */
   --line: rgba(28, 27, 25, .12);
   --line-strong: rgba(28, 27, 25, .22);
   --surface: rgba(255, 253, 248, .55);
@@ -66,7 +66,8 @@
   --bg-3: #1d1d1d;
   --text: #ecebe6;
   --text-2: #a7a59f;
-  --text-3: #6c6a66;
+  --text-3: #8f8c86;
+  --ink-soft: #6c6a66;
   --line: rgba(255, 255, 255, .09);
   --line-strong: rgba(255, 255, 255, .18);
   --surface: rgba(30, 30, 30, .5);

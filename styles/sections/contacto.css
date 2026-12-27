@@ -1,7 +1,7 @@
 .contacto { position: relative; min-height: 100vh; overflow: hidden; }
 .contacto-grid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .contacto-content {
-  position: relative; z-index: 1; min-height: 100vh; max-width: var(--maxw); margin: 0 auto;
+  position: relative; z-index: 1; min-height: 100vh;
   padding: calc(var(--header-h) + 56px) var(--page-pad) 64px;
   display: grid; pointer-events: none;
 }
@@ -9,13 +9,13 @@
 
 .contacto-dock {
   list-style: none; margin: 0; padding: 0; align-self: center; justify-self: center;
-  display: flex; gap: clamp(20px, 5vw, 64px); flex-wrap: wrap; justify-content: center;
+  display: flex; gap: clamp(20px, 6.5vw, 150px); flex-wrap: wrap; justify-content: center;
 }
 .contacto-item { position: relative; }
 .contacto-tile {
-  --size: clamp(110px, 13vw, 156px);
+  --size: clamp(110px, min(13vw, 22vh), 230px);
   position: relative; display: block; width: var(--size); height: var(--size);
-  border-radius: 30px; overflow: hidden; text-decoration: none;
+  border-radius: calc(var(--size) * .19); overflow: hidden; text-decoration: none;
   box-shadow: var(--shadow);
   transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur);
 }
@@ -44,13 +44,13 @@
 .contacto-item::after { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; }
 .contacto-preview__banner {
   height: 64px;
-  background: linear-gradient(135deg, var(--b1, var(--bg-2)), var(--b2, var(--bg-3)) 40%, var(--b3, var(--text-3)) 75%, var(--b4, var(--text-2)));
+  background: linear-gradient(135deg, var(--b1, var(--bg-2)), var(--b2, var(--bg-3)) 40%, var(--b3, var(--ink-soft)) 75%, var(--b4, var(--text-2)));
   filter: grayscale(1); transition: filter .5s ease;
 }
 .contacto-item:hover .contacto-preview__banner { filter: none; }
 .contacto-preview__body { padding: 0 16px 16px; display: grid; gap: 2px; }
 .contacto-preview__avatar {
-  width: 56px; height: 56px; margin-top: -28px; margin-bottom: 6px; border-radius: 50%;
+  position: relative; width: 56px; height: 56px; margin-top: -28px; margin-bottom: 6px; border-radius: 50%;
   background: var(--bg); border: 3px solid var(--surface-solid); display: grid; place-items: center; padding: 6px; color: var(--text);
 }
 .contacto-preview__avatar svg path { stroke-width: 9; }
@@ -90,6 +90,13 @@
 .contacto { --gh-0: #ebe8e1; --gh-1: #c7c3ba; --gh-2: #9a968e; --gh-3: #5e5b55; --gh-4: #1f1e1c; }
 [data-theme='dark'] .contacto { --gh-0: #1f1f1f; --gh-1: #3d3d3b; --gh-2: #6b6a66; --gh-3: #a3a19b; --gh-4: #ecebe7; }
 
+/* On a phone the previews lean towards the middle, so that they are never cut. */
+@media (max-width: 640px) {
+  .contacto-preview { max-width: 92vw; }
+  .contacto-item[data-net='linkedin'] .contacto-preview { margin-left: 65px; }
+}
+@media (max-width: 403px) { .contacto-gh { margin-left: -65px; } }
+
 /* Email: terminal composer */
 .contacto-mail { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: calc(var(--header-h) + 24px) 16px 24px; overflow-y: auto; }
 .contacto-mail__backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--bg) 45%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
@@ -123,6 +130,7 @@
 }
 .contacto-mail__msg:focus { border: 1px solid var(--text-3); }
 .contacto-mail__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.contacto-mail ::placeholder { color: var(--text-3); opacity: 1; }
 .contacto-mail__hint { font-size: 11.5px; color: var(--text-3); }
 .contacto-mail__send {
   height: 34px; padding: 0 16px; border-radius: var(--radius-pill); background: var(--invert-bg); color: var(--invert-text);

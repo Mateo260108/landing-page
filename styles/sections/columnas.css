@@ -9,29 +9,29 @@
 .col-rope svg { overflow: visible; max-width: none; }
 .col-rope__edge { stroke: var(--text-2); stroke-width: 10; }
 .col-rope__core { stroke: var(--bg-2); stroke-width: 7.4; }
-.col-rope__marks { stroke: var(--text-3); stroke-width: 1.2; }
+.col-rope__marks { stroke: var(--ink-soft); stroke-width: 1.2; }
 
 /* Zero-sized point on the rope: paper and clothespin hang from it. */
 .col-item { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
 .col-paper {
-  --w: clamp(236px, 21vw, 288px);
+  --w: clamp(236px, 19.5vw, 380px);
   position: absolute; left: calc(var(--w) * -.38); top: 13px;
-  width: var(--w); height: clamp(300px, 54vh, 500px);
+  width: var(--w); height: clamp(300px, 54vh, 680px);
   padding: 30px 22px 0; overflow: hidden; border-radius: 6px;
   background: var(--paper-card); border: 1px solid var(--line-strong); box-shadow: var(--shadow);
   transform-origin: 38% -13px; cursor: pointer;
 }
 .col-stage.is-dragging .col-paper { cursor: grabbing; }
 .col-paper__date { font-size: 11px; color: var(--text-2); margin-bottom: 10px; }
-.col-paper__title { font-family: var(--font-display); font-weight: 400; font-size: 23px; line-height: 1.14; text-wrap: balance; }
+.col-paper__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(25px, 1.65vw, 32px); line-height: 1.14; text-wrap: balance; }
 .col-paper__open { font: inherit; color: inherit; letter-spacing: inherit; text-align: left; cursor: inherit; text-wrap: inherit; }
 .col-paper__open:focus-visible { outline: none; }
 .col-paper:has(.col-paper__open:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
-.col-paper__lead { margin-top: 12px; font-size: 14.5px; line-height: 1.45; font-style: italic; color: var(--text-2); }
+.col-paper__lead { margin-top: 12px; font-size: clamp(14.5px, .95vw, 18px); line-height: 1.45; font-style: italic; color: var(--text-2); }
 /* The article in miniature: it looks printed, but it is not meant to be read. */
 .col-paper__tiny {
   margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); height: 400px; overflow: hidden;
-  font-size: 4.6px; line-height: 1.6; color: var(--text-3); pointer-events: none;
+  font-size: clamp(4.6px, .3vw, 6px); line-height: 1.6; color: var(--ink-soft); pointer-events: none;
 }
 .col-paper__tiny :is(p, h3, ul, li, table, th, td) { font-size: inherit; line-height: inherit; }
 .col-paper::after { content: ''; position: absolute; inset: auto 0 0; height: 46px; background: linear-gradient(to top, var(--paper-card) 35%, transparent); }
@@ -72,9 +72,11 @@
 
 /* The sheet while it turns over (scripts/page-turn.js). */
 .turn { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.turn__page { position: absolute; inset: 0; background: var(--paper-card); will-change: clip-path; }
+.turn--mirror, .turn--mirror .turn__page > * { transform: scaleX(-1); }
+.turn__box { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
+.turn__page { position: absolute; left: 0; top: 0; background: var(--paper-card); transform-origin: 0 0; will-change: transform; }
 .turn__flap {
-  position: absolute; left: 0; top: 0; will-change: transform, clip-path;
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform;
   background: linear-gradient(to bottom right, var(--bg-2), var(--bg-3)); border: solid var(--line-strong); border-width: 0 1px 1px 0;
 }
 .turn__crease {
@@ -86,7 +88,7 @@
 .col-kicker { display: flex; flex-wrap: wrap; gap: 2px 18px; padding-right: 44px; margin-bottom: 18px; font-size: 12.5px; color: var(--text-2); }
 .col-kicker span:first-child { color: var(--text); font-weight: 500; }
 .col-text .reader__text { margin-bottom: 16px; }
-.col-text__h { font-family: var(--font-display); font-weight: 400; font-size: 22px; line-height: 1.2; margin: 34px 0 10px; }
+.col-text__h { font-family: var(--font-display); font-weight: 400; font-size: 25px; line-height: 1.2; margin: 34px 0 10px; }
 .col-text__h:first-child { margin-top: 26px; }
 .col-text__list { margin: 0 0 16px; padding-left: 1.2em; font-size: 16.5px; line-height: 1.75; }
 /* A table too wide for the screen slides on its own, never the whole article. */

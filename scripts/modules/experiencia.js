@@ -56,9 +56,10 @@ renderers.agent_trace = (out, lang) => {
 };
 
 function card(item, lang, icon) {
-  return h('div', { class: 'exp-card__inner glass' },
-    h('span', { class: 'exp-card__glyph mono' }, icon ? icon.cloneNode(true) : (item.glyph || '>_')),
-    h('strong', { class: 'exp-card__title' }, tr(item.title, lang))
+  const word = tr(item.title, lang);
+  return h('div', { class: 'exp-card__inner' },
+    h('strong', { class: 'exp-card__title', 'data-word': word }, word),
+    h('span', { class: 'exp-card__glyph mono' }, icon ? icon.cloneNode(true) : (item.glyph || '>_'))
   );
 }
 
@@ -70,15 +71,19 @@ async function buildDom() {
   if (!s) return;
   s.root.innerHTML = '';
 
-  /* Finite drum: one card per field, laid on a ring of `ringSlots` positions so the curvature stays the same. */
+  /* Finite drum, like the band of a date stamp: one word per field and blank strips past both ends, laid on a ring of `ringSlots` positions so the curvature stays the same. */
   s.step = 360 / Math.max(s.cfg.ringSlots, items.length);
   s.maxSlot = items.length - 1;
+
+  const reach = Math.floor(95 / s.step), blanks = [];
+  for (let k = 1; k <= reach; k++) blanks.push(-k, s.maxSlot + k);
 
   const listbox = h('ul', { class: 'exp-list', role: 'listbox', tabindex: '0', 'aria-label': t('exp.listLabel') },
     ...items.map((it, i) => h('li', { role: 'option', id: `exp-opt-${it.id}`, 'aria-selected': 'false', onclick: () => goToSlot(i) }, tr(it.title, lang)))
   );
   const ring = h('div', { class: 'exp-ring' },
-    ...items.map((it, k) => h('div', { class: 'exp-card', 'data-slot': k }, card(it, lang, icons[k])))
+    ...items.map((it, k) => h('div', { class: 'exp-card', 'data-slot': k }, card(it, lang, icons[k]))),
+    ...blanks.map(k => h('div', { class: 'exp-card exp-card--blank', 'data-slot': k }))
   );
   const drum = h('div', { class: 'exp-drum', 'aria-hidden': 'true' }, ring);
   const panel = h('div', { class: 'exp-panel', 'aria-live': 'polite', 'data-reveal': '' });
@@ -91,22 +96,41 @@ async function buildDom() {
       panel
     )
   ));
-  Object.assign(s, { drum, ring, listbox, panel, cards: [...ring.children] });
+  Object.assign(s, { drum, ring, listbox, panel, cards: [...ring.children].map(el => ({ el, slot: +el.dataset.slot })), titles: [...ring.querySelectorAll('.exp-card__title')] });
   layout();
   bindDrum();
 }
 
 function layout() {
-  const hgt = s.cards[0]?.offsetHeight || 96;
+  const hgt = s.cards[0]?.el.offsetHeight || 96;
+  fitWords(hgt);
   s.R = (hgt / (2 * Math.tan((s.step * Math.PI) / 360))) * s.cfg.radiusFactor;
-  s.cards.forEach((c, k) => { c.style.transform = `rotateX(${-k * s.step}deg) translateZ(${s.R}px)`; });
+  s.cards.forEach(({ el, slot }) => { el.style.transform = `rotateX(${-slot * s.step}deg) translateZ(${s.R}px)`; });
   render();
+}
+
+/* Each word as large as its strip lets it be; the ones that would end up small on one line take two. */
+function fitWords(hgt) {
+  const { wordMax, wordWrapBelow } = s.cfg;
+  const cap = hgt * wordMax, room = s.titles[0].parentElement.clientWidth - s.titles[0].nextElementSibling.offsetWidth - 16;
+  s.titles.forEach(n => { n.classList.remove('is-wrapped'); n.style.width = ''; n.style.fontSize = '100px'; });
+  const sizes = s.titles.map(n => Math.min(cap, (room / n.offsetWidth) * 100));
+  s.titles.forEach((n, i) => {
+    let size = sizes[i];
+    if (size < hgt * wordWrapBelow) {
+      n.classList.add('is-wrapped');
+      n.style.width = `${room}px`;
+      size = Math.floor(hgt * 0.38);
+      do n.style.fontSize = `${size}px`; while ((n.offsetHeight > size * 2.2 || n.scrollWidth > room) && --size > 12);
+    }
+    n.style.fontSize = `${Math.floor(size)}px`;
+  });
 }
 
 function render() {
   s.ring.style.transform = `translateZ(${-s.R}px) rotateX(${s.rot}deg)`;
-  s.cards.forEach((c, k) => {
-    const a = Math.abs(k * s.step - s.rot);
+  s.cards.forEach(({ el: c, slot }) => {
+    const a = Math.abs(slot * s.step - s.rot);
     const vis = a >= 95 ? 0 : Math.max(0, Math.cos((a * Math.PI) / 180));
     c.style.opacity = (0.12 + 0.88 * vis * vis).toFixed(3);
     c.style.visibility = a >= 95 ? 'hidden' : '';
@@ -121,6 +145,7 @@ const nearestSlot = () => clampSlot(Math.round(s.rot / s.step));
 const overshoot = () => (s.rot < 0 ? s.rot : s.rot > maxRot() ? s.rot - maxRot() : 0);
 
 function startLoop() {
+  inkWord(-1);
   if (s.raf) return;
   clearTimeout(s.debounce);
   const step = () => {
@@ -135,6 +160,7 @@ function startLoop() {
         s.vel = 0;
         const target = s.target ?? nearestSlot() * s.step;
         s.rot += (target - s.rot) * snapStiffness;
+        if (Math.abs(target - s.rot) < 1) inkWord(Math.round(target / s.step));
         if (Math.abs(target - s.rot) < 0.05) {
           s.rot = target;
           s.target = null;
@@ -150,7 +176,13 @@ function startLoop() {
   s.raf = requestAnimationFrame(step);
 }
 
+/* The word that stops in the window takes the ink; it loses it as soon as the drum moves. */
+function inkWord(index) {
+  s.cards.forEach(({ el, slot }) => el.classList.toggle('is-inked', slot === index));
+}
+
 function settled(index) {
+  inkWord(index);
   clearTimeout(s.debounce);
   s.debounce = setTimeout(() => select(index), s.cfg.debounce);
 }
@@ -288,6 +320,7 @@ export async function init(ctx) {
   updateListbox(0);
   s.onResize = () => layout();
   window.addEventListener('resize', s.onResize);
+  document.fonts.ready.then(() => { if (s) layout(); });
   settled(0);
 }
 
@@ -303,7 +336,8 @@ export function destroy() {
 export function updateLanguage(lang) {
   if (!s) return;
   const items = s.ctx.data.experience.items;
-  s.cards.forEach((c, k) => { c.querySelector('.exp-card__title').textContent = tr(items[k].title, lang); });
+  s.titles.forEach((n, i) => { n.textContent = n.dataset.word = tr(items[i].title, lang); });
+  layout();
   [...s.listbox.children].forEach((li, i) => { li.textContent = tr(items[i].title, lang); });
   s.listbox.setAttribute('aria-label', s.ctx.t('exp.listLabel'));
   if (s.index >= 0) {

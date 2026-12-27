@@ -39,13 +39,20 @@
 .proj-cats.is-on .proj-cats__active { opacity: 1; }
 
 .proj-stage {
-  --card: clamp(230px, 27vw, 320px);
+  --card: clamp(230px, min(27vw, 38vh), 460px);
   position: relative; height: calc(var(--card) + 150px);
-  perspective: 1500px; perspective-origin: 50% 45%;
+  perspective: max(1500px, calc(var(--card) * 4.7)); perspective-origin: 50% 45%;
   display: grid; place-items: center;
+  margin-block: calc(var(--name, 0px) * .3) calc(var(--name, 0px) * -.24);
   touch-action: pan-y; user-select: none; cursor: grab;
 }
 .proj-stage.is-dragging { cursor: grabbing; }
+/* Name of the project in front: its foot hides behind the cards. */
+.proj-names { position: absolute; inset: 0; pointer-events: none; color: color-mix(in srgb, var(--text) 13%, var(--bg)); }
+.proj-name {
+  position: absolute; left: 50%; translate: -50% 0; bottom: calc(50% + var(--card) / 2 - var(--name) * .12);
+  font-family: var(--font-display); line-height: .8; white-space: nowrap; visibility: hidden; will-change: transform, opacity; transition: none !important;   /* it is measured as soon as its size changes */
+}
 .proj-ring { position: relative; width: var(--card); height: var(--card); transform-style: preserve-3d; will-change: transform; }
 .proj-card {
   position: absolute; inset: 0; width: var(--card); height: var(--card);
@@ -70,7 +77,7 @@
 .proj-empty:not(:empty) { animation: proj-empty .4s .2s var(--ease-out) backwards; }
 @keyframes proj-empty { from { opacity: 0; transform: translateY(6px); } }
 .proj-card__text { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-.proj-card__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(19px, calc(var(--card) / 10.5), 30px); white-space: nowrap; line-height: 1.05; padding-top: 4px; }
+.proj-card__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(21px, calc(var(--card) / 9.6), 46px); white-space: nowrap; line-height: 1.05; padding-top: 4px; }
 /* The whole card opens on click; the title is a button so the keyboard can open it too. */
 .proj-card__inner { cursor: pointer; }
 .proj-stage.is-dragging .proj-card__inner { cursor: grabbing; }
@@ -78,7 +85,7 @@
 .proj-card__open:focus-visible { outline: none; }
 .proj-card__inner:has(.proj-card__open:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
 /* Minimal card: the title takes the logo's place, a short rule separates it from the summary. */
-.proj-card__title::after { content: ''; display: block; width: 28px; height: 1px; margin: 16px 0 14px; background: var(--line-strong); }
+.proj-card__title::after { content: ''; display: block; width: 28px; height: 1px; margin: clamp(11px, calc(var(--card) / 20), 16px) 0 clamp(10px, calc(var(--card) / 23), 14px); background: var(--line-strong); }
 .proj-card__summary { font-size: 14.5px; line-height: 1.45; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .proj-card__foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .proj-btn {
@@ -95,3 +102,9 @@
 .proj-hint.is-off { opacity: 0; visibility: hidden; }
 
 .proj-btn--repo { height: 40px; padding: 0 18px; }
+
+/* Low windows (a laptop with its browser bars): everything fits without scrolling. */
+@media (max-height: 800px) {
+  .proj { gap: 12px; padding: calc(var(--header-h) + 30px) 0 22px; }
+  .proj-stage { height: calc(var(--card) + 128px); }
+}

@@ -96,8 +96,10 @@ function layout() {
   const n = s.items.length;
   const pw = s.items[0]?.paper.offsetWidth || 250;
   const narrow = W <= 640;
-  const pad = narrow ? (W - pw) / 2 : Math.max(W * 0.04, (W - 1200) / 2);
-  const pitch = pw + (narrow ? 34 : clamp(W * 0.08, 60, 120));
+  /* The papers share out the whole rope; if they do not fit, it runs on and can be dragged. */
+  const side = W * 0.05;
+  const pitch = narrow ? pw + 34 : clamp((W - side * 2 - pw) / Math.max(1, n - 1), pw + clamp(W * 0.03, 40, 120), pw * 1.8);
+  const pad = narrow ? (W - pw) / 2 : Math.max(side, (W - (n - 1) * pitch - pw) / 2);
   s.W = W;
   s.pw = pw;
   s.ropeY = Math.round(innerHeight * s.cfg.ropeHeight);

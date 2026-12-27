@@ -1,30 +1,32 @@
 import { h } from './utils.js';
 
 /* Folds a sheet along a diagonal that sweeps from its top left corner to the opposite one, uncovering what is below.
-   The fold is the line x + y = c. Everything here is linear in c, so two keyframes are enough.
+   The fold is the line x + y = c. Everything here is linear in c, so two keyframes are enough; and only transforms move, so
+   the compositor runs it all in step even while the main thread is busy setting up the new page.
    page:  copy of the old page, as it was. The new one must already be in the sheet.
-   from:  px already folded when it starts. */
-export function turnPage(sheet, page, { from = 0, duration, easing = 'cubic-bezier(.6,0,.3,1)' }) {
-  const W = sheet.clientWidth, H = sheet.clientHeight, all = W + H;
+   from:  px already folded when it starts.
+   mirror: fold from the top right corner instead. */
+export function turnPage(sheet, page, { from = 0, mirror = false, duration, easing = 'cubic-bezier(.6,0,.3,1)' }) {
+  const W = sheet.clientWidth, H = sheet.clientHeight, all = W + H, half = 0.75 * all;
 
-  /* The side of the line x + y = c that is still to be turned. */
-  const beyond = c => {
-    const pt = (x, y) => `${x}px ${y}px`;
-    return `polygon(${pt(c + all, -all)}, ${pt(-all, c + all)}, ${pt(all, c + 3 * all)}, ${pt(c + 3 * all, all)})`;
-  };
+  /* A box with its top edge on the fold hides what has been turned; what it holds undoes its transform. */
+  const place = c => `translate(${c / 2}px, ${c / 2}px) rotate(-45deg)`;
+  const undo = (x, y) => `translate(${half}px, 0px) rotate(45deg) translate(${x}px, ${y}px)`;
 
-  const front = h('div', { class: 'turn__page' }, page);
+  const front = h('div', { class: 'turn__page', style: { width: `${W}px`, height: `${H}px` } }, page);
   const flap = h('div', { class: 'turn__flap', style: { width: `${H}px`, height: `${W}px` } });   // the sheet mirrored on the fold
+  const box = h('div', { class: 'turn__box', style: { width: `${2 * half}px`, height: `${half}px` } }, front, flap);
   const crease = h('div', { class: 'turn__crease' });
-  const root = h('div', { class: 'turn', inert: true, 'aria-hidden': 'true' }, crease, front, flap);
+  const root = h('div', { class: `turn${mirror ? ' turn--mirror' : ''}`, inert: true, 'aria-hidden': 'true' }, crease, box);
   sheet.append(root);
 
   const opts = { duration, easing, fill: 'both' };
-  const between = frame => [frame(from), frame(all)];
+  const between = frame => [{ transform: frame(from) }, { transform: frame(all) }];
   const anims = [
-    front.animate(between(c => ({ clipPath: beyond(c) })), opts),
-    flap.animate(between(c => ({ transform: `translate(${c - H}px, ${c - W}px)`, clipPath: beyond(all - c) })), opts),
-    crease.animate(between(c => ({ transform: `translate(${c / 2}px, ${c / 2}px) rotate(-45deg)` })), opts)
+    box.animate(between(c => `${place(c)} translate(${-half}px, 0px)`), opts),
+    front.animate(between(c => undo(-c / 2, -c / 2)), opts),
+    flap.animate(between(c => undo(c / 2 - H, c / 2 - W)), opts),
+    crease.animate(between(place), opts)
   ];
 
   return {

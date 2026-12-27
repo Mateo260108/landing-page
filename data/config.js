@@ -1,6 +1,7 @@
 export const config = {
   transitions: {
-    viewOut: 420,             // ms for the leaving section to fade/blur out
+    pageTurn: 950,            // ms for the leaving section to turn over like a page
+    viewOut: 420,             // ms for the leaving section to fade out in low-resource mode, where pages do not turn
     reveal: 800,              // ms for each element of the entering section
     revealStagger: 90,        // ms between consecutive elements
     revealDistance: 18,       // px elements rise while appearing
@@ -64,7 +65,9 @@ export const config = {
     ringSlots: 12,            // ring positions used for the curvature (finite drum: only the real fields are placed)
     edgeResistance: 0.35,     // drag/wheel factor past the top or bottom stop (rubber band)
     edgeDamping: 0.6,         // velocity kept per frame once past an end stop
-    radiusFactor: 1.08,       // ring spacing: 1 = cards touching, >1 = gaps between cards
+    radiusFactor: 1,          // ring spacing: 1 = strips touching, >1 = gaps between strips
+    wordMax: 0.66,            // largest size of a word, as a fraction of its strip's height
+    wordWrapBelow: 0.4,       // a word that would be smaller than this (same fraction) goes on two lines
     clickThreshold: 6,        // px of movement before a press counts as a drag
     friction: 0.92,           // velocity multiplier per frame after release (0..1)
     snapStiffness: 0.14,      // spring pull towards the nearest row
@@ -79,14 +82,17 @@ export const config = {
 
   projects: {
     minSlots: 9,              // cards around the ring; projects repeat to reach it
-    radiusFactor: 1.12,       // ring spacing: 1 = cards touching, >1 = gaps between cards
+    radiusFactor: 1.06,       // ring spacing: 1 = cards touching, >1 = gaps between cards
     autoSpeed: 0.006,         // deg per ms of idle auto-rotation (0.008 = 8 deg/s)
     friction: 0.94,
     dragFactor: 0.25,         // deg per px dragged
     clickThreshold: 6,        // px of movement before a press counts as a drag
     resumeDelay: 1600,        // ms after release before auto-rotation resumes
     brakeDuration: 950,       // ms to brake and centre the chosen card
-    hideDuration: 560         // ms for the other cards to shrink away
+    hideDuration: 560,        // ms for the other cards to shrink away
+    nameWidth: 0.9,           // width of the project's name behind the wheel, as a fraction of the window
+    nameHeight: 0.25,         // its largest size, as a fraction of the window's height
+    nameSlide: 0.6            // how far a name slides as its card leaves; higher = farther
   },
 
   reader: {                   // reading sheet of Projects and Columns
@@ -117,7 +123,7 @@ export const config = {
   },
 
   about: {
-    tunnelStep: 150,          // vh of scroll per tunnel image
+    tunnelStep: 210,          // vh of scroll per tunnel image; higher = slower
     tunnelDepth: 1400,        // px of z travel per image
     tunnelPerspective: 900,   // px of camera distance; lower = images grow faster as they approach
     introFade: 0.5,           // tunnel progress over which the "About me" title fades out (hint fades in half)
@@ -134,7 +140,11 @@ export const config = {
     approachPause: 300,       // ms between its two paragraphs
     linkDelay: 500,           // ms after an interest's text finishes typing before its link line appears
     portraitUnfoldScale: 1.5, // multiplies unfoldDuration for the portrait
-    phase2Threshold: 0.15     // fraction of phase 2 visible that triggers its entrance
+    phase2Threshold: 0.15,    // fraction of phase 2 visible that triggers its entrance
+    cordSlack: 0.16,          // how much the cord hangs between two pins, as a fraction of the distance
+    cordPortrait: 0.72,       // window height (0 top, 1 bottom) of the portrait's pin when the cord reaches it
+    cordEnd: 0.66,            // window height of the last pin, beside "Interests", when the cord reaches it
+    cordSideways: 0.3         // scroll the cord spends moving sideways, compared with moving down
   },
 
   contact: {

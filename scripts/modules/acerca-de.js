@@ -1,5 +1,6 @@
 import { tr, h, loadSvg, typewriter, reducedMotion, clamp, sleep } from '../utils.js';
 import { blurFx, perfLevel } from '../perf.js';
+import { createCord, createPin, hang, svgNode, through } from '../cord.js';
 
 let s = null;
 
@@ -132,6 +133,7 @@ function buildTunnel(lang) {
           src: s.lite ? im.srcSmall ?? im.src : im.src, alt: tr(im.alt, lang), 'data-i': i, decoding: 'async', style: { aspectRatio: im.aspectRatio }
         }))
       ),
+      svgNode('svg', { class: 'acerca-cord', 'aria-hidden': 'true' }),
       h('div', { class: 'acerca-tunnel__titlewrap', 'data-reveal': 'fade' },
         h('h1', { class: 'acerca-tunnel__title display', 'aria-label': s.ctx.t('about.title') },
           h('span', { class: 'acerca-tunnel__ghost', 'aria-hidden': 'true' }, s.ctx.t('about.title')),
@@ -154,6 +156,8 @@ const LANES = [[-0.2, -0.08], [0.22, 0.06], [-0.16, 0.1], [0.18, -0.1], [-0.22, 
 /* Sizes are read only here: the sticky box keeps its height while a phone's address bar hides. */
 function measureTunnel() {
   s.tunnelSize = { w: innerWidth, h: s.tunnel.firstElementChild.offsetHeight, top: s.tunnel.offsetTop, full: s.tunnel.offsetHeight };
+  s.photoSizes = s.tunnelImgs.map(img => [img.offsetWidth, img.offsetHeight]);
+  s.titleSize = [s.tunnelTitle.offsetWidth, s.tunnelTitle.offsetHeight];
   s.tunnelP = null;
 }
 
@@ -167,24 +171,30 @@ function resizeTunnel() {
   onScroll();
 }
 
-function updateTunnel() {
+function update() {
   s.tick = 0;
+  updateTunnel();
+  updateCord();
+}
+
+/* Phase 0 (p < introFade): only the title and the hint. Photo `i` has its natural size at photoAt(p, i) = 1. */
+const tunnelLength = () => (s.tunnelImgs.length - 1) * 0.85 + 1.9 + s.cfg.tunnelDelay + 0.15;
+const photoAt = (p, i) => p - 0.6 - s.cfg.tunnelDelay - i * 0.85;
+
+function updateTunnel() {
   if (!s.tunnel || innerWidth !== s.tunnelSize.w) return;   // mid-turn: resizeTunnel() comes next
   if (!s.lite && wantsLite()) { s.lite = true; s.tunnel.classList.add('is-lite'); s.tunnelP = null; }
   const { w, h: vh, top, full } = s.tunnelSize;
   const raw = clamp((scrollY - top) / Math.max(1, full - vh), 0, 1);
   s.tunnelRaw = raw;
-  const n = s.tunnelImgs.length;
-  /* Phase 0 (p < introFade): only the title and the hint, which fade as you scroll.
-     The first image starts appearing `tunnelDelay` after the fade begins. */
-  const { introFade, tunnelDelay, tunnelDepth: depth, tunnelPerspective: persp } = s.cfg;
-  const p = raw * ((n - 1) * 0.85 + 1.9 + tunnelDelay + 0.15);
+  const { introFade, tunnelDepth: depth, tunnelPerspective: persp } = s.cfg;
+  const p = raw * tunnelLength();
   if (p === s.tunnelP) return;
   s.tunnelP = p;
   /* The light version shows at most two images at once and retires them before they get huge. */
   const [enter, leave, leaveSpan] = s.lite ? [0.4, 0.88, 0.27] : [0.6, 0.95, 0.35];
   s.tunnelImgs.forEach((img, i) => {
-    const local = p - 0.6 - tunnelDelay - i * 0.85;
+    const local = photoAt(p, i);
     const o = clamp((local + enter) / enter, 0, 1) * (1 - clamp((local - leave) / leaveSpan, 0, 1));
     const shown = o > 0.001;
     if (!shown && img.style.visibility === 'hidden') return;
@@ -214,7 +224,133 @@ function updateTunnel() {
 }
 
 function onScroll() {
-  if (!s.tick) s.tick = requestAnimationFrame(updateTunnel);
+  if (!s.tick) s.tick = requestAnimationFrame(update);
+}
+
+/* Position inside `root`, ignoring transforms (tilts and entrances). */
+function boxIn(root, node) {
+  let x = 0, y = 0;
+  for (let n = node; n && n !== root; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  return { x, y, w: node.offsetWidth, h: node.offsetHeight };
+}
+
+/* ---------- The cord: from a pin beside the title, through every photo of the tunnel and the portrait, to "Interests" ---------- */
+
+const ease = v => v * v * (3 - 2 * v);
+
+/* Where the cord is held in the tunnel, from the centre of the window: 0 is the title's pin; the rest, the photos'.
+   Each photo has it on the top corner that looks at the next one, and the pin stays there, growing and fading with the photo, until both are gone. */
+function hold(i, p) {
+  const { w, h: vh } = s.tunnelSize, { tunnelDepth: depth, tunnelPerspective: persp, introFade } = s.cfg;
+  if (!i) {
+    const [tw, th] = s.titleSize, k = 1 + Math.min(p, introFade) * 0.4;
+    return { at: [Math.min((tw / 2 + th * 0.36) * k, w / 2 - 20), -th * 0.42 * k], size: k, opacity: 1 - clamp(p / introFade, 0, 1) };
+  }
+  const local = Math.min(photoAt(p, i - 1), 1.45), k = persp / (persp - (local - 1) * depth);   // further on, it is no longer seen
+  const [lx, ly] = LANES[(i - 1) % LANES.length], spread = 0.35 + clamp(local, 0, 1.6), [pw, ph] = s.photoSizes[i - 1];
+  return {
+    at: [(lx * w * spread - Math.sign(lx) * pw * 0.44) * k, (ly * vh * spread - ph / 2 + ph * 0.07) * k],
+    size: k, opacity: Number(s.tunnelImgs[i - 1].style.opacity || 0), gone: local > 0.5
+  };
+}
+
+/* Where it is held in the story, measured from its top left corner, and the way from the portrait to "Interests", round the text. */
+function layoutCord() {
+  const { story, portrait } = s.cord, vh = s.tunnelSize.h;
+  const text = boxIn(story, story.querySelector('.acerca-approach')), stampBox = boxIn(story, portrait), title = titleBox(story);
+  const { x, y, w, h: hgt } = stampBox;
+  const angle = ((parseFloat(portrait.parentElement.style.getPropertyValue('--tilt')) || 0) * Math.PI) / 180, up = hgt / 2 - 20;
+  const face = [x + w / 2 + Math.sin(angle) * up, y + hgt / 2 - Math.cos(angle) * up];
+  const last = [title.x + title.w + 36, title.y + title.h * 0.5];
+  const low = text.y + text.h, narrow = y + hgt <= text.y + 1;
+  let way;
+  if (narrow) {
+    const m = text.x + 4;
+    way = [[x - 14, y + hgt * 0.3], [m + 6, y + hgt * 0.75], [m, text.y + 10], [m + 3, text.y + text.h * 0.35], [m - 1, text.y + text.h * 0.7], [m + 4, low], [title.x + title.w * 0.4, low + (title.y - low) * 0.55]];
+  } else {
+    const g = (text.x + text.w + x) / 2, bottom = Math.max(low, text.y + hgt * 0.9);   // middle of the gutter
+    way = [[x - (x - g) * 0.4, y + hgt * 0.16], [g + 6, y + hgt * 0.5], [g - 14, bottom - 30], [last[0] + (g - last[0]) * 0.62, low + (title.y - low) * 0.62], [last[0] + (g - last[0]) * 0.22, low + (title.y - low) * 0.6]];
+  }
+  const line = through([face, ...way, last]);
+  /* Scroll to length: going down costs what it measures; sideways, less, so the tip never leaves the window. */
+  let cost = 0, len = 0;
+  const map = [[0, 0]];
+  line.forEach((q, i) => {
+    if (!i) return;
+    const a = line[i - 1];
+    cost += Math.max(0, q[1] - a[1]) + Math.abs(q[0] - a[0]) * s.cfg.cordSideways;
+    len += Math.hypot(q[0] - a[0], q[1] - a[1]);
+    map.push([cost, len]);
+  });
+  const top = story.offsetTop;
+  const from = top + face[1] - vh * s.cfg.cordPortrait;
+  const to = Math.min(top + last[1] - vh * s.cfg.cordEnd, document.documentElement.scrollHeight - vh - 60);
+  Object.assign(s.cord, { top, face, last, line, map: map.map(([c, l]) => [c / cost, l / len]), from, to: Math.max(from + 1, to) });
+  updateCord();
+}
+
+const titleBox = story => {
+  const title = story.querySelector('.acerca-win .acerca-heading');
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  return { ...boxIn(story, title), w: range.getBoundingClientRect().width };
+};
+
+/* Everything depends only on the scroll: going down pays the cord out and going up winds it back. */
+function updateCord() {
+  const c = s.cord;
+  if (!c?.line || innerWidth !== s.tunnelSize.w) return;
+  const { w, h: vh, top, full } = s.tunnelSize, n = s.tunnelImgs.length, still = reducedMotion(), { cordSlack: slack } = s.cfg;
+  const track = full - vh, p = clamp((scrollY - top) / track, 0, 1) * tunnelLength();
+  const inWindow = q => [q[0] + w / 2, q[1] + vh / 2];
+  const pop = t => ease(clamp((t - 0.9) / 0.1, 0, 1));    // a pin goes in as the cord reaches it
+
+  /* A photo on its way in is faint, but the cord that reaches it is not: only the ones on their way out take their end of it along. */
+  const end = q => (q.gone === false ? 1 : q.opacity);
+  let back = hold(0, p);
+  c.pins[0](inWindow(back.at), back.size, back.opacity);
+  for (let i = 1; i <= n; i++) {
+    const front = hold(i, p), local = photoAt(p, i - 1);
+    const t = still ? Number(local > -0.4) : ease(clamp((local + 0.62) / 0.52, 0, 1));
+    if (i === 1) {
+      /* A loose end hangs from the title's pin from the start; it is what goes out to the first photo. */
+      const [a, b] = [inWindow(back.at), inWindow(front.at)], k = still ? t : ease(clamp(p / (0.5 + s.cfg.tunnelDelay), 0, 1)), drop = Math.max(64, s.titleSize[1] * 0.85);
+      const loose = [a[0] + drop * 0.1, a[1] + drop];
+      c.cords[0](hang(a, [0, 1].map(q => loose[q] + (b[q] - loose[q]) * k), slack * k, drop * 0.16 * (1 - k)), 1, end(back), end(front));
+    } else c.cords[i - 1](t > 0 && hang(inWindow(back.at), inWindow(front.at), slack), t, end(back), end(front));
+    c.pins[i](inWindow(front.at), front.size * (i === 1 && !still ? pop(clamp(p / (0.5 + s.cfg.tunnelDelay), 0, 1)) : pop(t)), front.opacity);
+    back = front;
+  }
+
+  /* From the last photo to the portrait. It is drawn in the tunnel until the portrait comes into the window, and with the text from then on. */
+  const start = top + (track * (0.6 + s.cfg.tunnelDelay + (n - 1) * 0.85 + 0.6)) / tunnelLength();
+  const reach = still ? Number(scrollY > start) : ease(clamp((scrollY - start) / (c.from - start), 0, 1));
+  const offset = clamp(scrollY, top, top + track) - c.top, tail = inWindow(back.at);       // window to story
+  const near = scrollY > c.top + c.face[1] - vh;
+  const over = scrollY > c.top + c.face[1] + vh;       // both ends are above the window
+  c.cords[n](!near && hang(tail, [c.face[0], c.face[1] - offset], slack), reach, end(back), 1);
+  c.arrive(near && !over && hang([tail[0], tail[1] + offset], c.face, slack), reach, end(back), 1);
+  c.facePin(c.face, 1.25 * pop(reach));
+
+  const done = still ? Number(reach >= 1) : clamp((scrollY - c.from) / (c.to - c.from), 0, 1);
+  let k = 1;
+  while (k < c.map.length - 1 && c.map[k][0] < done) k++;
+  const [c0, l0] = c.map[k - 1], [c1, l1] = c.map[k];
+  const paid = done >= 1 ? 1 : l0 + (l1 - l0) * clamp((done - c0) / (c1 - c0 || 1), 0, 1);
+  c.leave(c.line, paid);
+  c.lastPin(c.last, 1.1 * pop(paid));
+}
+
+function buildCord(story, portrait) {
+  const inTunnel = s.tunnel.querySelector('.acerca-cord'), inStory = svgNode('svg', { class: 'acerca-cord', 'aria-hidden': 'true' });
+  story.append(inStory);
+  const n = s.tunnelImgs.length;
+  const cords = Array.from({ length: n + 1 }, () => createCord(inTunnel)), pins = Array.from({ length: n + 1 }, () => createPin(inTunnel));
+  s.cord = { story, portrait, cords, pins, arrive: createCord(inStory), leave: createCord(inStory), facePin: createPin(inStory), lastPin: createPin(inStory) };
+  s.cordRo = new ResizeObserver(() => layoutCord());
+  s.cordRo.observe(story.querySelector('.acerca-grid'));
+  s.cordRo.observe(story);
+  document.fonts?.ready.then(() => { if (s?.cord?.story === story) { measureTunnel(); updateTunnel(); layoutCord(); } });
 }
 
 /* Interests: title above a browser-like window. Minimised, only its tab bar remains. */
@@ -353,6 +489,7 @@ function build() {
   s.root.querySelector('.acerca-tunnel__space').style.perspective = `${s.cfg.tunnelPerspective}px`;
   measureTunnel();
   updateTunnel();
+  buildCord(story, portrait.firstChild);
   typeTitle();
 }
 
@@ -371,6 +508,7 @@ export function destroy() {
   window.removeEventListener('scroll', s.onScroll);
   window.removeEventListener('resize', s.onResize);
   cancelAnimationFrame(s.tick);
+  s.cordRo.disconnect();
   s.abort?.abort();
   s.ac.abort();
   s.approachAc?.abort();
@@ -401,4 +539,7 @@ export function updateLanguage(lang) {
   if (!s.approachStarted) s.approachAc = new AbortController();
   s.tunnelImgs.forEach((img, i) => { img.alt = tr(d.tunnel[i].alt, lang); });
   if (s.active >= 0) selectInterest(s.active, { animate: false });
+  measureTunnel();
+  updateTunnel();
+  layoutCord();
 }

@@ -29,10 +29,9 @@ async function boot() {
       load('data/proyectos.json', { projects: [] }),
       load('data/experiencia.json', { items: [] }),
       load('data/actividad.json', null),
-      load('data/portada.json', null),
       load('data/contacto.json', null),
       loadColumns()
-    ]).then(([about, projects, experience, activity, home, contact, columns]) => ({ about, projects, experience, activity, home, contact, columns })),
+    ]).then(([about, projects, experience, activity, contact, columns]) => ({ about, projects, experience, activity, contact, columns })),
     loadSvg('assets/svg/firma.svg')
   ]);
 

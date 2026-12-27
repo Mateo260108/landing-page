@@ -62,7 +62,9 @@ async function build() {
   });
   const catBar = h('div', { class: 'proj-cats', role: 'group' }, h('span', { class: 'proj-cats__active' }), ...catBtns);
   const empty = h('p', { class: 'proj-empty', role: 'status' });
-  const stage = h('div', { class: 'proj-stage', style: `--proj-hide: ${config.projects.hideDuration}ms` }, ring, empty);
+  s.names = projects.map(p => h('span', { class: 'proj-name' }, p.title));
+  const names = h('div', { class: 'proj-names', 'aria-hidden': 'true' }, ...s.names);
+  const stage = h('div', { class: 'proj-stage', style: `--proj-hide: ${config.projects.hideDuration}ms` }, names, ring, empty);
 
   s.root.innerHTML = '';
   s.root.append(h('div', { class: 'proj' },
@@ -87,8 +89,36 @@ function layout() {
   const w = s.cards[0]?.offsetWidth || 260;
   const R = (w / (2 * Math.tan(Math.PI / s.slots.length))) * s.cfg.radiusFactor;
   s.R = R;
+  fitNames();
   place();
   render();
+}
+
+/* The name of the project in front, behind the wheel: each one as large as the window lets it be. */
+function fitNames() {
+  s.nameRoom = s.stage.clientWidth;
+  const room = s.nameRoom * s.cfg.nameWidth, cap = innerHeight * s.cfg.nameHeight;
+  s.names.forEach(n => { n.style.fontSize = '100px'; });
+  const sizes = s.names.map(n => Math.min(cap, (room / n.offsetWidth) * 100));
+  s.names.forEach((n, i) => { n.style.fontSize = `${sizes[i].toFixed(1)}px`; });
+  s.stage.style.setProperty('--name', `${Math.max(...sizes).toFixed(1)}px`);
+}
+
+/* The names turn with the wheel, so they need no timing of their own: still while a card is in front, quicker as it leaves. */
+function renderNames() {
+  const near = s.projects.map(() => Infinity);
+  s.slots.forEach((slot, k) => {
+    if (!s.shown[k]) return;
+    const a = signed(s.ang[k] - s.rot) / s.step;
+    if (Math.abs(a) < Math.abs(near[slot.idx])) near[slot.idx] = a;
+  });
+  s.names.forEach((n, i) => {
+    const o = Math.min(1, Math.max(0, 1.25 - Math.abs(near[i]) * 2));
+    n.style.visibility = o > 0 ? 'visible' : 'hidden';
+    if (!o) return;
+    n.style.opacity = o.toFixed(3);
+    n.style.transform = `translateX(${(near[i] * Math.abs(near[i]) * s.cfg.nameSlide * s.nameRoom).toFixed(1)}px)`;
+  });
 }
 
 function place() {
@@ -105,6 +135,7 @@ function render() {
     c.classList.toggle('is-front', a < s.step / 2);
     c.style.pointerEvents = a < 70 ? '' : 'none';
   });
+  renderNames();
 }
 
 /* Degrees past the ends of a filtered wheel; 0 inside it or when the wheel is whole. */
@@ -319,7 +350,7 @@ async function open(k) {
   s.mode = 'reading';
 
   const others = s.cards.filter((_, i) => i !== k && s.shown[i]).map(c => c.firstChild);
-  const chrome = [s.root.querySelector('.proj-top'), s.root.querySelector('.proj-hint')];
+  const chrome = [s.root.querySelector('.proj-top'), s.root.querySelector('.proj-hint'), s.root.querySelector('.proj-names')];
   const hide = { duration: rm ? 1 : cfg.hideDuration, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' };
   s.hidden = [
     ...others.map(n => ({ n, from: { transform: 'scale(0)', opacity: 0 }, anim: n.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0)', opacity: 0 }], hide) })),
@@ -363,6 +394,7 @@ function readerContent(p, lang, t) {
 async function close() {
   if (!s?.reader || s.closing) return;
   s.closing = true;
+  if (/^#\/projects\/./.test(location.hash)) history.replaceState(null, '', '#/projects');
   const cfg = s.cfg;
   const rm = reducedMotion();
   const p = s.openProject;
@@ -384,6 +416,14 @@ async function close() {
   applyFilter();   // the language may have changed while reading
 }
 
+/* #/projects/<id> opens that project: it is where the home page links to. */
+export async function updatePath(path, { entering = false } = {}) {
+  const me = s, k = me ? me.slots.findIndex(slot => slot.primary && slot.p.id === path) : -1;
+  if (k < 0) return;
+  if (entering) await sleep(reducedMotion() ? 0 : me.ctx.config.transitions.reveal);
+  if (s === me && s.mode === 'idle' && !s.reader) open(k);
+}
+
 export async function init(ctx) {
   s = { ctx, root: ctx.root, cfg: ctx.config.projects, rot: 0, vel: 0, auto: 0, mode: 'idle', idleSince: 0, hover: false, hidden: [], bounds: null, shift: null };
   await build();
@@ -391,6 +431,7 @@ export async function init(ctx) {
   s.onResize = () => layout();
   window.addEventListener('resize', s.onResize);
   s.raf = requestAnimationFrame(loop);
+  document.fonts.ready.then(() => { if (s) layout(); });
 }
 
 export function destroy() {

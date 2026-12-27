@@ -34,12 +34,11 @@
 
 /* Climbs over the tunnel's last, already empty half screen, so it comes in as the last image leaves. */
 .acerca-story { position: relative; z-index: 1; margin-top: -50vh; min-height: 100vh; padding-top: max(calc(var(--header-h) + 24px), 20vh); padding-bottom: 22vh; }
-.acerca-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr); gap: clamp(40px, 7vw, 96px); align-items: start; }
+.acerca-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); gap: clamp(40px, 7vw, 150px); align-items: start; }
 .acerca-heading { font-family: var(--font-display); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; color: var(--text); }
 
 /* Strengths + work philosophy: plain text straight on the page background. */
-.acerca-approach { max-width: 62ch; }
-.acerca-approach p { font-size: 17px; line-height: 1.75; }
+.acerca-approach p { font-size: clamp(17px, 1.35vw, 25px); line-height: 1.75; }
 .acerca-approach .acerca-heading { margin-bottom: 28px; }
 .acerca-approach p + p { margin-top: 1.4em; }
 .acerca-typed { display: grid; }
@@ -52,10 +51,10 @@
   --tab-r: 14px;            /* corner radius of the active tab and its flares */
   --win-bar: rgba(214, 208, 195, .42);
   --win-tab: rgba(255, 253, 248, .82);
-  margin-top: clamp(96px, 18vh, 180px); max-width: 860px;
+  margin-top: clamp(96px, 18vh, 180px);
 }
 [data-theme='dark'] .acerca-win { --win-bar: rgba(26, 26, 26, .6); --win-tab: rgba(50, 50, 48, .62); }
-.acerca-win .acerca-heading { margin-bottom: 20px; }
+.acerca-win .acerca-heading { margin-bottom: 28px; }
 .acerca-win__box {
   overflow: hidden; background: var(--win-bar); border-radius: calc(var(--bar) / 2); box-shadow: var(--shadow);
   transition: box-shadow var(--win) var(--ease-out), border-color var(--dur);
@@ -94,8 +93,17 @@
 .acerca-stamp__pic { width: 100%; height: 100%; overflow: hidden; background: var(--bg-3); }
 .acerca-stamp__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.acerca-portrait-wrap { position: sticky; top: calc(var(--header-h) + 48px); justify-self: center; width: min(100%, 290px); margin-top: 8px; }
+.acerca-portrait-wrap { position: relative; justify-self: center; width: clamp(260px, 24vw, 440px); margin-top: 8px; }
 .acerca-portrait.is-crumpled { opacity: 0; }
+
+/* Cord and pins (scripts/cord.js): one layer in the tunnel and another over the text. */
+.acerca-cord { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; z-index: 1; pointer-events: none; overflow: visible; }
+.acerca-cord stop { stop-color: var(--text); }
+.cord { fill: none; stroke: var(--text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pin__shade { fill: #000; opacity: .18; }
+.pin__head { fill: var(--text); }
+.pin__top { fill: color-mix(in srgb, var(--text) 78%, var(--bg)); }
+.pin__glint { fill: var(--bg); opacity: .75; }
 
 /* Tabs: --w is an idle tab's width, --wa the active one's, so the active shape slides with a transform. */
 .acerca-tabs { --i: 0; --w: calc(100% / var(--n)); --wa: var(--w); position: relative; flex: 1 1 auto; max-width: 660px; min-width: 0; display: flex; }
@@ -125,7 +133,7 @@
 .acerca-tab:focus-visible, .acerca-panel:focus-visible { outline-offset: -4px; border-radius: var(--tab-r); }
 
 .acerca-panel { display: grid; padding: clamp(24px, 3vw, 36px) clamp(20px, 3.4vw, 36px) clamp(28px, 3.4vw, 42px); }
-.acerca-panel > * { grid-area: 1 / 1; align-self: start; font-size: 16px; line-height: 1.75; }
+.acerca-panel > * { grid-area: 1 / 1; align-self: start; max-width: 92ch; font-size: clamp(16px, 1.2vw, 21px); line-height: 1.75; }
 .acerca-panel__block { visibility: hidden; }
 /* Link line: the sentence rises in once the text has been typed, then the logo follows. */
 .acerca-more { margin-top: 26px; }
@@ -149,7 +157,8 @@
 
 @media (max-width: 820px) {
   .acerca-grid { grid-template-columns: 1fr; }
-  .acerca-portrait-wrap { position: relative; top: 0; order: -1; width: min(70%, 260px); }
+  .acerca-portrait-wrap { order: -1; width: min(70%, 260px); }
+  .acerca-approach { padding-left: 24px; }
   .acerca-tunnel__img { width: 74vw; }
   .acerca-tunnel__img--portrait { width: 52vw; }
 }

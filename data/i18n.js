@@ -16,7 +16,9 @@ export const dictionaries = {
     'home.lang.en': 'English',
     'home.lang.es': 'Spanish',
     'home.latest': 'Latest column',
-    'home.learning': 'Learning now',
+    'home.project': 'Latest project',
+    'home.index': 'Index',
+    'home.name': 'Mateo Hoek',
 
     'about.title': 'About me',
     'about.scrollHint': 'Scroll down',
@@ -90,7 +92,9 @@ export const dictionaries = {
     'home.lang.en': 'Inglés',
     'home.lang.es': 'Español',
     'home.latest': 'Última columna',
-    'home.learning': 'Aprendiendo ahora',
+    'home.project': 'Último proyecto',
+    'home.index': 'Índice',
+    'home.name': 'Mateo Hoek',
 
     'about.title': 'Sobre mí',
     'about.scrollHint': 'Desliza hacia abajo',
