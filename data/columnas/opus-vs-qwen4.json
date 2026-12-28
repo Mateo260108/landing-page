@@ -1,0 +1,146 @@
+{
+  "date": { "es": "23-27 de diciembre de 2026", "en": "23-27 December 2026" },
+  "title": { "es": "Opus 5.6 vs Qwen4-35B-A3B", "en": "Opus 5.6 vs Qwen4-35B-A3B" },
+  "lead": {
+    "es": "El \"hydrogen bomb vs coughing baby\" definitivo",
+    "en": "The ultimate hydrogen bomb vs coughing baby"
+  },
+  "body": [
+    {
+      "type": "p",
+      "text": {
+        "es": "Obviamente, esto no es una comparación justa: estamos comparando EL modelo, si no uno de los mejores hasta la fecha, contra uno que cabe en un ordenador con 16 GB de VRAM.",
+        "en": "Obviously, this is not a fair comparison: we are comparing THE model, or at least one of the best to date, against one that fits on a computer with 16 GB of VRAM."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Lo interesante está en el razonamiento en tareas de nivel medio. En las de nivel bajo no tiene sentido comparar, porque los modelos locales llevan tiempo cumpliendo ese estándar. En las de nivel alto, los modelos enormes aún llevan la delantera.",
+        "en": "The interesting part is reasoning on mid-level tasks. On low-level ones there is no point comparing, because local models have met that standard for a while. On high-level ones, the huge models are still ahead."
+      }
+    },
+    { "type": "h", "text": { "es": "Nivel medio: 30 pruebas de código", "en": "Mid level: 30 coding tests" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "Son 10 tareas de Python y SQL, repetidas tres veces y corregidas con tests automáticos. Aquí la referencia no es Opus, que no hizo el examen, sino Claude Haiku 5.5, el modelo pequeño de Claude.",
+        "en": "They are 10 Python and SQL tasks, each repeated three times and marked by automatic tests. The reference here is not Opus, which didn't sit the exam, but Claude Haiku 5.5, Claude's small model."
+      }
+    },
+    {
+      "type": "table",
+      "head": [
+        { "es": "30 pruebas", "en": "30 tests" },
+        { "es": "Aciertos", "en": "Correct" },
+        { "es": "Tiempo medio", "en": "Average time" }
+      ],
+      "rows": [
+        ["Claude Haiku 5.5", { "es": "100 %", "en": "100%" }, { "es": "unos 16 s", "en": "about 16 s" }],
+        [{ "es": "Qwen4 en local", "en": "Qwen4, local" }, { "es": "100 %", "en": "100%" }, { "es": "unos 41 s", "en": "about 41 s" }]
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Los dos lo resolvieron todo, pero no igual. Haiku acertó las 30 a la primera. Qwen4, solo 8: responde sin razonar y, si falla un test, recibe el error, razona y lo corrige. Aun así, la mitad de las pruebas le llevó 25 s o menos.",
+        "en": "Both solved everything, but not in the same way. Haiku got all 30 right first time. Qwen4 only got 8: it answers without reasoning and, if a test fails, it gets the error, reasons and fixes it. Even so, half of the tests took it 25 s or less."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "En mi primer intento, Qwen4 se había quedado en 28 aciertos y unos 160 s por prueba. El modelo es el mismo; cambiaron el programa que lo ejecuta, los ajustes y cuándo razona.",
+        "en": "On my first attempt, Qwen4 had stopped at 28 correct and about 160 s per test. The model is the same; what changed was the program that runs it, the settings and when it reasons."
+      }
+    },
+    { "type": "h", "text": { "es": "Nivel alto: un alerón de F1", "en": "High level: an F1 front wing" } },
+    {
+      "type": "p",
+      "text": {
+        "es": "Aquí sí se enfrentan Opus y Qwen4, con el mismo encargo: modelar en 3D, escribiendo código, el alerón delantero de un F1 de 2017. Un programa mide si cumple el reglamento.",
+        "en": "Here Opus and Qwen4 do go head to head, with the same job: modelling the front wing of a 2017 F1 car in 3D by writing code. A program measures whether it follows the regulations."
+      }
+    },
+    {
+      "type": "image",
+      "src": "assets/img/columnas/opus-qwen4-alerones.webp",
+      "width": 1100,
+      "height": 709,
+      "alt": {
+        "es": "Dos alerones de F1 en 3D desde tres ángulos: el de Opus, con aletas curvas y el morro apoyado en pilares; el de Qwen4, con aletas rectas y el morro suelto",
+        "en": "Two 3D F1 front wings from three angles: Opus's, with curved flaps and the nose resting on pillars; Qwen4's, with straight flaps and a floating nose"
+      },
+      "caption": {
+        "es": "A la izquierda, Opus 5.6. A la derecha, Qwen4.",
+        "en": "Left, Opus 5.6. Right, Qwen4."
+      }
+    },
+    {
+      "type": "table",
+      "head": [
+        { "es": "Alerón", "en": "Front wing" },
+        "Opus 5.6",
+        "Qwen4"
+      ],
+      "rows": [
+        [{ "es": "Comprobaciones", "en": "Checks passed" }, { "es": "23 de 23", "en": "23 of 23" }, { "es": "23 de 23", "en": "23 of 23" }],
+        [{ "es": "Tiempo", "en": "Time" }, "13 min", { "es": "unas 4 h", "en": "about 4 h" }],
+        [{ "es": "Tokens escritos", "en": "Tokens written" }, { "es": "77.000", "en": "77,000" }, { "es": "970.000", "en": "970,000" }]
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Sobre el papel empatan. A la vista, no: las aletas de Qwen4 son casi rectas y el morro flota, sin unos pilares que lleguen al ala. Las de Opus se curvan como las del coche real.",
+        "en": "On paper it is a draw. To the eye it isn't: Qwen4's flaps are almost straight and the nose floats, with no pillars reaching the wing. Opus's flaps curve like the ones on the real car."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Qwen4 ya pasaba las 23 comprobaciones antes de las 2 h 35 min. El resto del tiempo lo dedicó a intentar parecerse a las fotos.",
+        "en": "Qwen4 was already passing all 23 checks before 2 h 35 min. It spent the rest of the time trying to match the photos."
+      }
+    },
+    { "type": "h", "text": { "es": "Qué aprendí", "en": "What I learned" } },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "En nivel medio, un modelo local puede llegar al mismo resultado si algo comprueba lo que hace y le devuelve los errores. Lo paga en tiempo.",
+          "en": "At mid level, a local model can reach the same result if something checks its work and hands back the errors. It pays for it in time."
+        },
+        {
+          "es": "En nivel alto, la diferencia está en lo que el programa no mide: la forma.",
+          "en": "At high level, the difference is in what the program doesn't measure: the shape."
+        }
+      ]
+    },
+    { "type": "h", "text": { "es": "Límites", "en": "Limits" } },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Son 30 pruebas y un solo alerón por modelo, con Qwen4 en un único equipo.",
+          "en": "It is 30 tests and a single wing per model, with Qwen4 on just one computer."
+        },
+        {
+          "es": "Los 13 minutos de Opus no cuentan otros 16 de preparación. Es su primera versión, sin las mejoras posteriores.",
+          "en": "Opus's 13 minutes leave out another 16 of preparation. It is its first version, without the later improvements."
+        },
+        {
+          "es": "Qwen4 no cabe entero en los 16 GB de la gráfica: también usa la RAM y el disco.",
+          "en": "Qwen4 doesn't fit entirely in the graphics card's 16 GB: it also uses RAM and disk."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Lo hice con ayuda de Claude, que es también uno de los comparados. Los aciertos los deciden programas; el parecido de los alerones se juzga a ojo.",
+        "en": "I did this with help from Claude, which is also one of the models compared. Programs decide what counts as correct; how closely the wings match the real one is judged by eye."
+      }
+    }
+  ]
+}

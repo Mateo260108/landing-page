@@ -4,5 +4,5 @@
     "notes": "Un archivo por columna: su nombre es el final del enlace, #/columns/<nombre>. 'posts' los ordena: lo más reciente, primero. Dentro de cada uno: date (cuándo ocurrió, no cuándo se publica), title, lead y body, con textos en { es, en } y bloques h, p, list, table e image."
   },
   "column": { "es": "Cuaderno de procesos", "en": "Process notebook" },
-  "posts": ["blender-vibecoders", "ahorrar-cuota", "batir-al-sp500", "ia-local"]
+  "posts": ["opus-vs-qwen4", "blender-vibecoders", "ahorrar-cuota", "batir-al-sp500", "ia-local"]
 }
