@@ -121,6 +121,11 @@ export const config = {
     turnDuration: 1050        // ms for the sheet to turn over when its language changes
   },
 
+  home: {
+    typeSpeed: 130,           // ms per character of the welcome (the caret keeps blinking after)
+    typeDelay: 350            // ms after the section appears before the welcome starts typing
+  },
+
   about: {
     tunnelStep: 210,          // vh of scroll per tunnel image; higher = slower
     tunnelDepth: 1400,        // px of z travel per image
@@ -130,7 +135,7 @@ export const config = {
     typeSpeed: 13,            // ms per character (fast-ish typewriter)
     paragraphDelay: 260,      // ms before typing starts after switching tab
     unfoldDuration: 1050,     // ms paper uncrumple
-    titleTypeSpeed: 130,      // ms per character of the "About me" title (caret keeps blinking after)
+    titleTypeSpeed: 130,      // ms per character of the "About me" title
     titleTypeDelay: 350,      // ms after the section appears before the title starts typing
     windowOpen: 750,          // ms for the Interests window to unfold from the tab bar
     windowTypeDelay: 420,     // ms after opening the window before its text starts typing

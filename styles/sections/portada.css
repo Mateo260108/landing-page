@@ -17,6 +17,11 @@
   transition: opacity .8s var(--ease-out) .1s;
 }
 .is-intro .portada-welcome { opacity: 0; }
+.portada-caret {
+  display: inline-block; width: .06em; height: .76em; margin-left: .07em; vertical-align: -.02em;
+  background: currentColor; animation: portada-caret 1.05s steps(1) infinite;
+}
+@keyframes portada-caret { 50% { opacity: 0; } }
 
 /* Rules are drawn from the left when the page opens. */
 .portada-rule { position: relative; }

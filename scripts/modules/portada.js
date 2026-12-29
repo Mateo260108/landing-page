@@ -1,10 +1,11 @@
-import { tr, h } from '../utils.js';
+import { tr, h, typewriter, reducedMotion, sleep } from '../utils.js';
 
 const ARROW = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const PAGES = ['about', 'columns', 'projects', 'experience', 'contact'];
 
 let ctx = null;
 let root = null;
+let typing = null;
 
 /* Ink width of the welcome in ems, and how far its ink starts from its box, so that CSS can size it from the window and align it with the rest. */
 async function measure(text) {
@@ -38,15 +39,27 @@ function story(post, column, lang, t) {
   );
 }
 
+/* The welcome typed on arrival; the caret keeps blinking afterwards. Waits for the intro on a first load. */
+async function typeWelcome(live, text, { signal }) {
+  await ctx.firstReveal;
+  await sleep(reducedMotion() ? 0 : ctx.config.home.typeDelay);
+  if (!signal.aborted) await typewriter(live, text, ctx.config.home.typeSpeed, { signal });
+}
+
 async function render(entering) {
+  typing?.abort();
+  const ac = typing = new AbortController();
   const { t, getLang, data } = ctx;
   const lang = getLang();
   const welcome = t('home.welcome');
   const latest = data.projects.projects.at(-1);   // new projects are added at the end
   const [post, word] = await Promise.all([data.columns.latest(), measure(welcome)]);
+  if (ac.signal.aborted) return;
+  const live = h('span', {}, entering ? '' : welcome);
 
   const masthead = h('div', { class: 'portada-masthead' },
-    h('h1', { class: 'portada-welcome display', id: 'home-title', 'data-reveal': '', 'data-i18n': 'home.welcome', style: word }, welcome),
+    h('h1', { class: 'portada-welcome display', id: 'home-title', 'data-reveal': 'fade', 'data-i18n-aria': 'home.welcome', 'aria-label': welcome, style: word },
+      h('span', { 'aria-hidden': 'true' }, live, h('i', { class: 'portada-caret' }))),
     h('div', { class: 'portada-strip portada-rule portada-rule--double', 'data-reveal': 'fade' },
       h('span', { class: 'portada-name', 'data-i18n': 'home.name' }, t('home.name')),
       h('div', { class: 'portada-lang' },
@@ -83,6 +96,7 @@ async function render(entering) {
       h('div', { class: 'portada-side' }, index, project),
       post && story(post, data.columns.column, lang, t))
   ));
+  if (entering) typeWelcome(live, welcome, ac);
 }
 
 export async function init(c) {
@@ -91,7 +105,7 @@ export async function init(c) {
   await render(true);
 }
 
-export function destroy() {}
+export function destroy() { typing?.abort(); }
 
 export function updateLanguage() {
   if (!root) return;

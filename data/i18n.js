@@ -11,7 +11,7 @@ export const dictionaries = {
     'theme.dark': 'Dark theme',
     'intro.skip': 'Skip intro',
 
-    'home.welcome': 'Welcome.',
+    'home.welcome': 'Welcome',
     'home.selectLang': 'Select your language',
     'home.lang.en': 'English',
     'home.lang.es': 'Spanish',
@@ -87,7 +87,7 @@ export const dictionaries = {
     'theme.dark': 'Tema oscuro',
     'intro.skip': 'Saltar intro',
 
-    'home.welcome': 'Bienvenido.',
+    'home.welcome': 'Bienvenido',
     'home.selectLang': 'Selecciona tu idioma',
     'home.lang.en': 'Inglés',
     'home.lang.es': 'Español',

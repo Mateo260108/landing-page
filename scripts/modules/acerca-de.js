@@ -137,7 +137,7 @@ function buildTunnel(lang) {
       h('div', { class: 'acerca-tunnel__titlewrap', 'data-reveal': 'fade' },
         h('h1', { class: 'acerca-tunnel__title display', 'aria-label': s.ctx.t('about.title') },
           h('span', { class: 'acerca-tunnel__ghost', 'aria-hidden': 'true' }, s.ctx.t('about.title')),
-          h('span', { class: 'acerca-tunnel__type', 'aria-hidden': 'true' }, h('span', { class: 'acerca-tunnel__live' }), h('i', { class: 'acerca-caret' })))),
+          h('span', { class: 'acerca-tunnel__type', 'aria-hidden': 'true' }, h('span', { class: 'acerca-tunnel__live' })))),
       h('div', { class: 'acerca-tunnel__hint mono', 'data-reveal': 'fade' },
         h('span', { 'data-i18n': 'about.scrollHint' }, s.ctx.t('about.scrollHint')),
         h('i', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v10.5M3.5 8.5 8 13l4.5-4.5"/></svg>' }))
@@ -393,7 +393,7 @@ function interestLink(link, lang) {
   return h('div', { class: 'acerca-more' }, h('p', {}, tr(link.texto, lang)), a);
 }
 
-/* "About me" typed on arrival; the caret keeps blinking afterwards. Waits for the intro on a first load. */
+/* "About me" typed on arrival. Waits for the intro on a first load. */
 async function typeTitle() {
   const ac = s.ac;
   await s.ctx.firstReveal;
