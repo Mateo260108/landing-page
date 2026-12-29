@@ -19,6 +19,11 @@
 /* Ghost reserves the final width; the typed text grows from the left edge of it. */
 .acerca-tunnel__ghost { visibility: hidden; }
 .acerca-tunnel__type { position: absolute; left: 0; top: 0; }
+.acerca-caret {
+  display: inline-block; width: .075em; height: .8em; margin-left: .07em; vertical-align: -.02em;
+  background: currentColor; transition: opacity var(--dur) var(--ease-out) .25s;
+}
+.acerca-caret.is-done { opacity: 0; }
 .acerca-tunnel__hint {
   position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); z-index: 2;
   display: flex; align-items: center; gap: 10px; white-space: nowrap;
