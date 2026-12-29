@@ -1,16 +1,15 @@
-import { h, reducedMotion } from './utils.js';
-import { blurFx, perfLevel, watch } from './perf.js';
-import { turnPage } from './page-turn.js';
+import { reducedMotion } from './utils.js';
+import { blurFx, watch } from './perf.js';
 import { syncNavDrum } from './nav-drum.js';
 
 const ROUTES = ['home', 'about', 'columns', 'projects', 'experience', 'contact'];
 
 /* Staggered entrance for every [data-reveal] element inside `root`. */
-export function reveal(root, cfg, { delay = 0, still = false } = {}) {
+export function reveal(root, cfg, { delay = 0 } = {}) {
   const items = [...root.querySelectorAll('[data-reveal]')].filter(n => !n.dataset.revealed);
   items.forEach((n, i) => {
     n.dataset.revealed = '1';
-    if (still || reducedMotion()) return;
+    if (reducedMotion()) return;
     const fadeOnly = n.dataset.reveal === 'fade';
     n.animate([
       { opacity: 0, ...blurFx(6), ...(fadeOnly ? {} : { transform: `translateY(${cfg.revealDistance}px)` }) },
@@ -32,19 +31,8 @@ function moveIndicator(animate = true) {
   ind.style.transform = `translateX(${active.offsetLeft}px)`;
 }
 
-/* Lifts what a section shows into a sheet over the page, exactly where it was, so the next one can be set below. */
-function liftPage(view) {
-  const y = window.scrollY, page = h('div', { class: 'leaf__page', style: { width: `${document.documentElement.clientWidth}px` } });
-  const leaf = h('div', { class: 'leaf', inert: true, 'aria-hidden': 'true' }, page);
-  page.append(...view.childNodes);
-  document.body.append(leaf);
-  page.scrollTop = y;
-  return { leaf, page };
-}
-
 export function createRouter({ modules, ctx }) {
   let current = null;
-  let turning = null;
   let busy = Promise.resolve();
   const cfg = ctx.config.transitions;
 
@@ -71,19 +59,15 @@ export function createRouter({ modules, ctx }) {
     syncNavDrum(!!prev);
     document.querySelector('.site-sig')?.setAttribute('tabindex', next === 'home' ? '-1' : '0');
 
-    turning?.cancel();
-    let sheet = null;
     if (prev) {
       const old = document.getElementById(`view-${prev}`);
-      const turns = !reducedMotion() && perfLevel() < 2;
-      if (!turns && !reducedMotion()) {
+      if (!reducedMotion()) {
         await old.animate([
           { opacity: 1, transform: 'none', ...blurFx(0) },
           { opacity: 0, transform: 'translateY(-10px) scale(.99)', ...blurFx(6) }
         ], { duration: cfg.viewOut, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished.catch(() => {});
       }
       modules[prev]?.destroy?.();
-      if (turns) sheet = liftPage(old);
       old.getAnimations().forEach(a => a.cancel());
       old.innerHTML = '';
       if (current !== next) return;
@@ -92,16 +76,9 @@ export function createRouter({ modules, ctx }) {
     const view = document.getElementById(`view-${next}`);
     window.scrollTo(0, 0);
 
-    try { await modules[next]?.init({ ...ctx, root: view }); }
-    catch (e) { sheet?.leaf.remove(); throw e; }
+    await modules[next]?.init({ ...ctx, root: view });
     if (!prev && ctx.firstReveal) await ctx.firstReveal;
-    if (sheet) {
-      /* Towards the right of the menu the page turns from the right, like the next one of a book; towards the left, from the left. */
-      const turn = turnPage(sheet.leaf, sheet.page, { mirror: ROUTES.indexOf(next) > ROUTES.indexOf(prev), duration: cfg.pageTurn });
-      turning = turn;
-      turn.finished.then(() => { sheet.leaf.remove(); if (turning === turn) turning = null; });
-    }
-    if (current === next) { reveal(view, cfg, { still: !!sheet }); modules[next]?.updatePath?.(path(), { entering: true }); }
+    if (current === next) { reveal(view, cfg); modules[next]?.updatePath?.(path(), { entering: true }); }
     watch(ctx.config.performance.entry, { settle: true });
   }
 

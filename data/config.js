@@ -1,7 +1,6 @@
 export const config = {
   transitions: {
-    pageTurn: 950,            // ms for the leaving section to turn over like a page
-    viewOut: 420,             // ms for the leaving section to fade out in low-resource mode, where pages do not turn
+    viewOut: 420,             // ms for the leaving section to fade/blur out
     reveal: 800,              // ms for each element of the entering section
     revealStagger: 90,        // ms between consecutive elements
     revealDistance: 18,       // px elements rise while appearing

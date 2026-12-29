@@ -72,7 +72,6 @@
 
 /* The sheet while it turns over (scripts/page-turn.js). */
 .turn { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.turn--mirror, .turn--mirror .turn__page > * { transform: scaleX(-1); }
 .turn__box { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
 .turn__page { position: absolute; left: 0; top: 0; background: var(--paper-card); transform-origin: 0 0; will-change: transform; }
 .turn__flap {

@@ -54,12 +54,6 @@ body[data-route='home'] .site-sig { pointer-events: none; }   /* it leads home: 
 main { min-height: 100vh; }
 .view { min-height: 100vh; }
 .view[hidden] { display: none; }
-
-/* The section being left, on its way out as a page that turns over (scripts/router.js). */
-.leaf { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
-.leaf__page { height: 100%; overflow: hidden; background: var(--bg); }
-.leaf__page * { animation: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.leaf .turn__crease { left: -100vmax; width: 200vmax; }
 .is-intro [data-reveal] { opacity: 0; }
 
 .section-pad { padding: calc(var(--header-h) + 56px) var(--page-pad) 64px; }
