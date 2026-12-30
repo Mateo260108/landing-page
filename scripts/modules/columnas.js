@@ -27,7 +27,7 @@ function blocks(post, lang, tiny = false) {
     }
     if (b.type === 'image') {
       return h('figure', { class: 'col-text__figure' },
-        h('img', { loading: tiny ? 'lazy' : 'eager', src: b.src, alt: tr(b.alt, lang), width: b.width, height: b.height, draggable: 'false' }),
+        h('img', { loading: tiny ? 'lazy' : 'eager', src: tr(b.src, lang), alt: tr(b.alt, lang), width: b.width, height: b.height, draggable: 'false' }),
         b.caption && h('figcaption', {}, tr(b.caption, lang)));
     }
     const cap = first ? ' reader__text--cap' : '';

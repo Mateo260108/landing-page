@@ -33,7 +33,7 @@ function story(post, column, lang, t) {
     h('span', { class: 'portada-column__lead' }, tr(post.lead, lang)),
     h('span', { class: 'portada-column__meta mono' }, h('span', {}, tr(column, lang)), h('span', {}, tr(post.date, lang))),
     photo && h('span', { class: 'portada-column__photo' },
-      h('img', { src: photo.src, width: photo.width, height: photo.height, alt: tr(photo.alt, lang), decoding: 'async' })),
+      h('img', { src: tr(photo.src, lang), width: photo.width, height: photo.height, alt: tr(photo.alt, lang), decoding: 'async' })),
     h('span', { class: 'portada-column__text', 'aria-hidden': 'true' },
       ...prose(post.body).map(b => h('span', { class: `is-${b.type}` }, tr(b.text, lang))))
   );

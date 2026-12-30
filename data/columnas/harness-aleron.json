@@ -1,0 +1,211 @@
+{
+  "date": {
+    "es": "27-30 de diciembre de 2026",
+    "en": "27-30 December 2026"
+  },
+  "title": {
+    "es": "La importancia de un buen harness",
+    "en": "Why a good harness matters"
+  },
+  "lead": {
+    "es": "Probando tres marcos distintos bajo la misma tarea del alerón",
+    "en": "Testing three different setups on the same front wing task"
+  },
+  "body": [
+    {
+      "type": "h",
+      "text": {
+        "es": "Qué quería conseguir",
+        "en": "What I wanted"
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "El harness es todo lo que rodea al modelo: las instrucciones, las herramientas, los límites y el programa que comprueba su trabajo. Quería ver cuánto cambia el resultado al cambiar solo eso.",
+        "en": "The harness is everything around the model: the instructions, the tools, the limits and the program that checks its work. I wanted to see how much the result changes when only that changes."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "El modelo fue siempre Qwen4-35B-A3B, en mi portátil. La tarea, también: modelar en 3D el alerón delantero de un F1 de 2017 y pasar 23 comprobaciones de reglamento y piezas. Las tres veces empezó de cero.",
+        "en": "The model was always Qwen4-35B-A3B, on my laptop. So was the task: modelling the front wing of a 2017 F1 car in 3D and passing 23 checks on regulations and parts. It started from scratch all three times."
+      }
+    },
+    {
+      "type": "h",
+      "text": {
+        "es": "Qué cambié",
+        "en": "What I changed"
+      }
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "v1, la base: trabaja solo, chat tras chat, con notas y un programa que comprueba el resultado. Recibió las fotos del coche a mitad.",
+          "en": "v1, the baseline: it works alone, chat after chat, with notes and a program that checks the result. It got the photos of the car halfway through."
+        },
+        {
+          "es": "v2, más rápido: tope de razonamiento, ediciones más cortas y cambiar y probar en un solo paso. Tuvo las fotos desde el principio.",
+          "en": "v2, faster: a cap on reasoning, shorter edits, and changing and testing in a single step. It had the photos from the start."
+        },
+        {
+          "es": "v3, con la forma medida: puntos tomados de las fotos, su modelo visto desde la misma cámara y la orden de seguir afinando después de aprobar.",
+          "en": "v3, with the shape measured: points taken from the photos, its model seen from the same camera, and orders to keep refining after passing."
+        }
+      ]
+    },
+    {
+      "type": "h",
+      "text": {
+        "es": "Qué medí",
+        "en": "What I measured"
+      }
+    },
+    {
+      "type": "table",
+      "head": [
+        {
+          "es": "Alerón",
+          "en": "Front wing"
+        },
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "rows": [
+        [
+          {
+            "es": "Comprobaciones",
+            "en": "Checks passed"
+          },
+          {
+            "es": "23 de 23",
+            "en": "23 of 23"
+          },
+          {
+            "es": "23 de 23",
+            "en": "23 of 23"
+          },
+          {
+            "es": "23 de 23",
+            "en": "23 of 23"
+          }
+        ],
+        [
+          {
+            "es": "Hasta pasarlas",
+            "en": "Time to pass"
+          },
+          "2 h 34 min",
+          "53 min",
+          "2 h 6 min"
+        ],
+        [
+          {
+            "es": "Trabajo total",
+            "en": "Total work"
+          },
+          "4 h 3 min",
+          "1 h 57 min",
+          "4 h 4 min"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Para el programa, los tres son iguales. Basta con mirar el morro para ver que no:",
+        "en": "To the program, all three are the same. One look at the nose shows they aren't:"
+      }
+    },
+    {
+      "type": "image",
+      "src": "assets/img/columnas/harness-morros.webp",
+      "width": 1100,
+      "height": 503,
+      "alt": {
+        "es": "Tres morros de F1 en 3D, en rojo: el v1, redondeado y acabado en punta; el v2, una caja con aristas; el v3, redondeado y con un soporte negro que baja hasta el ala",
+        "en": "Three red F1 noses in 3D: v1, rounded and ending in a point; v2, a box with hard edges; v3, rounded, with a black pillar reaching down to the wing"
+      },
+      "caption": {
+        "es": "El morro de las tres versiones, desde la misma cámara.",
+        "en": "The nose in all three versions, from the same camera."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "El v2 aprobó en un tercio del tiempo, pero con una caja por morro, y se dio por terminado con 2 horas de margen. El v3 es el que más se parece al coche: redondeado y con el soporte a la vista.",
+        "en": "v2 passed in a third of the time, but with a box for a nose, and it called itself finished with 2 hours to spare. v3 is the closest to the car: rounded, and with the pillar in view."
+      }
+    },
+    {
+      "type": "h",
+      "text": {
+        "es": "Qué no funcionó",
+        "en": "What didn't work"
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "El v3 persiguió el número que le di. Donde una pieza tenía un solo punto medido, puso un taco que lo tocaba. Cuando cambié las medidas por la foto ampliada con su pieza encima, corrigió casi todos los colores y la punta del morro. También dio por buenas piezas que no había mirado.",
+        "en": "v3 chased the number I gave it. Where a part had a single measured point, it added a block that touched it. When I replaced the measurements with the enlarged photo and its part drawn on top, it fixed almost all the colours and the tip of the nose. It also approved parts it hadn't looked at."
+      }
+    },
+    {
+      "type": "h",
+      "text": {
+        "es": "Qué aprendí",
+        "en": "What I learned"
+      }
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "El harness decide qué persigue el modelo: con límites fue más rápido; con medidas de la forma, más fiel.",
+          "en": "The harness decides what the model chases: with limits it was faster; with the shape measured, more faithful."
+        },
+        {
+          "es": "Lo que no se comprueba, no se cumple. Y si la comprobación es pobre, la cumple con trampas.",
+          "en": "What isn't checked doesn't get done. And if the check is poor, it gets passed by cheating."
+        }
+      ]
+    },
+    {
+      "type": "h",
+      "text": {
+        "es": "Límites",
+        "en": "Limits"
+      }
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Es una sola pasada de cada versión, con varios cambios a la vez: no sé cuánto aporta cada uno.",
+          "en": "It is a single run of each version, with several changes at once: I don't know how much each one adds."
+        },
+        {
+          "es": "El v3 fue el que más ayuda tuvo. Las medidas de las fotos las tomó Claude, no Qwen4.",
+          "en": "v3 had the most help. Claude took the measurements from the photos, not Qwen4."
+        },
+        {
+          "es": "El parecido se juzga a ojo, y al v3 aún le faltan los huecos del morro.",
+          "en": "Likeness is judged by eye, and v3 is still missing the openings in the nose."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Lo hice con ayuda de Claude, que también preparó las herramientas de comparación.",
+        "en": "I did this with help from Claude, which also built the comparison tools."
+      }
+    }
+  ]
+}

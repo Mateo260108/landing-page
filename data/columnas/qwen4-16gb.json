@@ -1,0 +1,250 @@
+{
+  "date": {
+    "es": "23-29 de diciembre de 2026",
+    "en": "23-29 December 2026"
+  },
+  "title": {
+    "es": "Friendo una GPU de 16GB de VRAM: Qwen4-35B-A3B en local",
+    "en": "Frying a 16GB VRAM GPU: running Qwen4-35B-A3B locally"
+  },
+  "lead": {
+    "es": "85 t/s, con un equipo inferior",
+    "en": "85 t/s, on lesser hardware"
+  },
+  "body": [
+    {
+      "type": "h",
+      "text": {
+        "es": "Qué quería conseguir",
+        "en": "What I wanted"
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Quería usar Qwen4-35B-A3B en mi portátil a una velocidad cómoda. Con llama.cpp, el primer programa que probé, tardaba unos 160 s por prueba de código. Y sus archivos ocupan 46 GB, casi el triple de la memoria de mi gráfica.",
+        "en": "I wanted to use Qwen4-35B-A3B on my laptop at a comfortable speed. With llama.cpp, the first program I tried, it took about 160 s per coding test. And its files take up 46 GB, almost three times my graphics card's memory."
+      }
+    },
+    {
+      "type": "h",
+      "text": {
+        "es": "El equipo",
+        "en": "The computer"
+      }
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Gráfica: RTX A5000 de portátil, con 16 GB y un tope de 90 W.",
+          "en": "Graphics card: laptop RTX A5000, with 16 GB and a 90 W limit."
+        },
+        {
+          "es": "Memoria: 32 GB de RAM DDR4. Procesador: i7-11850H.",
+          "en": "Memory: 32 GB of DDR4 RAM. Processor: i7-11850H."
+        },
+        {
+          "es": "Disco: un SSD SATA, por debajo del NVMe que recomienda QEngine, el programa que uso ahora.",
+          "en": "Disk: a SATA SSD, below the NVMe recommended by QEngine, the program I use now."
+        }
+      ]
+    },
+    {
+      "type": "h",
+      "text": {
+        "es": "Cómo cabe",
+        "en": "How it fits"
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "El modelo se divide en «expertos» y en cada capa solo trabajan 8 de 256. QEngine reparte cada parte según cuánto se usa:",
+        "en": "The model is split into “experts”, and only 8 out of 256 work in each layer. QEngine places each part according to how much it is used:"
+      }
+    },
+    {
+      "type": "table",
+      "head": [
+        {
+          "es": "Parte",
+          "en": "Part"
+        },
+        {
+          "es": "Tamaño",
+          "en": "Size"
+        },
+        {
+          "es": "Dónde está",
+          "en": "Where it sits"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "es": "Expertos más usados",
+            "en": "Most used experts"
+          },
+          {
+            "es": "unos 6 GB",
+            "en": "about 6 GB"
+          },
+          {
+            "es": "Gráfica",
+            "en": "Graphics card"
+          }
+        ],
+        [
+          {
+            "es": "Los demás expertos",
+            "en": "The other experts"
+          },
+          {
+            "es": "10,8 GB",
+            "en": "10.8 GB"
+          },
+          "RAM"
+        ],
+        [
+          {
+            "es": "Tabla de n-gramas",
+            "en": "N-gram table"
+          },
+          {
+            "es": "20,8 GB",
+            "en": "20.8 GB"
+          },
+          {
+            "es": "Disco",
+            "en": "Disk"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "El resto de la gráfica lo ocupan las capas que se usan siempre y la memoria del chat: 15,1 GB en total. El experto que hace falta ya está en ella entre el 89 y el 95 % de las veces.",
+        "en": "The rest of the card holds the layers that are always in use and the chat memory: 15.1 GB in total. The expert it needs is already there 89 to 95% of the time."
+      }
+    },
+    {
+      "type": "h",
+      "text": {
+        "es": "Qué medí",
+        "en": "What I measured"
+      }
+    },
+    {
+      "type": "image",
+      "src": {
+        "es": "assets/img/columnas/qwen4-velocidad-es.webp",
+        "en": "assets/img/columnas/qwen4-velocidad-en.webp"
+      },
+      "width": 1100,
+      "height": 640,
+      "alt": {
+        "es": "Gráfica de barras de tokens por segundo: 56,6 sin ajustes; 63,0 con un modelo pequeño que adelanta palabras; 75,0 con lectura del disco en paralelo; 84,1 con los dos",
+        "en": "Bar chart of tokens per second: 56.6 with no settings; 63.0 with a small model drafting words ahead; 75.0 with parallel disk reads; 84.1 with both"
+      },
+      "caption": {
+        "es": "Más es mejor. Medido escribiendo código.",
+        "en": "Higher is better. Measured while writing code."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "El freno era el disco: por defecto, la tabla se lee con un solo hilo y la gráfica espera. Leerla con 16 hilos dio el mayor salto. El otro ajuste es un modelo pequeño que propone varias palabras para que Qwen4 las revise de golpe.",
+        "en": "The bottleneck was the disk: by default the table is read with a single thread, and the graphics card waits. Reading it with 16 threads gave the biggest jump. The other setting is a small model that suggests several words for Qwen4 to check in one go."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Con los dos, la media en mis 30 pruebas de código fue de 84,8 t/s: los 85 del subtítulo.",
+        "en": "With both, the average across my 30 coding tests was 84.8 t/s: the 85 in the subtitle."
+      }
+    },
+    {
+      "type": "image",
+      "src": {
+        "es": "assets/img/columnas/qwen4-tiempo-es.webp",
+        "en": "assets/img/columnas/qwen4-tiempo-en.webp"
+      },
+      "width": 1100,
+      "height": 640,
+      "alt": {
+        "es": "Gráfica de barras del tiempo medio por prueba: 160 s con llama.cpp; 58 s con QEngine; 41 s con los dos ajustes; 32 s con tope de razonamiento",
+        "en": "Bar chart of average time per test: 160 s with llama.cpp; 58 s with QEngine; 41 s with both settings; 32 s with a cap on reasoning"
+      },
+      "caption": {
+        "es": "Menos es mejor. Media de las mismas 30 pruebas de código.",
+        "en": "Lower is better. Average over the same 30 coding tests."
+      }
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "De 160 a 32 s, con el mismo modelo. Los aciertos pasaron de 28 a 30 de 30. No todo es velocidad: con llama.cpp razonaba siempre; ahora, solo si falla un test.",
+        "en": "From 160 to 32 s, with the same model. Correct answers went from 28 to 30 out of 30. It isn't all speed: with llama.cpp it always reasoned; now it only does if a test fails."
+      }
+    },
+    {
+      "type": "h",
+      "text": {
+        "es": "Qué no compensó",
+        "en": "What wasn't worth it"
+      }
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Comprimir la tabla: un 3 % más rápido, a cambio de 15,7 GB más de disco.",
+          "en": "Compressing the table: 3% faster, for another 15.7 GB of disk."
+        },
+        {
+          "es": "Comprimir la memoria del chat: un 8 % más lento.",
+          "en": "Compressing the chat memory: 8% slower."
+        },
+        {
+          "es": "Cuatro conversaciones a la vez: un 15 % más en total, pero cada una va 3,3 veces más lenta.",
+          "en": "Four conversations at once: 15% more in total, but each one runs 3.3 times slower."
+        }
+      ]
+    },
+    {
+      "type": "h",
+      "text": {
+        "es": "Límites",
+        "en": "Limits"
+      }
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "es": "Son pocas medidas y en un solo equipo.",
+          "en": "These are only a few measurements, on a single computer."
+        },
+        {
+          "es": "Los 85 t/s son de escritura: no cuentan leer el chat ni pasar los tests.",
+          "en": "The 85 t/s are for writing: they leave out reading the chat and running the tests."
+        },
+        {
+          "es": "QEngine se ha cerrado solo dos veces y no sé por qué.",
+          "en": "QEngine has crashed twice, and I don't know why."
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": {
+        "es": "Lo hice con ayuda de Claude.",
+        "en": "I did this with Claude's help."
+      }
+    }
+  ]
+}
