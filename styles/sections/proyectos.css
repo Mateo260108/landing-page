@@ -77,7 +77,7 @@
 .proj-empty:not(:empty) { animation: proj-empty .4s .2s var(--ease-out) backwards; }
 @keyframes proj-empty { from { opacity: 0; transform: translateY(6px); } }
 .proj-card__text { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-.proj-card__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(21px, calc(var(--card) / 9.6), 46px); white-space: nowrap; line-height: 1.05; padding-top: 4px; }
+.proj-card__title { font-family: var(--font-display-s); font-weight: 400; font-size: clamp(17px, calc(var(--card) / 10.9), 46px); white-space: nowrap; line-height: 1.05; padding-top: 4px; }
 /* The whole card opens on click; the title is a button so the keyboard can open it too. */
 .proj-card__inner { cursor: pointer; }
 .proj-stage.is-dragging .proj-card__inner { cursor: grabbing; }
@@ -86,7 +86,7 @@
 .proj-card__inner:has(.proj-card__open:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
 /* Minimal card: the title takes the logo's place, a short rule separates it from the summary. */
 .proj-card__title::after { content: ''; display: block; width: 28px; height: 1px; margin: clamp(11px, calc(var(--card) / 20), 16px) 0 clamp(10px, calc(var(--card) / 23), 14px); background: var(--line-strong); }
-.proj-card__summary { font-size: 14.5px; line-height: 1.45; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.proj-card__summary { font-size: clamp(13.2px, calc(var(--card) / 18), 14.5px); line-height: 1.45; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .proj-card__foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .proj-btn {
   display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: var(--radius-pill);

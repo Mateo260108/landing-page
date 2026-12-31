@@ -35,7 +35,7 @@
 /* Climbs over the tunnel's last, already empty half screen, so it comes in as the last image leaves. */
 .acerca-story { position: relative; z-index: 1; margin-top: -50vh; min-height: 100vh; padding-top: max(calc(var(--header-h) + 24px), 20vh); padding-bottom: 22vh; }
 .acerca-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); gap: clamp(40px, 7vw, 150px); align-items: start; }
-.acerca-heading { font-family: var(--font-display); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; color: var(--text); }
+.acerca-heading { font-family: var(--font-display-s); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; color: var(--text); }
 
 /* Strengths + work philosophy: plain text straight on the page background. */
 .acerca-approach p { font-size: clamp(17px, 1.35vw, 25px); line-height: 1.75; }

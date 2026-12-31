@@ -1,16 +1,17 @@
-@font-face { font-family: 'Gloock'; src: url('../assets/fonts/Gloock-Regular.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
-@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
-@font-face { font-family: 'IBM Plex Serif'; src: url('../assets/fonts/IBMPlexSerif-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+/* Letra dibujada por Mateo. size-adjust: su «x» es baja; a 125 % ocupa lo mismo que una letra de imprenta */
+@font-face { font-family: 'Hoek Titulo'; src: url('../assets/fonts/HoekTitulo-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Hoek Titulo Texto'; src: url('../assets/fonts/HoekTituloTexto-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Hoek Subtitulo'; src: url('../assets/fonts/HoekSubtitulo-Regular.woff2') format('woff2'); font-weight: 400; size-adjust: 125%; ascent-override: 88%; descent-override: 26%; line-gap-override: 0%; font-display: swap; }
+@font-face { font-family: 'Hoek Subtitulo'; src: url('../assets/fonts/HoekSubtitulo-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; size-adjust: 125%; ascent-override: 88%; descent-override: 26%; line-gap-override: 0%; font-display: swap; }
+@font-face { font-family: 'Hoek Subtitulo'; src: url('../assets/fonts/HoekSubtitulo-Bold.woff2') format('woff2'); font-weight: 600; size-adjust: 125%; ascent-override: 88%; descent-override: 26%; line-gap-override: 0%; font-display: swap; }
 @font-face { font-family: 'IBM Plex Mono'; src: url('../assets/fonts/IBMPlexMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'IBM Plex Mono'; src: url('../assets/fonts/IBMPlexMono-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'IBM Plex Mono'; src: url('../assets/fonts/IBMPlexMono-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 
 :root {
-  --font-display: 'Gloock', 'IBM Plex Serif', serif;
-  --font-body: 'IBM Plex Serif', Georgia, serif;
+  --font-display: 'Hoek Titulo', 'Hoek Subtitulo', Georgia, serif;
+  --font-display-s: 'Hoek Titulo Texto', 'Hoek Subtitulo', Georgia, serif;   /* títulos de menos de unos 45 px: trazo fino más grueso */
+  --font-body: 'Hoek Subtitulo', Georgia, serif;
   --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
 
   --radius-sm: 10px;

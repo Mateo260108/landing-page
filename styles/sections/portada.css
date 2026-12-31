@@ -32,7 +32,7 @@
 @keyframes portada-rule { from { transform: scaleX(0); } }
 
 .portada-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 17px 0 10px; border-bottom: var(--rule); }
-.portada-name { font-family: var(--font-display); font-size: 21px; line-height: 1.2; white-space: nowrap; }
+.portada-name { font-family: var(--font-display-s); font-size: 23px; line-height: 1.2; white-space: nowrap; }
 .portada-lang { display: flex; align-items: center; gap: 34px; }
 .portada-lang__label, .portada-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
 .portada-lang__seg { display: flex; gap: 2px; }
@@ -58,7 +58,7 @@ a:is(:hover, :focus-visible) > .portada-label .portada-arrow { color: var(--text
 .is-entering .portada-column::before { animation: portada-rule-down .9s .55s var(--ease-in-out) backwards; }
 @keyframes portada-rule-down { from { transform: scaleY(0); } }
 .portada-column .portada-label { grid-column: 1 / -1; margin-bottom: 14px; }
-.portada-column__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 2.9vw, 60px); line-height: 1.04; text-wrap: balance; overflow-wrap: break-word; }
+.portada-column__title { font-family: var(--font-display-s); font-weight: 400; font-size: clamp(32px, 2.9vw, 60px); line-height: 1.04; text-wrap: balance; overflow-wrap: break-word; }
 .portada-column__lead { margin-top: 12px; font-size: clamp(17px, 1.15vw, 23px); line-height: 1.45; font-style: italic; color: var(--text-2); }
 .portada-column__meta { margin-top: 10px; display: flex; align-content: flex-start; gap: 2px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); }
 .portada-column__photo { min-height: 110px; margin-top: 18px; position: relative; overflow: hidden; border-radius: 6px; background: var(--bg-3); }
@@ -70,7 +70,7 @@ a:is(:hover, :focus-visible) > .portada-label .portada-arrow { color: var(--text
   -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent);
 }
 .portada-column__text > span { display: block; margin-bottom: .8em; }
-.portada-column__text .is-h { font-family: var(--font-display); font-size: 19px; line-height: 1.2; color: var(--text); margin-bottom: .3em; text-align: left; }
+.portada-column__text .is-h { font-weight: 600; font-size: 19px; line-height: 1.2; color: var(--text); margin-bottom: .3em; text-align: left; }
 .portada-column__text .is-li { padding-left: 1.1em; margin-bottom: .35em; text-align: left; position: relative; }
 .portada-column__text .is-li::before { content: '•'; position: absolute; left: 0; }
 
@@ -85,7 +85,7 @@ a:is(:hover, :focus-visible) > .portada-label .portada-arrow { color: var(--text
 .portada-index__page { font-size: 14px; color: var(--text-2); }
 
 .portada-project { display: block; padding-top: 16px; text-decoration: none; }
-.portada-project__title { display: block; margin-top: 8px; font-family: var(--font-display); font-weight: 400; font-size: clamp(25px, 1.9vw, 38px); line-height: 1.1; }
+.portada-project__title { display: block; margin-top: 8px; font-family: var(--font-display-s); font-weight: 400; font-size: clamp(25px, 1.9vw, 38px); line-height: 1.1; }
 .portada-project__summary { display: block; margin-top: 6px; font-size: clamp(15px, 1vw, 19px); line-height: 1.45; color: var(--text-2); }
 
 /* Wide, low windows (a laptop with its browser bars): index and project go side by side, so the page needs no scrolling. */
