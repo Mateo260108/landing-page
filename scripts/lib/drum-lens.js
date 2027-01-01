@@ -4,7 +4,7 @@
 import { config } from '../../data/config.js';
 import { h, easeInOutCubic, placeOf, clamp } from '../utils.js';
 import { perfLevel } from '../perf.js';
-import { LENS, lensOf, cellSize, program, uniforms, rgb } from './lens.js';
+import { LENS, lensOf, cellSize, program, uniforms, wordTexture, rgb } from './lens.js';
 
 const SLOTS = 16;             // most words it can take
 const INK_IN = 850, INK_OUT = 240;          // ms for a word to take the ink and to lose it
@@ -148,12 +148,7 @@ export function drumLens({ wrap, box, titles }) {
     const p = program(gl, FRAGMENT);
     gl.useProgram(p);
     gl.bindVertexArray(gl.createVertexArray());
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
-    if (sharp) gl.texParameteri(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    wordTexture(gl);
     u = uniforms(gl, p);
   }
 

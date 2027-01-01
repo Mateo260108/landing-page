@@ -28,6 +28,18 @@ export function program(gl, fragment) {
 }
 
 export const uniforms = (gl, p) => new Proxy({}, { get: (o, k) => (o[k] ??= gl.getUniformLocation(p, k)) });
+/* A texture for words, left bound: sharp when they are small or seen from the side. */
+export function wordTexture(gl) {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
+  if (sharp) gl.texParameteri(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  return texture;
+}
+
 /* The same lens for what is not drawn by a shader. Everything in px from the centre of the window; on the wall, px as large as in the centre. */
 export function lensOf(cfg, width, height) {
   const c = cfg.lens / (Math.hypot(width, height) / 2);

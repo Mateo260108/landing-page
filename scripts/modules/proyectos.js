@@ -2,6 +2,7 @@ import { tr, h, loadSvg, reducedMotion, easeOutCubic, sleep } from '../utils.js'
 import { perfLevel } from '../perf.js';
 import { createReader } from '../reader.js';
 import { wall } from '../wall.js';
+import { nameLens } from '../lib/name-lens.js';
 
 let s = null;
 
@@ -79,6 +80,8 @@ async function build() {
     h('div', { 'data-reveal': '' }, stage),
     h('p', { class: 'proj-hint hint', 'data-i18n': 'proj.hint', 'data-reveal': '' }, t('proj.hint'))
   ));
+  s.lens?.destroy();
+  s.lens = nameLens({ box: names, names: s.names });
   Object.assign(s, { ring, stage, input, empty, cats, catBtns, catBar, cat: -1 });
   labelSearch();
   layout();
@@ -98,11 +101,12 @@ function layout() {
 /* The name of the project in front, behind the wheel: each one as large as the window lets it be. */
 function fitNames() {
   s.nameRoom = s.stage.clientWidth;
-  const room = s.nameRoom * s.cfg.nameWidth, cap = innerHeight * s.cfg.nameHeight;
+  const wide = s.nameRoom * s.cfg.nameWidth, room = wide * (s.lens?.spread(wide) ?? 1), cap = innerHeight * s.cfg.nameHeight;
   s.names.forEach(n => { n.style.fontSize = '100px'; });
   const sizes = s.names.map(n => Math.min(cap, (room / n.offsetWidth) * 100));
   s.names.forEach((n, i) => { n.style.fontSize = `${sizes[i].toFixed(1)}px`; });
   s.stage.style.setProperty('--name', `${Math.max(...sizes).toFixed(1)}px`);
+  s.lens?.layout();
 }
 
 /* The names turn with the wheel, so they need no timing of their own: still while a card is in front, quicker as it leaves. */
@@ -113,13 +117,18 @@ function renderNames() {
     const a = signed(s.ang[k] - s.rot) / s.step;
     if (Math.abs(a) < Math.abs(near[slot.idx])) near[slot.idx] = a;
   });
-  s.names.forEach((n, i) => {
-    const o = Math.min(1, Math.max(0, 1.25 - Math.abs(near[i]) * 2));
-    n.style.visibility = o > 0 ? 'visible' : 'hidden';
-    if (!o) return;
-    n.style.opacity = o.toFixed(3);
-    n.style.transform = `translateX(${(near[i] * Math.abs(near[i]) * s.cfg.nameSlide * s.nameRoom).toFixed(1)}px)`;
+  const places = near.map(a => {
+    const shown = Math.min(1, Math.max(0, 1.25 - Math.abs(a) * 2));
+    return { shown, x: shown && a * Math.abs(a) * s.cfg.nameSlide * s.nameRoom };
   });
+  s.names.forEach((n, i) => {
+    const { shown, x } = places[i];
+    n.style.visibility = shown ? 'visible' : 'hidden';
+    if (!shown) return;
+    n.style.opacity = shown.toFixed(3);
+    n.style.transform = `translateX(${x.toFixed(1)}px)`;
+  });
+  s.lens?.draw(places);
 }
 
 function place() {
@@ -441,6 +450,7 @@ export function destroy() {
   cancelAnimationFrame(s.raf);
   window.removeEventListener('resize', s.onResize);
   s.reader?.remove({ fade: true });
+  s.lens?.destroy();
   s = null;
 }
 
