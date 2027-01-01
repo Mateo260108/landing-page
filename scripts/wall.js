@@ -17,6 +17,9 @@ uniform float uRule;
 uniform float uParts;
 uniform vec3 uBack;
 uniform vec3 uLineColor;
+uniform vec3 uLightColor;
+uniform vec4 uLamp;       // what gives light: centre and half its size, in px from the middle of the window
+uniform vec2 uLight;      // how much, and how far in px
 out vec4 outColor;
 ${LENS}
 float line(vec2 at, vec2 px) {
@@ -31,7 +34,9 @@ void main() {
   vec2 px = max(vec2(length(vec2(dx.x, dy.x)), length(vec2(dx.y, dy.y))), vec2(0.00001));
   vec2 at = plane + uOffset;
   float ink = max(line(at, px), uRule * line(at * uParts, px * uParts));
-  outColor = vec4(mix(uBack, uLineColor, ink * (1.0 - uEdge * smoothstep(0.55, 1.05, r))), 1.0);
+  float away = length(max(abs(p - uLamp.xy) - uLamp.zw, 0.0)) / uLight.y;
+  float lit = uLight.x * exp(-3.0 * away * away);
+  outColor = vec4(mix(uBack, mix(uLineColor, uLightColor, lit), ink * (1.0 - uEdge * smoothstep(0.55, 1.05, r) * (1.0 - lit))), 1.0);
 }`;
 
 const lens = config.home.gallery, cfg = config.wall;
@@ -42,6 +47,7 @@ let width = 1, height = 1, ratio = 1, cell = 1;
 let base = { x: 0.5, y: 0.5 }, at = { x: 0, y: 0 }, zero = null;
 let photos = null;               // where the photos are, while they are still on top
 let rule = 0, ruled = 0;         // fine lines: how much they show, and how much they should
+let lamp = null, light = 0, lit = 0;      // node that gives light; how much it gives, and how much it should
 let raf = 0, last = 0;
 
 function setup() {
@@ -71,6 +77,10 @@ function draw() {
   gl.uniform1f(u.uEdge, lens.edge);
   gl.uniform1f(u.uRule, rule * cfg.rule);
   gl.uniform1f(u.uParts, cfg.parts);
+  const r = lamp?.getBoundingClientRect() ?? { left: 0, top: 0, width: 0, height: 0 };
+  gl.uniform4f(u.uLamp, (r.left + (r.width - width) / 2) * ratio, (r.top + (r.height - height) / 2) * ratio, r.width / 2 * ratio, r.height / 2 * ratio);
+  gl.uniform2f(u.uLight, light * cfg.light, Math.hypot(width, height) / 2 * cfg.lightReach * ratio);
+  gl.uniform3fv(u.uLightColor, colors.light);
   gl.uniform3fv(u.uBack, colors.back);
   gl.uniform3fv(u.uLineColor, colors.line);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -82,8 +92,9 @@ function frame(now) {
   raf = 0;
   if (photos) base = photos();
   rule = ruled > rule ? Math.min(ruled, rule + dt / cfg.ruleIn) : ruled;
+  light = Math.abs(lit - light) < 0.004 || reducedMotion() ? lit : light + (lit - light) * (1 - Math.exp(-dt / cfg.lightTime));
   draw();
-  if (photos || rule !== ruled) raf = requestAnimationFrame(frame);
+  if (photos || rule !== ruled || light !== lit) raf = requestAnimationFrame(frame);
   else last = 0;
 }
 const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -93,7 +104,7 @@ function create() {
   document.body.prepend(canvas);
   gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
   if (!gl) return;
-  colors = { back: rgb(css('--bg')), line: rgb(css('--gallery-line')) };
+  colors = { back: rgb(css('--bg')), line: rgb(css('--gallery-line')), light: rgb(css('--text-2')) };
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); u = null; });
   canvas.addEventListener('webglcontextrestored', () => { setup(); draw(); });
   new ResizeObserver(() => { if (!canvas.hidden) { measure(); draw(); } }).observe(canvas);
@@ -121,6 +132,12 @@ export const wall = {
     canvas.classList.remove('is-bright');
   },
   leave() { if (canvas) canvas.hidden = true; photos = null; },
+  /* `node` lights the lines around it, from 0 to 1. Called again if it moves. Without a node the light goes out. */
+  light(node, power = 0) {
+    if (node) lamp = node;
+    lit = node ? power : 0;
+    if (gl) wake();
+  },
   /* How far the section has moved, in px: to the left and up. `tied`: the wall goes with it, instead of a little behind. */
   move(x, y, { tied = false } = {}) {
     zero ??= { x, y };

@@ -107,6 +107,7 @@ async function buildDom() {
 function layout() {
   const hgt = s.cards[0]?.el.offsetHeight || 96;
   fitWords(hgt);
+  s.pc.draw();
   s.R = (hgt / (2 * Math.tan((s.step * Math.PI) / 360))) * s.cfg.radiusFactor;
   s.cards.forEach(({ el, slot }) => { el.style.transform = `rotateX(${-slot * s.step}deg) translateZ(${s.R}px)`; });
   render();
@@ -185,10 +186,10 @@ function inkWord(index) {
   s.cards.forEach(({ el, slot }) => el.classList.toggle('is-inked', slot === index));
 }
 
-function settled(index) {
+function settled(index, wait = s.cfg.debounce) {
   inkWord(index);
   clearTimeout(s.debounce);
-  s.debounce = setTimeout(() => select(index), s.cfg.debounce);
+  s.debounce = setTimeout(() => select(index), wait);
 }
 
 function goToSlot(slot) {
@@ -312,17 +313,25 @@ function slideOutput(body, out, signal) {
   window.addEventListener('resize', () => { if (innerWidth !== width) stop(); }, { signal: done.signal });
 }
 
+/* The screen is a lamp: it lights the lines of the wall around it, and goes out while one window gives way to the next. */
+function glow(power) {
+  s.power = power;
+  wall.light(s.panel, power);
+}
+
 async function playPanel(item, signal, instant = false) {
   const lang = s.ctx.getLang();
   const cfg = s.cfg;
   const { win, body } = windowShell(item, lang);
   const old = [...s.panel.children];
   if (old.length && !instant && !reducedMotion()) {
+    glow(0);
     await Promise.all(old.map(n => n.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }],
       { duration: 320, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {})));
     if (signal.aborted) return;
   }
   s.panel.replaceChildren(win);
+  glow(1);
   if (!instant && !reducedMotion()) win.animate(
     [{ opacity: 0, transform: 'scale(.94)', ...blurFx(4) }, { opacity: 1, transform: 'none', ...blurFx(0) }],
     { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
@@ -358,14 +367,17 @@ async function playPanel(item, signal, instant = false) {
 }
 
 export async function init(ctx) {
-  s = { ctx, root: ctx.root, cfg: ctx.config.experience, rot: 0, vel: 0, index: -1, target: null, raf: 0, dragging: false };
+  s = { ctx, root: ctx.root, cfg: ctx.config.experience, rot: 0, vel: 0, power: 0, index: -1, target: null, raf: 0, dragging: false };
   await buildDom();
   if (!s) return;
   updateListbox(0);
   s.onResize = () => layout();
   window.addEventListener('resize', s.onResize);
   document.fonts.ready.then(() => { if (s) layout(); });
-  settled(0);
+  s.onScroll = () => glow(s.power);
+  window.addEventListener('scroll', s.onScroll, { passive: true });
+  s.pc.node.classList.toggle('is-drawn-in', !reducedMotion());
+  settled(0, reducedMotion() ? 0 : s.cfg.drawIn);
 }
 
 export function destroy() {
@@ -373,6 +385,8 @@ export function destroy() {
   cancelAnimationFrame(s.raf);
   clearTimeout(s.debounce);
   window.removeEventListener('resize', s.onResize);
+  window.removeEventListener('scroll', s.onScroll);
+  wall.light(null);
   s.abort?.abort();
   s = null;
 }

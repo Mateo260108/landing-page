@@ -1,20 +1,24 @@
-/* Mateo's HP ZBook Fury 17 G8, open and seen from the front. The screen is HTML (Experience puts its code window in it); the base is
-   drawn in perspective from the real positions of its keys, so press(char) lights the key that types each character.
-   Colours are in styles/sections/experiencia.css. */
-import { h } from './utils.js';
+/* Mateo's HP ZBook Fury 17 G8, open and seen from the front, drawn in ink on the wall: its lines bend as the ones behind do, because they
+   go through the same lens. The screen is HTML (Experience puts its code window in it); the keys are where the real ones are, so
+   press(char) inks the key that types each character. Styles in styles/sections/experiencia.css. */
+import { h, clamp } from './utils.js';
+import { config } from '../data/config.js';
+import { lensOf } from './lib/lens.js';
 
-/* Seen from above: u goes from left to right and z from the hinge (0) to the front edge (1). Positions in px of a photo of the keyboard. */
+/* The flat drawing: 1000 units wide, x from its middle, y from the top of the lid. */
+const SCREEN = { x: 487, top: 25, bottom: 573 };
+const HINGE = 619, FRONT = 1080, DEEP = 180, EDGE = 30;     // back of the base; width of its front, height it takes, thickness
+
+/* The base seen from above, from a photo of the keyboard (px): px goes from left to right and py from the hinge to the front edge. */
 const PHOTO = { x: 158.5, y: 65, w: 991, d: 665 };
-const BACK = 1000, FRONT = 1080, DEEP = 180, EDGE = 30;     // widths of the base at both ends, height it takes on screen, thickness
 const ROWS = [[190, 210], [218, 258], [264, 304], [310, 349], [355, 394], [401, 440]];
 const PITCH = 46.6, KEY = 41;
 
-function point(px, py) {
+function onBase(px, py) {
   const u = (px - PHOTO.x) / PHOTO.w - .5, z = (py - PHOTO.y) / PHOTO.d;
-  const scale = 1 / (1 - (1 - BACK / FRONT) * z);
-  return `${(u * BACK * scale).toFixed(1)} ${(DEEP * (scale - 1) / (FRONT / BACK - 1)).toFixed(1)}`;
+  const scale = 1 / (1 - (1 - 1000 / FRONT) * z);
+  return [u * 1000 * scale, HINGE + DEEP * (scale - 1) / (FRONT / 1000 - 1)];
 }
-const quad = (x0, y0, x1, y1) => `M${point(x0, y0)}L${point(x1, y0)}L${point(x1, y1)}L${point(x0, y1)}z`;
 
 /* Spanish layout. Each row: where its run of equal keys starts, and the characters they type (with and without Shift). */
 const RUNS = [
@@ -32,73 +36,99 @@ const OTHERS = [   // row, left, right, characters, last row when the key is tal
   [5, 905, 988], [5, 995, 1033]
 ];
 
-function keyboard() {
-  const byChar = new Map();
-  let all = '';
-  const add = (row, x0, x1, chars = '', last = row) => {
-    const d = quad(x0, ROWS[row][0], x1, ROWS[last][1]);
-    all += d;
-    for (const c of chars) byChar.set(c, d);
+const mix = (a, b, t) => a + (b - a) * t;
+
+/* From the flat drawing to px of the node. Each line keeps its place and takes the curve that the wall has there; the corners of the
+   screen do not move, since what is on it is flat. */
+function bender(node) {
+  const r = node.getBoundingClientRect(), unit = r.width / 1000, lens = lensOf(config.home.gallery, innerWidth, innerHeight);
+  const below = document.documentElement.scrollHeight - innerHeight;        // on a low window it is read with the page at its end
+  const left = r.left + r.width / 2 - innerWidth / 2, top = r.top + scrollY - below - innerHeight / 2;
+  const middle = [left, top + (SCREEN.top + SCREEN.bottom) / 2 * unit], centre = lens.toWall(...middle), near = lens.shrinkAt(...centre);
+  const seen = (x, y) => lens.toScreen(centre[0] + (left + x * unit - middle[0]) / near, centre[1] + (top + y * unit - middle[1]) / near);
+  const [a, b, c, d] = [[-SCREEN.x, SCREEN.top], [SCREEN.x, SCREEN.top], [-SCREEN.x, SCREEN.bottom], [SCREEN.x, SCREEN.bottom]].map(p => seen(...p));
+  return ([x, y]) => {
+    const u = (x + SCREEN.x) / (2 * SCREEN.x), v = (y - SCREEN.top) / (SCREEN.bottom - SCREEN.top), p = seen(x, y);
+    const [dx, dy] = [0, 1].map(n => (p[n] - mix(mix(a[n], b[n], u), mix(c[n], d[n], u), v)) * config.experience.bend);
+    return [(x + 500) * unit + dx, y * unit + dy];
   };
-  RUNS.forEach(([row, x, keys]) => keys.forEach((chars, i) => add(row, x + i * PITCH, x + i * PITCH + KEY, chars)));
-  OTHERS.forEach(k => add(...k));
-  return { all, byChar };
 }
 
-function base({ all }) {
-  const pad = [[478, 510], [660, 690]].map(([y0, y1]) => [[379, 496], [500, 567], [571, 686]].map(([x0, x1]) => quad(x0, y0, x1, y1)).join('')).join('');
-  const holes = Array.from({ length: 7 }, (_, i) => `M${point(218, 98 + i * 10)}L${point(1090, 98 + i * 10)}`).join('');
-  const hinge = x => `<path class="zb__bisagra" d="M${x} -17h86l3 20q0 3 -3 3h-86q-3 0 -3 -3z"/><path class="zb__filo" d="M${x + 2} -16h82"/>`;
-  const [f, b] = [FRONT / 2, BACK / 2];
-  return `<svg class="zb__base" viewBox="${-f} 0 ${FRONT} ${DEEP + EDGE}" focusable="false" aria-hidden="true">
-  <defs>
-    <linearGradient id="zb-chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#45423f"/><stop offset=".5" stop-color="#625f5b"/><stop offset="1" stop-color="#7b7772"/></linearGradient>
-    <linearGradient id="zb-canto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d5955"/><stop offset=".35" stop-color="#3a3735"/><stop offset="1" stop-color="#1b1a19"/></linearGradient>
-    <radialGradient id="zb-reflejo" cx=".5" cy="0" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <radialGradient id="zb-sombra"><stop offset=".3" stop-color="#000" stop-opacity=".75"/><stop offset=".7" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-  </defs>
-  <ellipse cx="0" cy="${DEEP + EDGE}" rx="${f + 6}" ry="34" fill="url(#zb-sombra)"/>
-  <path class="zb__hueco" d="M${-b} -7H${b}V3H${-b}z"/>
-  <path fill="url(#zb-chapa)" d="M${-b} 0H${b}L${f} ${DEEP}H${-f}z"/>
-  <path fill="url(#zb-canto)" d="M${-f} ${DEEP}H${f}V${DEEP + 12}q0 ${EDGE - 12} -22 ${EDGE - 12}H${-f + 22}q-22 0 -22 -${EDGE - 12}z"/>
-  <path class="zb__filo" d="M${-f} ${DEEP}H${f}"/>
-  ${hinge(-436)}${hinge(350)}
-  <path class="zb__rejilla" d="${holes}"/>
-  <path class="zb__marco" d="${quad(221, 180, 1087, 453)}"/>
-  <path class="zb__teclas" d="${all}"/>
-  <path class="zb__raya" d="M${point(790, 420.5)}L${point(852, 420.5)}"/>
-  <g class="zb__pulsadas">${'<path/>'.repeat(6)}</g>
-  <ellipse class="zb__punto" cx="${point(535, 349).split(' ')[0]}" cy="${point(535, 347).split(' ')[1]}" rx="12" ry="4.500"/>
-  <path class="zb__led" d="${quad(831, 196, 849, 204)}"/>
-  <path class="zb__pad" d="${quad(377, 476, 688, 692)}"/>
-  <path class="zb__botones" d="${pad}"/>
-  <path class="zb__marco" d="${quad(325, 478, 357, 484)}${quad(707, 478, 738, 484)}${quad(1050, 480, 1078, 508)}"/>
-  <path class="zb__pegatina" d="${quad(990, 522, 1035, 567)}"/>
-  <path fill="url(#zb-reflejo)" d="M${-b} 0H${b}L${f} ${DEEP}H${-f}z"/>
-</svg>`;
+/* Everything there is to draw, already bent: { name: path } and the key of each character. */
+function drawing(node) {
+  const bend = bender(node), unit = node.offsetWidth / 1000;
+  const at = p => bend(p).map(v => v.toFixed(1)).join(' ');
+  /* Through these points, with long stretches cut up so that they can curve. */
+  const line = (points, close = false) => {
+    const all = close ? [...points, points[0]] : points, out = [all[0]];
+    for (let i = 1; i < all.length; i++) {
+      const [p, q] = [all[i - 1], all[i]], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 40);
+      for (let k = 1; k <= n; k++) out.push([mix(p[0], q[0], k / n), mix(p[1], q[1], k / n)]);
+    }
+    return `M${out.map(at).join('L')}${close ? 'z' : ''}`;
+  };
+  const corner = (x, y, r, from) => [0, 1, 2, 3, 4].map(k => { const a = (from + k * 22.5) * Math.PI / 180; return [x + r * Math.cos(a), y + r * Math.sin(a)]; });
+  const box = (x0, y0, x1, y1, r) => line([...corner(x0 + r, y0 + r, r, 180), ...corner(x1 - r, y0 + r, r, 270), ...corner(x1 - r, y1 - r, r, 0), ...corner(x0 + r, y1 - r, r, 90)], true);
+  const quad = (x0, y0, x1, y1) => `M${[[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => at(onBase(...p))).join('L')}z`;
+  const ring = (x, y, rx, ry) => `M${Array.from({ length: 16 }, (_, k) => at([x + rx * Math.cos(k * Math.PI / 8), y + ry * Math.sin(k * Math.PI / 8)])).join('L')}z`;
+
+  const byChar = new Map(), rows = ROWS.map(() => '');
+  const key = (row, x0, x1, chars = '', last = row) => {
+    const d = quad(x0, ROWS[row][0], x1, ROWS[last][1]);
+    rows[row] += d;
+    for (const c of chars) byChar.set(c, d);
+  };
+  RUNS.forEach(([row, x, keys]) => keys.forEach((chars, i) => key(row, x + i * PITCH, x + i * PITCH + KEY, chars)));
+  OTHERS.forEach(k => key(...k));
+
+  const f = FRONT / 2, low = HINGE + DEEP, hinge = x => line([[x + 3, HINGE - 15], [x + 83, HINGE - 15], [x + 88, HINGE + 5], [x - 2, HINGE + 5]], true);
+  const [nx, ny] = onBase(535, 347), pad = [onBase(377, 476), onBase(688, 476), onBase(688, 692), onBase(377, 692)];
+  return {
+    byChar, rows,
+    lid: line([[-500, HINGE], ...corner(-485, 15, 15, 180), ...corner(485, 15, 15, 270), [500, HINGE]], true),
+    screen: box(-SCREEN.x, SCREEN.top, SCREEN.x, SCREEN.bottom, 4),
+    camera: ring(0, 12.5, 3.4, 3.4),
+    logo: [[[-6, 585], [-12.5, 608]], [[-8, 592], [-1.500, 592], [-6, 608]], [[6.5, 592], [-.3, 615]], [[6.5, 592], [13, 592], [8.5, 608], [2, 608]]].map(l => line(l)).join(''),
+    base: line([[-500, HINGE], [500, HINGE], [f, low], [-f, low]], true),
+    edge: line([[-f, low], [f, low], [f, low + EDGE * .4], ...corner(f - 20, low + EDGE - 18, 18, 0).slice(1), ...corner(-f + 20, low + EDGE - 18, 18, 90), [-f, low + EDGE * .4]], true),
+    hinges: hinge(-436) + hinge(350),
+    grille: (unit < .5 ? [128] : [108, 128, 148]).map(y => line([onBase(226, y), onBase(1082, y)])).join(''),
+    nub: ring(nx, ny, 11, 4.2),
+    pad: line(pad, true),
+    buttons: [[478, 510], [660, 690]].flatMap(([y0, y1]) => [[379, 496], [500, 567], [571, 686]].map(([x0, x1]) => quad(x0, y0, x1, y1))).join('') + quad(1050, 480, 1078, 508),
+    unit
+  };
 }
+
+const INK = ['lid', 'screen', 'camera', 'logo', 'base', 'edge', 'hinges', 'grille', 'pad', 'buttons'];
 
 /* `screen` is the node shown on the display. */
 export function laptop(screen) {
-  const keys = keyboard();
   const node = h('div', { class: 'zb' },
-    h('div', { class: 'zb__tapa' },
-      h('div', { class: 'zb__camara', 'aria-hidden': 'true' }, h('i')),
-      screen,
-      h('div', { class: 'zb__logo', 'aria-hidden': 'true', html: '<svg viewBox="0 0 32 32" focusable="false"><path d="M10 1L3.500 24M8 8H14.500L10 24M22.500 8L15.700 31M22.500 8H29L24.500 24H18"/></svg>' })
-    ),
-    h('div', { html: base(keys) })
-  );
-  const lights = [...node.querySelectorAll('.zb__pulsadas path')];
-  let next = 0;
+    h('div', { html: `<svg class="zb__tinta" focusable="false" aria-hidden="true">${INK.map(n => `<path class="zb__${n}"${n === 'grille' ? '' : ' pathLength="1"'}/>`).join('')}
+      ${ROWS.map((_, i) => `<path class="zb__teclas" style="--i:${i}"/>`).join('')}<path class="zb__nub"/></svg>` }),
+    h('div', { class: 'zb__pantalla' }, screen),
+    h('div', { html: `<svg class="zb__tinta zb__pulsadas" focusable="false" aria-hidden="true">${'<path/>'.repeat(6)}</svg>` }));
+  const lights = [...node.querySelectorAll('.zb__pulsadas path')], keys = [...node.querySelectorAll('.zb__teclas')];
+  const put = (name, d) => node.querySelector(`.zb__${name}`).setAttribute('d', d);
+  let byChar = new Map(), next = 0;
   return {
     node,
+    /* Once in the page, and again whenever the window changes. */
+    draw() {
+      const d = drawing(node);
+      byChar = d.byChar;
+      for (const name of [...INK, 'nub']) put(name, d[name]);
+      keys.forEach((n, i) => n.setAttribute('d', d.rows[i]));
+      lights.forEach(n => n.removeAttribute('d'));
+      node.style.setProperty('--pluma', clamp(d.unit * 2, .8, 1.5));
+    },
     press(char) {
-      const d = keys.byChar.get(char);
+      const d = byChar.get(char);
       if (!d) return;
       const light = lights[next++ % lights.length];
       light.setAttribute('d', d);
-      light.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in' });
+      light.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-in' });
     }
   };
 }

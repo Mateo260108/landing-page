@@ -58,7 +58,9 @@ export const config = {
     commandHold: 2000,        // ms the typed command stays visible (1-2 s)
     commandExit: 700,         // ms for the command to slide down and fade
     readHold: 2500,           // ms an answer longer than the screen waits before it starts to slide
-    readSpeed: 18             // characters per second at which it slides, measured on full lines: lower is slower
+    readSpeed: 18,            // characters per second at which it slides, measured on full lines: lower is slower
+    drawIn: 1100,             // ms the laptop has to draw itself before the first command is typed
+    bend: 0.7                 // how much the laptop's lines curve: 0 = straight, 1 = like the wall behind it
   },
 
   projects: {
@@ -108,7 +110,10 @@ export const config = {
     follow: 0.35,             // how much it moves for each px that the section moves
     parts: 5,                 // squared paper of Projects: fine lines in each cell
     rule: 0.36,               // how much those show next to the others, 0 to 1
-    ruleIn: 1400              // ms they take to appear
+    ruleIn: 1400,             // ms they take to appear
+    light: 0.75,              // how much the laptop's screen brightens the lines around it, 0 to 1
+    lightReach: 0.34,         // how far it reaches, as a fraction of half the diagonal of the window
+    lightTime: 260            // ms it takes to go on or off, roughly
   },
 
   home: {
