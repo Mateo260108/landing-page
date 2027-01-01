@@ -142,16 +142,13 @@ export const config = {
     sidewaysPace: 1.15,       // px of scroll per px that the board moves sideways: higher is slower
     sidewaysMinHeight: 600,   // px: in windows lower than this it only goes down
     noteFont: [14, 21],       // px, smallest and largest letter of the notes: the largest one that fits all four is used
+    filmPhotos: ['photo-album-1-017', 'apc-1595', 'photo-album-1-018'],   // the strip of film next to Photography: photos with a -sm version
     /* Blank sheets in the background, without cord: [block, x %, y %, width px, height/width, tilt deg, kind].
        Block 0 is the title, 1 to 5 the paragraphs, 6 Interests. Kinds: plain, lines, grid. */
     sheets: [
-      [0, 26, 60, 190, 1.3, -5, 'lines'], [0, 31, 9, 150, 1, 4, 'plain'],
-      [1, 45, 66, 170, 1.3, 6, 'plain'], [1, 88, 62, 150, 1, -7, 'lines'],
-      [2, 8, 17, 190, 1.3, -4, 'grid'], [2, 92, 70, 170, 1.2, 5, 'plain'],
-      [3, 74, 56, 190, 1.3, 4, 'grid'],
-      [4, 20, 18, 190, 1.2, 4, 'lines'],
-      [5, 6, -14, 210, 1.3, 5, 'lines'], [5, 36, 30, 180, 0.75, -4, 'plain'],
-      [6, 82, 2, 190, 1.3, -5, 'lines'], [6, 2, 52, 170, 1.3, 4, 'grid']
+      [0, 26, 60, 190, 1.3, -5, 'lines'],
+      [1, 2, -4, 170, 1.2, 4, 'plain'],
+      [4, 84, 72, 170, 0.8, -4, 'grid']
     ]
   },
 

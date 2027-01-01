@@ -27,13 +27,6 @@
       "texto": {
         "es": "Cuando no hay referencias claras o el camino habitual no encaja, busco alternativas y soluciones creativas hasta dar con la forma de resolver el problema.",
         "en": "When there are no clear references or the usual path does not fit, I look for alternatives and creative solutions until I find a way to solve the problem."
-      },
-      "foto": {
-        "id": "apc-1484",
-        "alt": {
-          "en": "Narrow alley lit by a street lamp at night",
-          "es": "Callejón estrecho iluminado por una farola de noche"
-        }
       }
     },
     {
@@ -68,6 +61,13 @@
         "en": "I always prioritise building a Minimum Viable Product (MVP) as early as possible, so I can validate real results from the start and decide with good judgement what to polish in the next versions."
       }
     }
+  ],
+  "carpetas": [
+    { "en": "Goals", "es": "Objetivos" },
+    { "en": "Architecture", "es": "Arquitectura" },
+    { "en": "Versions", "es": "Versiones" },
+    { "en": "Iterations", "es": "Iteraciones" },
+    { "en": "MVP", "es": "MVP" }
   ],
   "intereses": [
     {

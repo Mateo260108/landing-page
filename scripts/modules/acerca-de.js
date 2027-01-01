@@ -1,5 +1,6 @@
 import { tr, h, loadSvg, typewriter, reducedMotion, clamp, lerp, sleep } from '../utils.js';
 import { createCord, createPin, hang, svgNode, through } from '../cord.js';
+import { byInterest, dominoes, drawer, maze, scales, versions } from '../about-objects.js';
 
 let s = null;
 
@@ -59,6 +60,13 @@ function swing(node, i = 0) {
   ], { duration: s.cfg.swingDuration, delay: i * 130, fill: 'backwards' });
 }
 
+/* What goes with a paragraph or a note: what hangs from a pin swings, and each thing does its own. */
+function present(node) {
+  [node, ...node.querySelectorAll('.acerca-pinned')].filter(n => n.matches('.acerca-pinned')).forEach(swing);
+  node.classList.add('is-in');
+  s.objects.get(node).play();
+}
+
 async function typeText(text) {
   const live = text.querySelector('.acerca-text__live'), ghost = text.querySelector('.acerca-text__ghost'), { signal } = s.ac;
   text.classList.add('is-in');
@@ -85,10 +93,11 @@ async function enter() {
   s.io = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach(({ target }) => {
     s.io.unobserve(target);
     if (target === s.portrait) unfold(target);
+    else if (s.objects.has(target)) present(target);
     else if (target.matches('.acerca-text')) typeText(target);
     else swing(target, target.matches('.acerca-note') ? s.notes.indexOf(target) : 0);
   }), { threshold: cfg.visible });
-  [s.portrait, ...s.texts, ...s.photos, ...s.notes].forEach(n => s.io.observe(n));
+  [s.portrait, ...s.texts, ...s.photos, ...s.notes, ...s.objects.keys()].forEach(n => s.io.observe(n));
   const start = performance.now() + cfg.titleTypeDelay;
   const pay = now => {
     if (ac.signal.aborted) return;
@@ -146,6 +155,16 @@ function build() {
   s.hint = h('div', { class: 'acerca-hint mono', 'data-reveal': 'fade' }, h('span', {}, t('about.scrollHint')),
     h('i', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v10.5M3.5 8.5 8 13l4.5-4.5"/></svg>' }));
 
+  /* One thing for each paragraph, in their order, and one behind each note: scripts/about-objects.js */
+  const { signal } = s.ac, make = [dominoes, maze, drawer, scales, versions];
+  const extra = { signal, labels: d.carpetas.map(x => tr(x, lang)), signature: ctx.signature.cloneNode(true) };
+  s.objects = new Map();
+  const object = (maker, cls, pinned) => {
+    const thing = maker(extra), node = h('div', { class: `acerca-objeto ${cls}${pinned ? ' acerca-pinned' : ''}`, 'aria-hidden': 'true', ...(pinned ? { style: { '--tilt': tilt() } } : {}) }, thing.node);
+    s.objects.set(node, thing);
+    return node;
+  };
+
   /* What the cord goes through, in order, and where each one has its pin. `zone`: before (0), in (1) or after (2) the stretch that runs sideways. */
   s.stops = [{ node: s.title, pin: 'after', zone: 0 }, { node: s.portrait, pin: 'top', zone: 0 }];
   s.texts = []; s.photos = [];
@@ -157,9 +176,12 @@ function build() {
     const picture = row.foto && photo(row.foto.id);
     const frame = picture && stamp({ ...picture, alt: row.foto.alt }, '');
     s.texts.push(text);
+    const thing = make[i] && object(make[i], `is-${i + 1}`, make[i] === maze);
     s.stops.push({ node: text, pin: 'corner', text: true, zone, right: i % 2 === 1 });
-    if (frame) { s.photos.push(frame); s.stops.push({ node: frame, pin: 'top', zone }); }
-    return h('div', { class: `acerca-row is-${i + 1}` }, ...sheets(i + 1), text, frame);
+    if (frame) s.photos.push(frame);
+    const held = frame ?? (make[i] === maze && thing);   // the maze hangs from the cord, as the photos do
+    if (held) s.stops.push({ node: held, pin: 'top', zone });
+    return h('div', { class: `acerca-row is-${i + 1}` }, ...sheets(i + 1), text, thing, frame);
   });
 
   const interests = h('h2', { class: 'acerca-heading' }, h('span', {}, t('about.interestsLabel')));
@@ -175,7 +197,10 @@ function build() {
 
   s.track = h('div', { class: 'acerca-track' }, ...rows.slice(1, last), s.layers[1]);
   s.across = h('div', { class: 'acerca-across' }, h('div', { class: 'acerca-across__view' }, s.track));
-  s.grid = h('div', { class: 'acerca-notes' }, ...s.notes);
+  s.grid = h('div', { class: 'acerca-notes' }, ...s.notes.map((n, i) => {
+    const maker = byInterest[d.intereses[i].id];
+    return h('div', { class: 'acerca-interest' }, maker && object(() => maker(cfg.filmPhotos), 'is-prop', true), n);
+  }));
   s.board = h('div', { class: 'acerca', style: { '--pin': `${PIN}px` } },
     h('header', { class: 'acerca-hero' }, ...sheets(0), s.title, s.portrait, s.hint),
     rows[0], s.across, rows[last],
@@ -307,6 +332,7 @@ export function init(ctx) {
   layout();
   if (still) {
     s.board.classList.add('is-still');
+    s.objects.forEach(thing => thing.rest());
     s.titleLive.textContent = ctx.t('about.title');
     s.titleLive.nextElementSibling.remove();
   } else enter();
