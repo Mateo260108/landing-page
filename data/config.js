@@ -127,28 +127,32 @@ export const config = {
   },
 
   about: {
-    tunnelStep: 210,          // vh of scroll per tunnel image; higher = slower
-    tunnelDepth: 1400,        // px of z travel per image
-    tunnelPerspective: 900,   // px of camera distance; lower = images grow faster as they approach
-    introFade: 0.5,           // tunnel progress over which the "About me" title fades out (hint fades in half)
-    tunnelDelay: 0.08,        // how long after the title starts fading the first image begins to appear
-    typeSpeed: 13,            // ms per character (fast-ish typewriter)
-    paragraphDelay: 260,      // ms before typing starts after switching tab
-    unfoldDuration: 1050,     // ms paper uncrumple
     titleTypeSpeed: 130,      // ms per character of the "About me" title
     titleTypeDelay: 350,      // ms after the section appears before the title starts typing
-    windowOpen: 750,          // ms for the Interests window to unfold from the tab bar
-    windowTypeDelay: 420,     // ms after opening the window before its text starts typing
-    approachThreshold: 0.35,  // fraction of the strengths/philosophy block visible before it starts typing
-    approachDelay: 350,       // ms before its first paragraph starts typing
-    approachPause: 300,       // ms between its two paragraphs
-    linkDelay: 500,           // ms after an interest's text finishes typing before its link line appears
-    portraitUnfoldScale: 1.5, // multiplies unfoldDuration for the portrait
-    phase2Threshold: 0.15,    // fraction of phase 2 visible that triggers its entrance
-    cordSlack: 0.16,          // how much the cord hangs between two pins, as a fraction of the distance
-    cordPortrait: 0.72,       // window height (0 top, 1 bottom) of the portrait's pin when the cord reaches it
-    cordEnd: 0.66,            // window height of the last pin, beside "Interests", when the cord reaches it
-    cordSideways: 0.3         // scroll the cord spends moving sideways, compared with moving down
+    typeSpeed: 13,            // ms per character of the paragraphs (fast-ish typewriter)
+    typeDelay: 250,           // ms from seeing a paragraph until it starts typing
+    visible: 0.3,             // fraction of a paragraph, photo or note in view that triggers its entrance
+    unfoldDuration: 1600,     // ms for the portrait to uncrumple
+    swingDuration: 1500,      // ms a photo or a note swings from its pin on appearing
+    cordSlack: 0.17,          // how much the cord hangs between two pins, as a fraction of the distance
+    cordSlackNotes: 0.035,    // same, between the notes of Interests
+    cordLine: 0.7,            // window height (0 top, 1 bottom) that the tip of the cord follows while scrolling
+    cordSideways: 0.2,        // px of scroll spent per px of cord when the next pin is not lower down
+    cordArrival: 1700,        // ms for the cord to come out of the title on arriving
+    sidewaysPace: 1.15,       // px of scroll per px that the board moves sideways: higher is slower
+    sidewaysMinHeight: 600,   // px: in windows lower than this it only goes down
+    noteFont: [14, 21],       // px, smallest and largest letter of the notes: the largest one that fits all four is used
+    /* Blank sheets in the background, without cord: [block, x %, y %, width px, height/width, tilt deg, kind].
+       Block 0 is the title, 1 to 5 the paragraphs, 6 Interests. Kinds: plain, lines, grid. */
+    sheets: [
+      [0, 26, 60, 190, 1.3, -5, 'lines'], [0, 31, 9, 150, 1, 4, 'plain'],
+      [1, 45, 66, 170, 1.3, 6, 'plain'], [1, 88, 62, 150, 1, -7, 'lines'],
+      [2, 8, 17, 190, 1.3, -4, 'grid'], [2, 92, 70, 170, 1.2, 5, 'plain'],
+      [3, 74, 56, 190, 1.3, 4, 'grid'],
+      [4, 20, 18, 190, 1.2, 4, 'lines'],
+      [5, 6, -14, 210, 1.3, 5, 'lines'], [5, 36, 30, 180, 0.75, -4, 'plain'],
+      [6, 82, 2, 190, 1.3, -5, 'lines'], [6, 2, 52, 170, 1.3, 4, 'grid']
+    ]
   },
 
   contact: {

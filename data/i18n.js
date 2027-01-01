@@ -20,8 +20,6 @@ export const dictionaries = {
     'about.title': 'About me',
     'about.scrollHint': 'Scroll down',
     'about.interestsLabel': 'Interests',
-    'about.minimise': 'Minimise',
-    'about.maximise': 'Maximise',
     'about.approach': 'Strengths & work philosophy',
 
     'col.title': 'Columns',
@@ -94,8 +92,6 @@ export const dictionaries = {
     'about.title': 'Sobre mí',
     'about.scrollHint': 'Desliza hacia abajo',
     'about.interestsLabel': 'Intereses',
-    'about.minimise': 'Minimizar',
-    'about.maximise': 'Maximizar',
     'about.approach': 'Aptitudes y filosofía de trabajo',
 
     'col.title': 'Columnas',
