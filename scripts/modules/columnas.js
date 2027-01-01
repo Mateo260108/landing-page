@@ -4,6 +4,7 @@ import { createReader } from '../reader.js';
 import { turnPage } from '../page-turn.js';
 import { wall } from '../wall.js';
 import { lensOf } from '../lib/lens.js';
+import { matcher, searchBox } from '../search.js';
 
 let s = null;
 
@@ -78,19 +79,24 @@ function build() {
     const paper = h('div', { class: 'col-paper' }, paperContent(post, lang));
     const pin = h('div', { class: 'col-pin', html: PIN });
     const node = h('article', { class: 'col-item', 'data-slot': i }, paper, pin);
-    return { post, paper, pin, node, load: 1, rest: i % 2 ? 0.9 : -0.9, th: 0, om: 0, stiff: 88 + (i * 37) % 23 };
+    return { post, paper, pin, node, load: 1, rest: i % 2 ? 0.9 : -0.9, th: 0, om: 0, stiff: 88 + (i * 37) % 23, x: 0, to: 0, vx: 0, out: false };
   });
 
   const svg = h('div', { class: 'col-rope', 'aria-hidden': 'true', html: '<svg><path class="col-rope__edge"/><path class="col-rope__core"/><path class="col-rope__marks"/></svg>' });
   s.svg = svg.firstChild;
   s.paths = [...svg.querySelectorAll('path')];
   s.stage = h('div', { class: 'col-stage' }, svg, s.items.map(i => i.node));
+  const box = searchBox({ 'data-i18n-ph': 'col.search', 'data-i18n-aria': 'col.searchLabel', placeholder: t('col.search'), 'aria-label': t('col.searchLabel') }, () => applySearch());
+  s.input = box.input;
+  s.find = h('div', { class: 'col-find', 'data-reveal': '' }, box.node);
+  s.none = h('p', { class: 'col-none search-none', role: 'status' });
   s.hint = h('p', { class: 'col-hint hint', 'data-i18n': 'col.hint', 'data-reveal': '' }, t('col.hint'));
   s.root.innerHTML = '';
   s.root.append(h('div', { class: 'col' },
     h('h1', { class: 'sr-only', 'data-i18n': 'col.title' }, t('col.title')),
+    s.find,
     h('div', { class: 'col-wrap', 'data-reveal': 'fade' }, s.stage),
-    s.hint));
+    s.none, s.hint));
   layout();
   bind();
 }
@@ -100,18 +106,18 @@ function layout() {
   s.lens = lensOf(s.ctx.config.home.gallery, w, innerHeight);
   s.centre = { x: w / 2, y: innerHeight / 2 };
   const W = s.lens.toWall(w / 2, 0)[0] * 2;
-  const n = s.items.length;
   const pw = s.items[0]?.paper.offsetWidth || 250;
   s.ph = s.items[0]?.paper.offsetHeight || 400;
-  s.ropeY = s.centre.y + s.lens.toWall(0, innerHeight * s.cfg.ropeHeight - s.centre.y)[1];
+  const high = Math.max(innerHeight * s.cfg.ropeHeight, s.find.offsetTop + s.find.offsetHeight + s.cfg.searchGap);      // in low windows, under the search box
+  s.ropeY = s.centre.y + s.lens.toWall(0, high - s.centre.y)[1];
   const narrow = w <= 640;
   s.W = W;
   s.pw = pw;
   /* The rope starts with the newest paper in the middle, where the lens enlarges the most, and ends with the oldest one there. */
-  const pitch = Math.max(pw + (narrow ? 34 : clamp(w * 0.03, 40, 120)), closest());
-  const pad = (W - pw) / 2;
-  s.min = -(n - 1) * pitch;
-  s.items.forEach((it, i) => { it.x = pad + i * pitch + pw * PIVOT; });
+  s.pitch = Math.max(pw + (narrow ? 34 : clamp(w * 0.03, 40, 120)), closest());
+  s.home = (W - pw) / 2 + pw * PIVOT;
+  place();
+  s.items.forEach(it => { it.x = it.to; it.vx = 0; });
   s.dx = (W + 2 * MARGIN) / (s.cfg.nodes - 1);
   s.svg.setAttribute('width', w);
   s.svg.setAttribute('height', Math.ceil(toScreen(0, s.ropeY)[1] + 90));
@@ -119,6 +125,13 @@ function layout() {
   s.edge = null;
   render();
   wake();
+}
+
+/* The papers that are on the rope, one next to the other from the middle. */
+function place() {
+  const on = s.items.filter(it => !it.out);
+  on.forEach((it, i) => { it.to = s.home + i * s.pitch; });
+  s.min = -Math.max(0, on.length - 1) * s.pitch;
 }
 
 /* Towards the sides the lens brings the papers together faster than it narrows them: least distance at which they never overlap. */
@@ -176,6 +189,14 @@ function simulate(dt) {
     s.x += s.vx * dt;
   }
 
+  // After a search the papers go along the rope to their new place.
+  for (const it of s.items) {
+    if (it.x === it.to) continue;
+    it.vx += ((it.to - it.x) * 90 - it.vx * 19) * dt;
+    it.x += it.vx * dt;
+    if (Math.abs(it.to - it.x) < 0.3 && Math.abs(it.vx) < 4) { it.x = it.to; it.vx = 0; }
+  }
+
   // Up and down: waves along a stretched rope that carries the papers.
   const load = c.paperWeight * 2 * Math.sqrt(c.tension * c.ground);
   s.force.fill(0);
@@ -197,7 +218,7 @@ function simulate(dt) {
 
   // Papers swing from their clothespin and lag behind the rope.
   for (const it of s.items) {
-    const lean = clamp(s.speed * c.swing, -c.maxSwing, c.maxSwing) + it.rest;
+    const lean = clamp((s.speed + it.vx) * c.swing, -c.maxSwing, c.maxSwing) + it.rest;
     it.om += ((lean - it.th) * it.stiff - it.om * 4.2) * dt;
     it.th += it.om * dt;
   }
@@ -211,7 +232,7 @@ function settle() {
   s.vx = 0;
   s.y.fill(0);
   s.v.fill(0);
-  s.items.forEach(it => { it.th = it.rest; it.om = 0; });
+  s.items.forEach(it => { it.th = it.rest; it.om = 0; it.x = it.to; it.vx = 0; });
 }
 
 function render() {
@@ -254,7 +275,7 @@ function render() {
 
 function resting() {
   if (s.drag || s.goal != null || Math.abs(s.vx) > 1 || (s.edge != null && Math.abs(s.x - s.edge) > 0.3)) return false;
-  return s.v.every(v => Math.abs(v) < 0.6) && s.items.every(it => Math.abs(it.om) < 0.12 && Math.abs(it.th - it.rest) < 0.05);
+  return s.v.every(v => Math.abs(v) < 0.6) && s.items.every(it => it.x === it.to && Math.abs(it.om) < 0.12 && Math.abs(it.th - it.rest) < 0.05);
 }
 
 function loop(now) {
@@ -277,13 +298,47 @@ function wake() {
   if (!s.raf) { s.last = 0; s.lastX = s.x; s.raf = requestAnimationFrame(loop); }
 }
 
+/* ---------- Search ---------- */
+
+const words = (post, lang) => [post.date, post.lead, ...post.body.flatMap(b => [b.text, b.caption, ...(b.items ?? []), ...(b.head ?? []), ...(b.rows ?? []).flat()])]
+  .filter(Boolean).map(v => String(tr(v, lang)));
+
+/* Leaves on the rope only the columns that match: the others fall off and these come together, the newest one in the middle. With everything
+   back, the paper that was in the middle stays there, or `front`. */
+function applySearch({ front = null } = {}) {
+  if (s.busy) return;                                         // close() does it afterwards
+  const lang = s.ctx.getLang(), found = matcher(s.input.value);
+  const out = s.items.map(({ post }) => !!found && !found(tr(post.title, lang), words(post, lang)));
+  const left = out.filter(o => !o).length;
+  s.none.textContent = left ? '' : s.ctx.t('col.noResults');
+  s.hint.classList.toggle('is-off', left < 2);
+  if (out.every((o, i) => o === s.items[i].out)) return;
+
+  const off = it => Math.abs(it.x + s.x - s.home);
+  front ??= s.items.filter(it => !it.out).sort((a, b) => off(a) - off(b))[0];
+  const back = s.items.filter((it, i) => it.out && !out[i]);
+  s.items.forEach((it, i) => {
+    it.out = out[i];
+    it.load = it.out ? 0 : 1;
+    it.node.classList.toggle('is-out', it.out);
+    it.node.inert = it.out;
+  });
+  place();
+  back.forEach(it => { it.x = it.to; it.vx = 0; });           // they are hung right where they go
+  s.goal = !found && front ? s.home - front.to : 0;
+  s.edge = null;
+  s.vx = 0;
+  if (still()) { settle(); render(); }
+  wake();
+}
+
 /* ---------- Input ---------- */
 
 /* Takes a paper to the middle when it is not fully in view. */
 function bringIntoView(it) {
   const r = it.paper.getBoundingClientRect(), gap = 16;
   if (r.left >= gap && r.right <= s.centre.x * 2 - gap) return false;
-  const goal = s.items[0].x - it.x;
+  const goal = s.home - it.to;
   if (Math.abs(goal - s.x) < 1) return false;
   s.goal = goal;
   s.edge = null;
@@ -441,13 +496,13 @@ function fadeLine(show) {
   const [a, b] = show ? [0, 1] : [1, 0];
   s.faded?.forEach(f => f.cancel());
   const opts = { duration: reducedMotion() ? 1 : s.cfg.hideDuration, easing: 'ease-in-out', fill: show ? 'none' : 'forwards' };
-  s.faded = [s.stage, s.hint].map(n => n.animate([{ opacity: a }, { opacity: b }], opts));
+  s.faded = [s.find, s.stage, s.hint].map(n => n.animate([{ opacity: a }, { opacity: b }], opts));
 }
 
 async function open(it) {
   const me = s;
   me.busy = true;
-  if (bringIntoView(it)) await hold(650);
+  if (bringIntoView(it) || me.goal != null) await hold(650);
   if (s !== me) return;
   it.pin.classList.add('is-open');
   await hold(me.cfg.pinDuration);
@@ -495,6 +550,7 @@ async function close(it) {
   wake();
   it.paper.querySelector('.col-paper__open').focus({ preventScroll: true });
   me.busy = false;
+  applySearch();                                              // the language may have changed while reading
 }
 
 /* The address decides what is open; closing only changes the address. */
@@ -513,6 +569,7 @@ export async function updatePath(path, { entering = false } = {}) {
   if (entering && me.wanted) await hold(me.ctx.config.transitions.reveal);
   while (s === me && me.shown !== me.wanted) {
     const next = me.shown ? null : me.wanted;
+    if (next?.out) { me.input.value = ''; applySearch({ front: next }); }      // its address was opened with the paper off the rope
     if (next) await open(next); else await close(me.shown);
     me.shown = next;
   }
@@ -544,5 +601,6 @@ export function destroy() {
 export function updateLanguage(lang) {
   if (!s) return;
   s.items.forEach(it => it.paper.replaceChildren(...paperContent(it.post, lang)));
+  applySearch();
   if (s.reader?.content.isConnected && s.shown) translate(s.shown.post, lang);   // not awaited: the page behind comes back meanwhile
 }

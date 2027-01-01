@@ -2,6 +2,8 @@
 .col-wrap { position: absolute; inset: 0; }
 .col-stage { position: absolute; inset: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
 .col-stage.is-dragging { cursor: grabbing; }
+.col-find { position: absolute; z-index: 2; top: calc(var(--header-h) + clamp(28px, 6vh, 64px)); left: 50%; width: min(360px, 100% - var(--page-pad) * 2); margin-left: calc(min(360px, 100% - var(--page-pad) * 2) / -2); }
+.col-none { position: absolute; inset: 0; display: grid; place-items: center; }
 
 /* Two strokes, one inside the other, draw the outline of the rope. */
 .col-rope { position: absolute; left: 0; top: 0; pointer-events: none; }
@@ -23,6 +25,11 @@
 }
 /* On a layer of its own, or its whole text would be painted again each time the lens bends it. */
 .col-item .col-paper { will-change: transform; }
+.col-item .col-paper, .col-pin { transition: opacity .3s ease-out, translate .4s var(--ease-out), visibility 0s; }
+/* What a search leaves out: its clothespin opens and the sheet falls. */
+.col-item.is-out { pointer-events: none; }
+.col-item.is-out .col-paper { opacity: 0; translate: 0 70px; visibility: hidden; transition: opacity .34s .08s ease-in, translate .42s .08s cubic-bezier(.5, 0, .9, .6), visibility 0s .5s; }
+.col-item.is-out .col-pin { opacity: 0; visibility: hidden; transition: opacity .2s .3s, visibility 0s .5s; }
 .col-stage.is-dragging .col-paper { cursor: grabbing; }
 .col-paper__date { font-size: 11px; color: var(--text-2); margin-bottom: 10px; }
 .col-paper__title { font-family: var(--font-display-s); font-weight: 400; font-size: clamp(25px, 1.65vw, 32px); line-height: 1.14; text-wrap: balance; }
@@ -49,10 +56,11 @@
 .col-pin__half { fill: var(--bg-3); stroke: var(--text-2); stroke-width: 1.2; stroke-linejoin: round; transform-origin: 22px 27px; transition: transform .26s var(--ease-spring); }
 .col-pin__spring { fill: none; stroke: var(--text-2); stroke-width: 1.4; stroke-linecap: round; }
 .col-pin__coil { fill: var(--bg-2); stroke: var(--text-2); stroke-width: 1.2; }
-.col-pin.is-open .col-pin__half--l { transform: rotate(11deg); }
-.col-pin.is-open .col-pin__half--r { transform: rotate(-11deg); }
+:is(.is-out .col-pin, .col-pin.is-open) .col-pin__half--l { transform: rotate(11deg); }
+:is(.is-out .col-pin, .col-pin.is-open) .col-pin__half--r { transform: rotate(-11deg); }
 
-.col-hint { position: absolute; inset: auto 0 22px; padding: 0 var(--page-pad); text-align: center; pointer-events: none; }
+.col-hint { position: absolute; inset: auto 0 22px; padding: 0 var(--page-pad); text-align: center; pointer-events: none; transition: opacity var(--dur-fast); }
+.col-hint.is-off { opacity: 0; visibility: hidden; }
 
 /* Folded corner: the same text in the other language is on the sheet below. The article scrolls under this strip. */
 .col-sheet .reader__body { height: calc(100% - 58px); margin-top: 58px; padding-top: 6px; }
