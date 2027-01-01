@@ -59,12 +59,11 @@ export const config = {
     commandExit: 700,         // ms for the command to slide down and fade
     readHold: 2500,           // ms an answer longer than the screen waits before it starts to slide
     readSpeed: 18,            // characters per second at which it slides, measured on full lines: lower is slower
-    drawIn: 1100,             // ms the laptop has to draw itself before the first command is typed
-    pcGap: 26,                // px between the drum and the laptop
-    pcHeight: 0.78,            // the most the laptop takes up of the window's height when it is next to the drum
-    above: 26,                // deg over the table from which the laptop is seen: higher = its base looks longer
-    lean: 18,                 // deg the base of the laptop comes out towards the side when it is next to the drum: higher = it sticks out more
-    bend: 0.7,                // how much its lines curve when it is seen from the front: 0 = straight, 1 = like the wall behind it
+    drawIn: 1100,             // ms the outline of the window takes to be drawn before the first command is typed
+    windowGap: 26,            // px between the drum and the window
+    windowReach: 0.72,        // how far to the side the window may go, as a fraction of half the diagonal: farther away the letters get small
+    windowBend: 0.35,         // how much narrower its letters get towards the side: 0 = all the same, 1 = like the wall
+    windowBack: 0.86,         // how much its glass hides the wall behind, 0 to 1
     wordBend: 0.5             // how much narrower the letters of the drum get towards the side: 0 = all the same, 1 = like the wall
   },
 
@@ -118,7 +117,7 @@ export const config = {
     rule: 0.36,               // how much those show next to the others, 0 to 1
     ruleIn: 1400,             // ms they take to appear
     alignTime: 200,           // ms it takes to slide until its lines meet the drum of Experience, roughly
-    light: 0.75,              // how much the laptop's screen brightens the lines around it, 0 to 1
+    light: 0.75,              // how much the window brightens the lines around it, 0 to 1
     lightReach: 0.34,         // how far it reaches, as a fraction of half the diagonal of the window
     lightTime: 260            // ms it takes to go on or off, roughly
   },
