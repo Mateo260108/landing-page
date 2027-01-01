@@ -60,7 +60,7 @@ export function escapeHtml(s) {
 }
 
 /* Types `text` into `node`, cancellable via the returned controller. */
-export function typewriter(node, text, speed, { signal } = {}) {
+export function typewriter(node, text, speed, { signal, onType } = {}) {
   return new Promise(resolve => {
     if (reducedMotion() || speed <= 0) { node.textContent = text; resolve(true); return; }
     node.textContent = '';
@@ -69,7 +69,7 @@ export function typewriter(node, text, speed, { signal } = {}) {
     const tick = now => {
       if (signal?.aborted) return resolve(false);
       const i = Math.min(text.length, Math.floor((now - start) / speed) + 1);
-      if (i !== shown) { shown = i; node.textContent = text.slice(0, i); }
+      if (i !== shown) { shown = i; node.textContent = text.slice(0, i); onType?.(text[i - 1]); }
       if (i >= text.length) return resolve(true);
       requestAnimationFrame(tick);
     };

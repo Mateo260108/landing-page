@@ -61,7 +61,9 @@ export const config = {
     debounce: 300,            // ms the drum must stay still before the panel updates
     typeSpeed: 30,            // ms per character of the command
     commandHold: 2000,        // ms the typed command stays visible (1-2 s)
-    commandExit: 700          // ms for the command to slide down and fade
+    commandExit: 700,         // ms for the command to slide down and fade
+    readHold: 2500,           // ms an answer longer than the screen waits before it starts to slide
+    readSpeed: 18             // characters per second at which it slides, measured on full lines: lower is slower
   },
 
   projects: {

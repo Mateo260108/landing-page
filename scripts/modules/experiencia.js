@@ -1,6 +1,6 @@
 import { tr, h, sleep, typewriter, reducedMotion, clamp, escapeHtml, loadSvg } from '../utils.js';
 import { blurFx } from '../perf.js';
-import { miniPc } from '../mini-pc.js';
+import { laptop } from '../laptop.js';
 
 let s = null;
 
@@ -87,9 +87,8 @@ async function buildDom() {
     ...blanks.map(k => h('div', { class: 'exp-card exp-card--blank', 'data-slot': k }))
   );
   const drum = h('div', { class: 'exp-drum', 'aria-hidden': 'true' }, ring);
-  const panel = h('div', { class: 'exp-panel', 'aria-live': 'polite', 'data-reveal': '' });
-
-  const pc = miniPc();
+  const panel = h('div', { class: 'exp-panel', 'aria-live': 'polite' });
+  const pc = laptop(panel);
 
   s.root.append(h('div', { class: 'exp' },
     h('div', { class: 'exp-desk', 'aria-hidden': 'true', 'data-reveal': 'fade' }),
@@ -97,7 +96,7 @@ async function buildDom() {
       h('div', { class: 'exp-left', 'data-reveal': '' },
         h('div', { class: 'exp-drum-wrap' }, drum, listbox),
         h('p', { class: 'exp-hint', 'data-i18n': 'exp.hint' }, t('exp.hint'))),
-      h('div', { class: 'exp-right' }, panel, h('div', { 'data-reveal': '' }, pc))
+      h('div', { class: 'exp-right', 'data-reveal': '' }, pc.node)
     )
   ));
   Object.assign(s, { drum, ring, listbox, panel, pc, cards: [...ring.children].map(el => ({ el, slot: +el.dataset.slot })), titles: [...ring.querySelectorAll('.exp-card__title')] });
@@ -278,38 +277,70 @@ function windowShell(item, lang) {
     ),
     body
   );
-  /* The corner next to the mini PC becomes the tail of a speech bubble */
-  const tail = h('div', { class: 'exp-bubble__tail', 'aria-hidden': 'true', html: '<svg viewBox="0 0 72 48" width="72" height="48"><path class="is-fill" d="M1 -1.5L.5 0C.5 20 14 38 42 47C33 33 40 11 70 0V-1.5z"/><path d="M.5 -1C.5 20 14 38 42 47C33 33 40 11 70 -.5"/></svg>' });
-  return { win: h('div', { class: 'exp-bubble' }, win, tail), body };
+  return { win, body };
+}
+
+/* An answer taller than the screen slides up at reading pace, once the screen is in view. Any touch, wheel or key on it stops the
+   slide right there and leaves it to be scrolled by hand. */
+function slideOutput(body, out, signal) {
+  const hidden = body.scrollHeight - body.clientHeight;
+  if (hidden < 2) return;
+  body.tabIndex = 0;
+  body.setAttribute('role', 'region');
+  body.setAttribute('aria-label', body.parentNode.querySelector('.exp-window__name').textContent);
+  if (reducedMotion()) return;
+  const css = getComputedStyle(out), font = parseFloat(css.fontSize);
+  const lineTime = out.clientWidth / (font * .6) / s.cfg.readSpeed * 1000;      // a monospaced letter is .6 of its size wide
+  const slide = out.animate([{ transform: 'none' }, { transform: `translateY(${-hidden}px)` }],
+    { delay: s.cfg.readHold, duration: hidden / parseFloat(css.lineHeight) * lineTime, fill: 'forwards' });
+  slide.pause();
+  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) slide.play(); else slide.pause(); }, { threshold: .8 });
+  seen.observe(body);
+  const done = new AbortController(), width = innerWidth;
+  const stop = () => {
+    if (done.signal.aborted) return;
+    done.abort();
+    seen.disconnect();
+    const y = -new DOMMatrix(getComputedStyle(out).transform).m42;
+    slide.cancel();
+    body.scrollTop = y;
+  };
+  slide.onfinish = stop;
+  signal.addEventListener('abort', () => { seen.disconnect(); slide.pause(); done.abort(); }, { once: true });
+  for (const type of ['wheel', 'pointerdown', 'keydown']) body.addEventListener(type, stop, { signal: done.signal, passive: true });
+  window.addEventListener('resize', () => { if (innerWidth !== width) stop(); }, { signal: done.signal });
 }
 
 async function playPanel(item, signal, instant = false) {
   const lang = s.ctx.getLang();
   const cfg = s.cfg;
   const { win, body } = windowShell(item, lang);
-  s.pc.classList.remove('is-busy');
   const old = [...s.panel.children];
   if (old.length && !instant && !reducedMotion()) {
-    await Promise.all(old.map(n => n.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }],
+    await Promise.all(old.map(n => n.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }],
       { duration: 320, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {})));
     if (signal.aborted) return;
   }
   s.panel.replaceChildren(win);
-  if (!instant && !reducedMotion()) [win].forEach((n, i) => n.animate(
-    [{ opacity: 0, transform: 'scale(.9)', ...blurFx(4) }, { opacity: 1, transform: 'none', ...blurFx(0) }],
-    { duration: 650, delay: i * 90, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  if (!instant && !reducedMotion()) win.animate(
+    [{ opacity: 0, transform: 'scale(.94)', ...blurFx(4) }, { opacity: 1, transform: 'none', ...blurFx(0) }],
+    { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
   const output = () => renderers[item.format]?.(item.output, lang) ?? h('pre', {}, JSON.stringify(item.output, null, 2));
 
   if (instant || reducedMotion()) {
-    body.append(output());
+    const out = output();
+    body.append(out);
+    slideOutput(body, out, signal);
     return;
   }
   const cmd = h('pre', { class: 'exp-cmd' });
   const caret = h('span', { class: 'exp-caret' });
   body.append(cmd, caret);
-  s.pc.classList.add('is-busy');   // it works until it has the answer
-  signal.addEventListener('abort', () => s?.pc.classList.remove('is-busy'), { once: true });
-  const done = await typewriter(cmd, item.command, cfg.typeSpeed, { signal });
+  body.classList.add('is-typing');
+  const done = await typewriter(cmd, item.command, cfg.typeSpeed, {
+    signal,
+    onType: char => { s.pc.press(char); body.scrollTop = body.scrollHeight; }      // a full screen loses its top line, like a terminal
+  });
   if (!done || signal.aborted) return;
   await sleep(cfg.commandHold);
   if (signal.aborted) return;
@@ -320,7 +351,9 @@ async function playPanel(item, signal, instant = false) {
   const out = output();
   out.classList.add('is-in');
   body.replaceChildren(out);
-  s.pc.classList.remove('is-busy');
+  body.classList.remove('is-typing');
+  body.scrollTop = 0;
+  slideOutput(body, out, signal);
 }
 
 export async function init(ctx) {
