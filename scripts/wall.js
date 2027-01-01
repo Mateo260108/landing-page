@@ -47,6 +47,7 @@ let width = 1, height = 1, ratio = 1, cell = 1;
 let base = { x: 0.5, y: 0.5 }, at = { x: 0, y: 0 }, zero = null;
 let photos = null;               // where the photos are, while they are still on top
 let rule = 0, ruled = 0;         // fine lines: how much they show, and how much they should
+let aim = null;                  // px from the middle where an upright line has to be
 let lamp = null, light = 0, lit = 0;      // node that gives light; how much it gives, and how much it should
 let raf = 0, last = 0;
 
@@ -92,9 +93,15 @@ function frame(now) {
   raf = 0;
   if (photos) base = photos();
   rule = ruled > rule ? Math.min(ruled, rule + dt / cfg.ruleIn) : ruled;
+  let astray = 0;
+  if (aim != null && !photos) {
+    astray = -aim / cell - base.x - at.x;
+    astray -= Math.round(astray);
+    if (Math.abs(astray) < 0.0005 || reducedMotion()) { base.x += astray; astray = 0; } else base.x += astray * (1 - Math.exp(-dt / cfg.alignTime));
+  }
   light = Math.abs(lit - light) < 0.004 || reducedMotion() ? lit : light + (lit - light) * (1 - Math.exp(-dt / cfg.lightTime));
   draw();
-  if (photos || rule !== ruled || light !== lit) raf = requestAnimationFrame(frame);
+  if (photos || astray || rule !== ruled || light !== lit) raf = requestAnimationFrame(frame);
   else last = 0;
 }
 const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -107,7 +114,7 @@ function create() {
   colors = { back: rgb(css('--bg')), line: rgb(css('--gallery-line')), light: rgb(css('--text-2')) };
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); u = null; });
   canvas.addEventListener('webglcontextrestored', () => { setup(); draw(); });
-  new ResizeObserver(() => { if (!canvas.hidden) { measure(); draw(); } }).observe(canvas);
+  new ResizeObserver(() => { if (!canvas.hidden) { measure(); draw(); if (aim != null) wake(); } }).observe(canvas);
   setup();
 }
 
@@ -120,6 +127,7 @@ export const wall = {
     at = { x: 0, y: 0 };
     zero = null;
     ruled = fine ? 1 : 0;
+    aim = null;
     if (reducedMotion()) rule = ruled;
     canvas.hidden = false;
     canvas.classList.toggle('is-bright', !!from);
@@ -132,6 +140,8 @@ export const wall = {
     canvas.classList.remove('is-bright');
   },
   leave() { if (canvas) canvas.hidden = true; photos = null; },
+  /* Slides the wall sideways, as little as possible, until one of its upright lines passes there: px on the wall from the middle. */
+  align(x) { aim = x; if (gl) wake(); },
   /* `node` lights the lines around it, from 0 to 1. Called again if it moves. Without a node the light goes out. */
   light(node, power = 0) {
     if (node) lamp = node;

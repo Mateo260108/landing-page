@@ -60,7 +60,9 @@ export const config = {
     readHold: 2500,           // ms an answer longer than the screen waits before it starts to slide
     readSpeed: 18,            // characters per second at which it slides, measured on full lines: lower is slower
     drawIn: 1100,             // ms the laptop has to draw itself before the first command is typed
-    bend: 0.7                 // how much the laptop's lines curve: 0 = straight, 1 = like the wall behind it
+    turn: 7,                  // deg the laptop is turned, its outer side going away; straight ahead if it is in the middle of the window
+    bend: 0.7,                // how much the laptop's lines curve: 0 = straight, 1 = like the wall behind it
+    wordBend: 0.5             // how much narrower the letters of the drum get towards the side: 0 = all the same, 1 = like the wall
   },
 
   projects: {
@@ -111,6 +113,7 @@ export const config = {
     parts: 5,                 // squared paper of Projects: fine lines in each cell
     rule: 0.36,               // how much those show next to the others, 0 to 1
     ruleIn: 1400,             // ms they take to appear
+    alignTime: 200,           // ms it takes to slide until its lines meet the drum of Experience, roughly
     light: 0.75,              // how much the laptop's screen brightens the lines around it, 0 to 1
     lightReach: 0.34,         // how far it reaches, as a fraction of half the diagonal of the window
     lightTime: 260            // ms it takes to go on or off, roughly

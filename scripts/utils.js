@@ -30,6 +30,13 @@ export function h(tag, attrs = {}, ...children) {
 }
 
 const svgCache = new Map();
+/* Where a node is in the page, leaving out any transform it or its parents have at that moment (entrances, for example). */
+export function placeOf(node) {
+  let x = 0, y = 0;
+  for (let n = node; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  return { x, y };
+}
+
 export async function loadSvg(src) {
   if (!svgCache.has(src)) svgCache.set(src, fetch(src).then(r => r.text()));
   const text = await svgCache.get(src);

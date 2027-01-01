@@ -1,24 +1,25 @@
 /* Mateo's HP ZBook Fury 17 G8, open and seen from the front, drawn in ink on the wall: its lines bend as the ones behind do, because they
    go through the same lens. The screen is HTML (Experience puts its code window in it); the keys are where the real ones are, so
    press(char) inks the key that types each character. Styles in styles/sections/experiencia.css. */
-import { h, clamp } from './utils.js';
+import { h, clamp, placeOf } from './utils.js';
 import { config } from '../data/config.js';
 import { lensOf } from './lib/lens.js';
 
-/* The flat drawing: 1000 units wide, x from its middle, y from the top of the lid. */
+/* The model: the lid is 1000 units wide and faces the viewer, with x from its middle and y from its top down to the hinge. Every point is
+   [right, up, towards the viewer] from the middle of the hinge. */
 const SCREEN = { x: 487, top: 25, bottom: 573 };
-const HINGE = 619, FRONT = 1080, DEEP = 180, EDGE = 30;     // back of the base; width of its front, height it takes, thickness
+const HINGE = 619, DEEP = 608, EDGE = 28;         // height of the lid; depth and thickness of the base
+const FROM = 4500, ABOVE = 15.9 * Math.PI / 180;  // where it is seen from: distance, and angle over the table
+const [SIN, COS] = [Math.sin(ABOVE), Math.cos(ABOVE)];
+const onLid = (x, y) => [x, HINGE - y, 0];
+/* z: from the hinge (0) to the front edge (1); under: units below the top of the base. */
+const inBase = (x, z, under = 0) => [x, -SIN * z * DEEP - COS * under, COS * z * DEEP - SIN * under];
 
-/* The base seen from above, from a photo of the keyboard (px): px goes from left to right and py from the hinge to the front edge. */
+/* The top of the base, from a photo of the keyboard (px): px goes from left to right and py from the hinge to the front edge. */
 const PHOTO = { x: 158.5, y: 65, w: 991, d: 665 };
 const ROWS = [[190, 210], [218, 258], [264, 304], [310, 349], [355, 394], [401, 440]];
 const PITCH = 46.6, KEY = 41;
-
-function onBase(px, py) {
-  const u = (px - PHOTO.x) / PHOTO.w - .5, z = (py - PHOTO.y) / PHOTO.d;
-  const scale = 1 / (1 - (1 - 1000 / FRONT) * z);
-  return [u * 1000 * scale, HINGE + DEEP * (scale - 1) / (FRONT / 1000 - 1)];
-}
+const onBase = (px, py) => inBase(((px - PHOTO.x) / PHOTO.w - .5) * 1000, (py - PHOTO.y) / PHOTO.d);
 
 /* Spanish layout. Each row: where its run of equal keys starts, and the characters they type (with and without Shift). */
 const RUNS = [
@@ -38,39 +39,62 @@ const OTHERS = [   // row, left, right, characters, last row when the key is tal
 
 const mix = (a, b, t) => a + (b - a) * t;
 
-/* From the flat drawing to px of the node. Each line keeps its place and takes the curve that the wall has there; the corners of the
-   screen do not move, since what is on it is flat. */
-function bender(node) {
-  const r = node.getBoundingClientRect(), unit = r.width / 1000, lens = lensOf(config.home.gallery, innerWidth, innerHeight);
-  const below = document.documentElement.scrollHeight - innerHeight;        // on a low window it is read with the page at its end
-  const left = r.left + r.width / 2 - innerWidth / 2, top = r.top + scrollY - below - innerHeight / 2;
-  const middle = [left, top + (SCREEN.top + SCREEN.bottom) / 2 * unit], centre = lens.toWall(...middle), near = lens.shrinkAt(...centre);
-  const seen = (x, y) => lens.toScreen(centre[0] + (left + x * unit - middle[0]) / near, centre[1] + (top + y * unit - middle[1]) / near);
-  const [a, b, c, d] = [[-SCREEN.x, SCREEN.top], [SCREEN.x, SCREEN.top], [-SCREEN.x, SCREEN.bottom], [SCREEN.x, SCREEN.bottom]].map(p => seen(...p));
-  return ([x, y]) => {
-    const u = (x + SCREEN.x) / (2 * SCREEN.x), v = (y - SCREEN.top) / (SCREEN.bottom - SCREEN.top), p = seen(x, y);
-    const [dx, dy] = [0, 1].map(n => (p[n] - mix(mix(a[n], b[n], u), mix(c[n], d[n], u), v)) * config.experience.bend);
-    return [(x + 500) * unit + dx, y * unit + dy];
+/* From the model to px of the node: turned on the table, seen in perspective, and with the curve that the wall has behind each line. */
+function camera(node) {
+  const { x, y } = placeOf(node), width = node.offsetWidth, height = node.offsetHeight, page = document.documentElement;
+  const left = x - page.clientWidth / 2, top = y - (page.scrollHeight - innerHeight) - innerHeight / 2;      // a low window is read with the page at its end
+  /* The wall falls away towards the sides: in the middle of the window the laptop looks straight ahead. */
+  const angle = config.experience.turn * Math.PI / 180 * clamp((left + width / 2) / (page.clientWidth * .15), -1, 1), [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+  const look = ([a, b, c]) => {
+    const along = (COS * b + SIN * c) * (1 - cos);             // turn around what is upright on the table
+    const near = FROM / (FROM - (c * cos - COS * a * sin + SIN * along));
+    return [(a * cos + (COS * c - SIN * b) * sin) * near, -(b * cos + SIN * a * sin + COS * along) * near];
   };
+  const ends = [-500, 500].flatMap(e => [onLid(e, 0), inBase(e, 1), inBase(e, 1, EDGE)]).map(look);
+  const [x0, x1, y0, y1] = [0, 1].flatMap(n => [Math.min(...ends.map(e => e[n])), Math.max(...ends.map(e => e[n]))]);
+  const unit = width * 1.08 / (x1 - x0);
+  const flat = p => { const [a, b] = look(p); return [width / 2 + (a - (x0 + x1) / 2) * unit, height / 2 + (b - (y0 + y1) / 2) * unit]; };
+
+  /* What the lens bends each place, without what it moves the four corners of the screen. */
+  const lens = lensOf(config.home.gallery, page.clientWidth, innerHeight);
+  const corners = [[-1, SCREEN.top], [1, SCREEN.top], [1, SCREEN.bottom], [-1, SCREEN.bottom]].map(([s, v]) => flat(onLid(s * SCREEN.x, v)));
+  const [l, r] = [corners[0][0], corners[1][0]], [t, b] = [corners[0][1], corners[3][1]], middle = [left + (l + r) / 2, top + (t + b) / 2];
+  const centre = lens.toWall(...middle), size = lens.shrinkAt(...centre);
+  const moved = ([px, py]) => { const q = lens.toScreen(centre[0] + (left + px - middle[0]) / size, centre[1] + (top + py - middle[1]) / size); return [q[0] - left - px, q[1] - top - py]; };
+  const fixed = corners.map(moved);
+  const bend = p => {
+    const u = (p[0] - l) / (r - l), v = (p[1] - t) / (b - t), m = moved(p);
+    return p.map((value, n) => value + (m[n] - mix(mix(fixed[0][n], fixed[1][n], u), mix(fixed[3][n], fixed[2][n], u), v)) * config.experience.bend);
+  };
+  return { unit, angle, see: p => bend(flat(p)) };
 }
 
-/* Everything there is to draw, already bent: { name: path } and the key of each character. */
+/* CSS matrix that takes a flat box of that size to those four corners (clockwise from the top left one). */
+function project(width, height, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
+  const [ax, ay, bx, by, cx, cy] = [x1 - x2, y1 - y2, x3 - x2, y3 - y2, x0 - x1 + x2 - x3, y0 - y1 + y2 - y3], d = ax * by - bx * ay;
+  const g = (cx * by - bx * cy) / d, k = (ax * cy - cx * ay) / d;
+  return `matrix3d(${[(x1 - x0 + g * x1) / width, (y1 - y0 + g * y1) / width, 0, g / width,
+    (x3 - x0 + k * x3) / height, (y3 - y0 + k * y3) / height, 0, k / height, 0, 0, 1, 0, x0, y0, 0, 1].map(v => +v.toFixed(9)).join()})`;
+}
+
+/* Everything there is to draw, already in px: { name: path }, the key of each character and the corners of the screen. */
 function drawing(node) {
-  const bend = bender(node), unit = node.offsetWidth / 1000;
-  const at = p => bend(p).map(v => v.toFixed(1)).join(' ');
+  const { unit, angle, see } = camera(node);
+  const at = p => see(p).map(v => v.toFixed(1)).join(' ');
   /* Through these points, with long stretches cut up so that they can curve. */
   const line = (points, close = false) => {
     const all = close ? [...points, points[0]] : points, out = [all[0]];
     for (let i = 1; i < all.length; i++) {
-      const [p, q] = [all[i - 1], all[i]], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 40);
-      for (let k = 1; k <= n; k++) out.push([mix(p[0], q[0], k / n), mix(p[1], q[1], k / n)]);
+      const [p, q] = [all[i - 1], all[i]], n = Math.ceil(Math.hypot(...p.map((v, k) => q[k] - v)) / 40);
+      for (let k = 1; k <= n; k++) out.push(p.map((v, m) => mix(v, q[m], k / n)));
     }
     return `M${out.map(at).join('L')}${close ? 'z' : ''}`;
   };
-  const corner = (x, y, r, from) => [0, 1, 2, 3, 4].map(k => { const a = (from + k * 22.5) * Math.PI / 180; return [x + r * Math.cos(a), y + r * Math.sin(a)]; });
-  const box = (x0, y0, x1, y1, r) => line([...corner(x0 + r, y0 + r, r, 180), ...corner(x1 - r, y0 + r, r, 270), ...corner(x1 - r, y1 - r, r, 0), ...corner(x0 + r, y1 - r, r, 90)], true);
+  const arc = (x, y, r, from) => [0, 1, 2, 3, 4].map(k => { const a = (from + k * 22.5) * Math.PI / 180; return [x + r * Math.cos(a), y + r * Math.sin(a)]; });
+  const lid = (points, close) => line(points.map(p => onLid(...p)), close);
+  const box = (x0, y0, x1, y1, r) => lid([...arc(x0 + r, y0 + r, r, 180), ...arc(x1 - r, y0 + r, r, 270), ...arc(x1 - r, y1 - r, r, 0), ...arc(x0 + r, y1 - r, r, 90)], true);
   const quad = (x0, y0, x1, y1) => `M${[[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => at(onBase(...p))).join('L')}z`;
-  const ring = (x, y, rx, ry) => `M${Array.from({ length: 16 }, (_, k) => at([x + rx * Math.cos(k * Math.PI / 8), y + ry * Math.sin(k * Math.PI / 8)])).join('L')}z`;
+  const ring = (on, x, y, r) => `M${Array.from({ length: 16 }, (_, k) => at(on(x + r * Math.cos(k * Math.PI / 8), y + r * Math.sin(k * Math.PI / 8)))).join('L')}z`;
 
   const byChar = new Map(), rows = ROWS.map(() => '');
   const key = (row, x0, x1, chars = '', last = row) => {
@@ -81,26 +105,27 @@ function drawing(node) {
   RUNS.forEach(([row, x, keys]) => keys.forEach((chars, i) => key(row, x + i * PITCH, x + i * PITCH + KEY, chars)));
   OTHERS.forEach(k => key(...k));
 
-  const f = FRONT / 2, low = HINGE + DEEP, hinge = x => line([[x + 3, HINGE - 15], [x + 83, HINGE - 15], [x + 88, HINGE + 5], [x - 2, HINGE + 5]], true);
-  const [nx, ny] = onBase(535, 347), pad = [onBase(377, 476), onBase(688, 476), onBase(688, 692), onBase(377, 692)];
+  const hinge = x => lid([[x + 3, HINGE - 15], [x + 83, HINGE - 15], [x + 88, HINGE + 5], [x - 2, HINGE + 5]], true);
+  const side = s => line([inBase(s * 500, 0), inBase(s * 500, 1), inBase(s * 500, 1, EDGE * .4), inBase(s * 500, .97, EDGE), inBase(s * 500, 0, EDGE)], true);
+  const low = EDGE - 18;
   return {
-    byChar, rows,
-    lid: line([[-500, HINGE], ...corner(-485, 15, 15, 180), ...corner(485, 15, 15, 270), [500, HINGE]], true),
+    unit, byChar, rows,
+    corners: [[-SCREEN.x, SCREEN.top], [SCREEN.x, SCREEN.top], [SCREEN.x, SCREEN.bottom], [-SCREEN.x, SCREEN.bottom]].map(p => see(onLid(...p))),
+    lid: lid([[-500, HINGE], ...arc(-485, 15, 15, 180), ...arc(485, 15, 15, 270), [500, HINGE]], true),
     screen: box(-SCREEN.x, SCREEN.top, SCREEN.x, SCREEN.bottom, 4),
-    camera: ring(0, 12.5, 3.4, 3.4),
-    logo: [[[-6, 585], [-12.5, 608]], [[-8, 592], [-1.500, 592], [-6, 608]], [[6.5, 592], [-.3, 615]], [[6.5, 592], [13, 592], [8.5, 608], [2, 608]]].map(l => line(l)).join(''),
-    base: line([[-500, HINGE], [500, HINGE], [f, low], [-f, low]], true),
-    edge: line([[-f, low], [f, low], [f, low + EDGE * .4], ...corner(f - 20, low + EDGE - 18, 18, 0).slice(1), ...corner(-f + 20, low + EDGE - 18, 18, 90), [-f, low + EDGE * .4]], true),
+    camera: ring(onLid, 0, 12.5, 3.4),
+    logo: [[[-6, 585], [-12.5, 608]], [[-8, 592], [-1.5, 592], [-6, 608]], [[6.5, 592], [-.3, 615]], [[6.5, 592], [13, 592], [8.5, 608], [2, 608]]].map(l => lid(l)).join(''),
+    edge: (Math.abs(angle) > .02 ? side(-Math.sign(angle)) : '') + line([[-500, 0], [500, 0], ...arc(482, low, 18, 0), ...arc(-482, low, 18, 90)].map(([x, under]) => inBase(x, 1, under)), true),
+    base: line([inBase(-500, 0), inBase(500, 0), inBase(500, 1), inBase(-500, 1)], true),
     hinges: hinge(-436) + hinge(350),
     grille: (unit < .5 ? [128] : [108, 128, 148]).map(y => line([onBase(226, y), onBase(1082, y)])).join(''),
-    nub: ring(nx, ny, 11, 4.2),
-    pad: line(pad, true),
-    buttons: [[478, 510], [660, 690]].flatMap(([y0, y1]) => [[379, 496], [500, 567], [571, 686]].map(([x0, x1]) => quad(x0, y0, x1, y1))).join('') + quad(1050, 480, 1078, 508),
-    unit
+    nub: ring(onBase, 535, 347, 10),
+    pad: line([onBase(377, 476), onBase(688, 476), onBase(688, 692), onBase(377, 692)], true),
+    buttons: [[478, 510], [660, 690]].flatMap(([y0, y1]) => [[379, 496], [500, 567], [571, 686]].map(([x0, x1]) => quad(x0, y0, x1, y1))).join('') + quad(1050, 480, 1078, 508)
   };
 }
 
-const INK = ['lid', 'screen', 'camera', 'logo', 'base', 'edge', 'hinges', 'grille', 'pad', 'buttons'];
+const INK = ['lid', 'screen', 'camera', 'logo', 'edge', 'base', 'hinges', 'grille', 'pad', 'buttons'];
 
 /* `screen` is the node shown on the display. */
 export function laptop(screen) {
@@ -122,6 +147,8 @@ export function laptop(screen) {
       keys.forEach((n, i) => n.setAttribute('d', d.rows[i]));
       lights.forEach(n => n.removeAttribute('d'));
       node.style.setProperty('--pluma', clamp(d.unit * 2, .8, 1.5));
+      const display = screen.parentNode;
+      display.style.transform = project(display.offsetWidth, display.offsetHeight, d.corners);
     },
     press(char) {
       const d = byChar.get(char);

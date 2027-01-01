@@ -1,6 +1,7 @@
-import { tr, h, sleep, typewriter, reducedMotion, clamp, escapeHtml, loadSvg } from '../utils.js';
+import { tr, h, sleep, typewriter, reducedMotion, clamp, escapeHtml, loadSvg, placeOf } from '../utils.js';
 import { blurFx } from '../perf.js';
 import { laptop } from '../laptop.js';
+import { drumLens, drumEnds } from '../lib/drum-lens.js';
 import { wall } from '../wall.js';
 
 let s = null;
@@ -100,16 +101,33 @@ async function buildDom() {
     )
   ));
   Object.assign(s, { drum, ring, listbox, panel, pc, cards: [...ring.children].map(el => ({ el, slot: +el.dataset.slot })), titles: [...ring.querySelectorAll('.exp-card__title')] });
+  s.lens = drumLens({ wrap: drum.parentNode, box: drum, titles: s.titles });
   layout();
   bindDrum();
 }
 
+/* Moves the ends of the drum to the lines of the wall. */
+function placeDrum() {
+  const node = s.drum.closest('.exp-left'), column = placeOf(node), width = node.offsetWidth, page = document.documentElement.clientWidth, half = page / 2;
+  const pc = placeOf(s.pc.node).x, beside = pc > column.x + width;
+  const { left, right, line } = drumEnds({
+    left: column.x - half, right: column.x + width - half, middle: placeOf(s.drum).y + s.drum.offsetHeight / 2 - innerHeight / 2,
+    least: Math.min(column.x, 14) - half, limit: (beside ? pc - 26 : page - 10) - half, centred: !beside
+  });
+  node.style.setProperty('--from', `${left + half - column.x}px`);
+  node.style.setProperty('--wide', `${right - left}px`);
+  wall.align(line);
+}
+
 function layout() {
+  if (s.lens) placeDrum();
   const hgt = s.cards[0]?.el.offsetHeight || 96;
   fitWords(hgt);
   s.pc.draw();
   s.R = (hgt / (2 * Math.tan((s.step * Math.PI) / 360))) * s.cfg.radiusFactor;
   s.cards.forEach(({ el, slot }) => { el.style.transform = `rotateX(${-slot * s.step}deg) translateZ(${s.R}px)`; });
+  const step = (s.step * Math.PI) / 180;
+  s.lens?.layout({ strip: hgt, radius: (hgt / (2 * Math.sin(step / 2))) * s.cfg.radiusFactor, step });
   render();
 }
 
@@ -134,6 +152,7 @@ function fitWords(hgt) {
 function render() {
   s.ring.style.transform = `translateZ(${-s.R}px) rotateX(${s.rot}deg)`;
   wall.move(0, (s.rot * Math.PI / 180) * s.R);
+  s.lens?.draw(s.rot);
   s.cards.forEach(({ el: c, slot }) => {
     const a = Math.abs(slot * s.step - s.rot);
     const vis = a >= 95 ? 0 : Math.max(0, Math.cos((a * Math.PI) / 180));
@@ -184,6 +203,7 @@ function startLoop() {
 /* The word that stops in the window takes the ink; it loses it as soon as the drum moves. */
 function inkWord(index) {
   s.cards.forEach(({ el, slot }) => el.classList.toggle('is-inked', slot === index));
+  s.lens?.ink(index, { now: reducedMotion() });
 }
 
 function settled(index, wait = s.cfg.debounce) {
@@ -218,6 +238,7 @@ function bindDrum() {
     s.listbox.focus({ preventScroll: true });
     startLoop();
   });
+  drum.addEventListener('mousedown', e => e.preventDefault());                // or the press would take the focus away from the list
   drum.addEventListener('pointermove', e => {
     if (!s.dragging) return;
     const now = performance.now();
@@ -233,8 +254,8 @@ function bindDrum() {
     s.dragging = false;
     drum.classList.remove('is-dragging');
     if (Math.abs(e.clientY - startY) < s.cfg.clickThreshold) {
-      const hit = document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest?.('.exp-card')).find(Boolean);
-      if (hit) { goToSlot(+hit.dataset.slot); return; }
+      const slot = s.lens?.slotAt(e.clientX, e.clientY) ?? document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest?.('.exp-card')).find(Boolean)?.dataset.slot;
+      if (slot != null) { goToSlot(+slot); return; }
     }
     if (performance.now() - lastT > 90) s.vel = 0;
     startLoop();
@@ -249,7 +270,10 @@ function bindDrum() {
     startLoop();
   }, { passive: false });
 
+  s.listbox.addEventListener('focus', () => s.lens?.focus(s.listbox.matches(':focus-visible')));
+  s.listbox.addEventListener('blur', () => s?.lens?.focus(false));
   s.listbox.addEventListener('keydown', e => {
+    s.lens?.focus(true);
     const cur = s.target != null ? Math.round(s.target / s.step) : nearestSlot();
     const map = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
     if (e.key in map) { e.preventDefault(); goToSlot(cur + map[e.key]); }
@@ -373,7 +397,9 @@ export async function init(ctx) {
   updateListbox(0);
   s.onResize = () => layout();
   window.addEventListener('resize', s.onResize);
-  document.fonts.ready.then(() => { if (s) layout(); });
+  /* The size of each word depends on its font, which may still be on its way. */
+  const fonts = [s.titles[0], s.titles[0].nextElementSibling].map(n => { const css = getComputedStyle(n); return `${css.fontWeight} 20px ${css.fontFamily}`; });
+  Promise.all(fonts.map(f => document.fonts.load(f))).then(() => { if (s) layout(); });
   s.onScroll = () => glow(s.power);
   window.addEventListener('scroll', s.onScroll, { passive: true });
   s.pc.node.classList.toggle('is-drawn-in', !reducedMotion());
@@ -387,6 +413,7 @@ export function destroy() {
   window.removeEventListener('resize', s.onResize);
   window.removeEventListener('scroll', s.onScroll);
   wall.light(null);
+  s.lens?.destroy();
   s.abort?.abort();
   s = null;
 }
