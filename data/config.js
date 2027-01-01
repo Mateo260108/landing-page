@@ -61,6 +61,7 @@ export const config = {
     readSpeed: 18,            // characters per second at which it slides, measured on full lines: lower is slower
     drawIn: 1100,             // ms the outline of the window takes to be drawn before the first command is typed
     windowGap: 44,            // px between the drum and the window
+    windowSize: 0.93,         // how much of the room next to the drum the window takes up, 0 to 1; its text goes with it
     windowReach: 0.72,        // how far to the side the window may go, as a fraction of half the diagonal: farther away the letters get small
     windowBend: 0.35,         // how much narrower its letters get towards the side: 0 = all the same, 1 = like the wall
     windowBack: 0.86,         // how much its glass hides the wall behind, 0 to 1

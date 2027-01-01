@@ -123,8 +123,8 @@ function placeDrum() {
   wall.align(line);
 }
 
-/* The window, on the wall too. Next to the drum it goes from there to an upright line, not so far that it is hard to read; under the drum,
-   on a phone, it has the same sides as it. */
+/* The window, on the wall too. Next to the drum there is room for it up to an upright line, not so far that it is hard to read, and it takes
+   `windowSize` of that; under the drum, on a phone, it has the same sides as it. */
 function placeWindow() {
   const page = document.documentElement, half = page.clientWidth / 2, gallery = s.ctx.config.home.gallery;
   const lens = lensOf(gallery, page.clientWidth, innerHeight), cell = cellSize(gallery, page.clientWidth, innerHeight), { cfg, view } = s;
@@ -139,7 +139,8 @@ function placeWindow() {
   const end = across(to, middle), left = across(to + cfg.windowGap, middle);
   const most = lens.toWall(Math.min(half - drum.x, Math.hypot(half, innerHeight / 2) * cfg.windowReach), 0)[0];
   const right = s.lens ? end + Math.floor((most - end) / cell) * cell : most;
-  view.layout([left, down(middle - tall / 2), right, down(middle + tall / 2)]);
+  const high = tall * cfg.windowSize / 2;
+  view.layout([left, down(middle - high), left + (right - left) * cfg.windowSize, down(middle + high)]);
 }
 
 function layout() {
