@@ -21,6 +21,8 @@
   background: var(--paper-card); border: 1px solid var(--line-strong); box-shadow: var(--shadow);
   transform-origin: 38% -13px; cursor: pointer;
 }
+/* On a layer of its own, or its whole text would be painted again each time the lens bends it. */
+.col-item .col-paper { will-change: transform; }
 .col-stage.is-dragging .col-paper { cursor: grabbing; }
 .col-paper__date { font-size: 11px; color: var(--text-2); margin-bottom: 10px; }
 .col-paper__title { font-family: var(--font-display-s); font-weight: 400; font-size: clamp(25px, 1.65vw, 32px); line-height: 1.14; text-wrap: balance; }

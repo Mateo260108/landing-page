@@ -1,7 +1,7 @@
 /* Endless wall of photos seen through a fisheye lens (WebGL2, one full-screen pass).
    Every pixel looks up its place on the wall, so the lines and the photos bend together. */
 
-import { LENS, program, uniforms, rgb, cellSize } from './lens.js';
+import { LENS, lensOf, program, uniforms, rgb, cellSize } from './lens.js';
 
 const fragment = n => `#version 300 es
 precision highp float;
@@ -99,9 +99,8 @@ export function createPhotoLens(canvas, photos, step, cfg, look) {
 
   /* From a point of the window (px from its centre) to the wall (cells): the same lens as the shader. */
   function toWall(x, y) {
-    const a = Math.hypot(x, y) / (Math.hypot(width, height) / 2) * cfg.lens;
-    const s = (a > 0.001 ? Math.tan(a) / a : 1) / cell;
-    return { x: x * s, y: y * s };
+    const [u, v] = lensOf(cfg, width, height).toWall(x, y);
+    return { x: u / cell, y: v / cell };
   }
 
   function measure() {

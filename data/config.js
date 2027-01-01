@@ -83,7 +83,8 @@ export const config = {
   },
 
   columns: {
-    ropeHeight: 0.31,         // height of the rope, as a fraction of the window
+    ropeHeight: 0.31,         // height of the rope in the middle of the window, as a fraction of it
+    bend: 0.75,               // how much the papers narrow towards the sides: 0 = only smaller, 1 = like the photos of the home page
     nodes: 61,                // points of the rope; more = finer waves, more work
     tension: 14400,           // speed of the waves along the rope
     ground: 64,               // how strongly the rope returns to its place; lower = wider dips

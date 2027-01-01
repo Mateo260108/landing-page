@@ -28,5 +28,27 @@ export function program(gl, fragment) {
 }
 
 export const uniforms = (gl, p) => new Proxy({}, { get: (o, k) => (o[k] ??= gl.getUniformLocation(p, k)) });
+/* The same lens for what is not drawn by a shader. Everything in px from the centre of the window; on the wall, px as large as in the centre. */
+export function lensOf(cfg, width, height) {
+  const c = cfg.lens / (Math.hypot(width, height) / 2);
+  const shrink = d => (d > 0.01 ? Math.atan(c * d) / (c * d) : 1);
+  return {
+    toWall(x, y) {
+      const a = Math.hypot(x, y) * c, k = a > 0.001 ? Math.tan(a) / a : 1;
+      return [x * k, y * k];
+    },
+    toScreen(x, y) {
+      const k = shrink(Math.hypot(x, y));
+      return [x * k, y * k];
+    },
+    shrinkAt: (x, y) => shrink(Math.hypot(x, y)),
+    /* How the lens deforms something flat at that place of the wall: CSS matrix without the shift. bend: 0 = only smaller, 1 = as the photos. */
+    matrixAt(x, y, bend) {
+      const d = Math.hypot(x, y) || 1, k = shrink(d), more = bend * (1 / (1 + (c * d) ** 2) - k) / (d * d);
+      return [k + more * x * x, more * x * y, more * x * y, k + more * y * y];
+    }
+  };
+}
+
 export const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
 export const cellSize = (cfg, width, height) => Math.max(cfg.minCell, Math.sqrt(width * height) * cfg.cell);

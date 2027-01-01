@@ -121,11 +121,12 @@ export const wall = {
     canvas.classList.remove('is-bright');
   },
   leave() { if (canvas) canvas.hidden = true; photos = null; },
-  /* How far the section has moved, in px: to the left and up. */
-  move(x, y) {
+  /* How far the section has moved, in px: to the left and up. `tied`: the wall goes with it, instead of a little behind. */
+  move(x, y, { tied = false } = {}) {
     zero ??= { x, y };
-    if (!gl || reducedMotion()) return;
-    const next = { x: (x - zero.x) * cfg.follow / cell, y: (y - zero.y) * cfg.follow / cell };
+    if (!gl || (reducedMotion() && !tied)) return;
+    const by = (tied ? 1 : cfg.follow) / cell;
+    const next = { x: (x - zero.x) * by, y: (y - zero.y) * by };
     if (next.x === at.x && next.y === at.y) return;
     at = next;
     if (!raf) draw();

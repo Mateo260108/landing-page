@@ -4,7 +4,7 @@ const CLOSE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" 
 const UNFOLD = 'cubic-bezier(.7,0,.2,1)';
 
 /* Card that leaves its place, travels to the centre and unfolds into a reading column (Projects and Columns).
-   from():  where the card is now: { cx, cy, width, height, angle }. Asked again on closing.
+   from():  where the card is now: { cx, cy, width, height, matrix }. Asked again on closing. matrix: how it is turned or bent (CSS, without the shift).
    front:   copy of the card, shown while travelling. It keeps the card's size, so its text never reflows.
    vars:    CSS variables the copy needs, since it lives outside its section.
    tools:   more buttons for the open sheet, next to the close one.
@@ -35,14 +35,14 @@ export function createReader({ cfg, from, front, body, labelledby, closeLabel, s
 
   /* From the card's place (k = 0) to the centre (k = 1), with an optional drop at the start. */
   function travel(a, drop) {
-    const { dx, dy } = offset(a);
+    const { dx, dy } = offset(a), flat = [1, 0, 0, 1], bent = a.matrix || flat;
     const steps = drop ? 30 : 1;
     return Array.from({ length: steps + 1 }, (_, i) => {
       const t = i / steps;
       const k = drop ? easeInOutCubic(t) : t;
       const fallen = drop * 45.6 * t ** 2 * (1 - t) ** 4;                       // peaks at t = 1/3
       const flutter = drop ? 5 * Math.sin(2 * Math.PI * t) * (1 - t) : 0;
-      return { transform: `translate(${dx * (1 - k)}px, ${dy * (1 - k) + fallen}px) rotate(${(a.angle || 0) * (1 - k) + flutter}deg)` };
+      return { transform: `translate(${dx * (1 - k)}px, ${dy * (1 - k) + fallen}px) rotate(${flutter}deg) matrix(${bent.map((v, n) => v + (flat[n] - v) * k).join()}, 0, 0)` };
     });
   }
 
