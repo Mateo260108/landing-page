@@ -287,6 +287,7 @@ function bringIntoView(it) {
   if (Math.abs(goal - s.x) < 1) return false;
   s.goal = goal;
   s.edge = null;
+  if (still()) { settle(); render(); }                         // at once: what has the focus must be in view
   wake();
   return true;
 }
