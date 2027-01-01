@@ -13,6 +13,12 @@
   background: radial-gradient(ellipse max(40vw, 330px) 56vh at 50% 48%, rgba(13, 13, 13, .8) 0, rgba(13, 13, 13, .68) 45%, rgba(13, 13, 13, 0) 100%);
 }
 
+/* For the boxes of Contact, wide instead of tall. */
+.portada-shade { transition: opacity .7s ease; }
+.portada-shade.is-wide { opacity: 0; background: radial-gradient(ellipse 72vw 62vh at 50% 50%, rgba(13, 13, 13, .8) 0, rgba(13, 13, 13, .6) 55%, rgba(13, 13, 13, .3) 100%); }
+.portada.is-contact .portada-shade { opacity: 0; }
+.portada.is-contact .portada-shade.is-wide { opacity: 1; }
+
 /* Same place and size as the signature of the intro: the circle turns it from black to white. */
 .portada-sig, .intro-sig {
   position: absolute; left: 50%; top: var(--home-sig-y); width: var(--home-sig-w);
@@ -55,7 +61,22 @@
 .portada-turn.is-up svg { transform: rotate(-90deg); }
 .portada-turn:hover { border-color: var(--line-strong); }
 
-.portada.is-leaving :is(.portada-index, .portada-lang, .portada-turn) { opacity: 0; }
+.portada-contact { transition: opacity .3s ease; }
+.portada.is-leaving :is(.portada-index, .portada-lang, .portada-turn, .portada-contact) { opacity: 0; }
+
+/* Contact: the lines of the index leave one by one and the boxes come up in their place. Going back, the other way round. */
+.portada-contact { position: absolute; inset: 0; pointer-events: none; }
+.portada-index { transition: opacity .3s ease, visibility 0s; }
+.portada-index li { transition: opacity .4s ease, transform .5s var(--ease-out); transition-delay: calc(.3s + var(--i) * 45ms); }
+.contacto-item { opacity: 0; transform: translateY(70px) scale(.8); transition: opacity .25s ease, transform .35s cubic-bezier(.5, 0, .8, .4); transition-delay: calc((4 - var(--i)) * 30ms); }
+.portada.is-contact .portada-sig { visibility: hidden; }
+.portada.is-contact .portada-index { visibility: hidden; transition: opacity .3s ease, visibility 0s .6s; }
+.portada.is-contact .portada-index li { opacity: 0; transform: translateY(-12px); transition-delay: calc(var(--i) * 35ms); transition-duration: .28s; }
+.portada.is-contact .contacto-item { opacity: 1; transform: none; pointer-events: auto; transition: opacity .35s ease, transform .8s var(--ease-spring); transition-delay: calc(.28s + var(--i) * 75ms); }
+@media (prefers-reduced-motion: reduce) { :is(.portada-index, .portada-index li, .contacto-item) { transition-delay: 0s !important; } }
+/* The small signature, which leads back, goes over the photos. */
+body:is([data-route='contact'], .sig-stays) .site-header { z-index: 75; }
+body:is([data-route='contact'], .sig-stays) .site-header::before { display: none; }
 
 /* A phone on its side: the index goes in one line. */
 @media (max-height: 520px) and (min-width: 600px) {

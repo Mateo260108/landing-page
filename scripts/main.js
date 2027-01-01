@@ -10,7 +10,6 @@ import * as acerca from './modules/acerca-de.js';
 import * as columnas from './modules/columnas.js';
 import * as experiencia from './modules/experiencia.js';
 import * as proyectos from './modules/proyectos.js';
-import * as contacto from './modules/contacto.js';
 
 const load = (src, fallback) => loadJSON(src).catch(err => { console.warn(err); return fallback; });
 
@@ -38,7 +37,7 @@ async function boot() {
   const ctx = { config, data, t, getLang, setLang, signature };
   const introDone = intro.init({ ...ctx, root: document.getElementById('intro') });
   const router = createRouter({
-    modules: { home: portada, about: acerca, columns: columnas, projects: proyectos, experience: experiencia, contact: contacto },
+    modules: { home: portada, about: acerca, columns: columnas, projects: proyectos, experience: experiencia },
     ctx: { ...ctx, firstReveal: introDone }
   });
 

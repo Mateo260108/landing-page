@@ -1,6 +1,8 @@
-import { h, reducedMotion } from '../utils.js';
+import { h, reducedMotion, sleep } from '../utils.js';
 import { perfLevel } from '../perf.js';
 import { createPhotoLens } from '../lib/photo-lens.js';
+import { flySignature } from '../travel.js';
+import * as contacto from './contacto.js';
 
 const PAGES = ['about', 'columns', 'projects', 'experience', 'contact'];
 const TURN = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" opacity=".38"/><path d="M1.8 11.2c2.6 4.6 15.6 5.4 20 .6M17.9 11.1l3.9.7-.5 4"/></svg>';
@@ -9,6 +11,7 @@ let ctx = null;
 let root = null;
 let gallery = null;     // kept between visits: its photos stay loaded
 let canvas = null;
+let layer = null;       // where Contact is built
 let way = 'side';       // how the photos turn: 'side' or 'up'
 
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -35,7 +38,7 @@ function render() {
     }, code.toUpperCase())));
 
   const index = h('nav', { class: 'portada-index', 'data-i18n-aria': 'nav.label', 'aria-label': t('nav.label') },
-    h('ol', {}, ...PAGES.map((page, i) => h('li', { 'data-reveal': '' },
+    h('ol', {}, ...PAGES.map((page, i) => h('li', { 'data-reveal': '', style: { '--i': i } },
       h('a', { href: `#/${page}` },
         h('span', { 'data-i18n': `nav.${page}` }, t(`nav.${page}`)),
         h('span', { class: 'portada-index__dots', 'aria-hidden': 'true' }),
@@ -55,12 +58,35 @@ function render() {
   });
 
   canvas.setAttribute('aria-label', t('home.photos'));
+  layer = h('div', { class: 'portada-contact', id: 'view-contact', role: 'region', 'data-i18n-aria': 'nav.contact', 'aria-label': t('nav.contact') });
   const page = h('div', { class: 'portada' }, canvas,
     h('div', { class: 'portada-shade', 'aria-hidden': 'true' }),
+    h('div', { class: 'portada-shade is-wide', 'aria-hidden': 'true' }),
     h('h1', { class: 'portada-sig', id: 'home-title', 'data-i18n-aria': 'home.name', 'aria-label': t('home.name') }, ctx.signature.cloneNode(true)),
-    index, lang, turn);
+    index, lang, turn, layer);
   root.replaceChildren(page);
   gallery.start(page, { hold: !!ctx.firstReveal });
+}
+
+/* The page has two faces over the same photos: the signature with the index, and Contact. The change itself is in portada.css. */
+export async function face(route) {
+  const contact = route === 'contact';
+  const page = root.firstElementChild;
+  const still = reducedMotion(), { swap } = ctx.config.contact;
+  const flight = still ? null : flySignature(page.querySelector('.portada-sig svg'), document.querySelector('.site-sig svg'), { back: !contact, duration: swap });
+  if (contact) {
+    await contacto.init({ ...ctx, root: layer });
+    layer.getBoundingClientRect();      // the boxes start from outside
+    page.classList.add('is-contact');
+    layer.querySelector('.contacto-dock')?.focus({ preventScroll: true });
+    await flight;
+  } else {
+    page.classList.remove('is-contact');
+    await (flight ?? sleep(0));
+    contacto.destroy();
+    layer.replaceChildren();
+    page.querySelector('.portada-index [href="#/contact"]').focus({ preventScroll: true });
+  }
 }
 
 /* Loads the photos in advance, for visits that start in another section. */
@@ -74,12 +100,18 @@ export async function init(c) {
   root = c.root;
   prepare(c);
   render();
-  Promise.resolve(c.firstReveal).then(() => gallery.enter());
+  const page = root.firstElementChild;
+  if (c.route === 'contact') await contacto.init({ ...ctx, root: layer });
+  Promise.resolve(c.firstReveal).then(() => {
+    gallery.enter();
+    if (c.route === 'contact') requestAnimationFrame(() => page.classList.add('is-contact'));
+  });
 }
 
-export function destroy() { gallery?.stop(); }
+export function destroy() { contacto.destroy(); gallery?.stop(); }
 
 /* The texts change by themselves (data-i18n); the photos never stop. */
 export function updateLanguage(lang) {
   root?.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === lang)));
+  contacto.updateLanguage();
 }

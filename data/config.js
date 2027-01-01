@@ -20,11 +20,6 @@ export const config = {
     weakMemory: 2,            // GB of memory or fewer: start at level 1
     weakCores: 2,             // CPU cores or fewer: start at level 1
     galleryRatio: [2, 1.5, 1],// most device pixels per CSS pixel of the photo wall, per level
-    dotGrid: [                // contact background overrides per level
-      { maxRatio: 2 },
-      { maxRatio: 1.5, gap: 26 },
-      { maxRatio: 1, gap: 32, tension: 0 }
-    ]
   },
 
   githubUser: 'Mateo260108',
@@ -155,12 +150,7 @@ export const config = {
   },
 
   contact: {
-    dotGrid: {
-      dotSize: 4, gap: 20, proximity: 140, strength: 0.5, bounce: 0.3, tension: 0.4,
-      returnDuration: 1.4, shockRadius: 320, shockStrength: 5, swell: 0.4, stretch: 0.2,
-      glow: 0.25, fade: 0.5
-    },
-    revealRadius: 110,        // px radius of the colour reveal around the cursor
+    swap: 900,                // ms the signature takes between its place on the home page and the corner
     mail: {
       open: 700,              // ms the mail window grows out of the email tile
       close: 520,             // ms it shrinks back into the tile

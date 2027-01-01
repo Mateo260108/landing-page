@@ -15,37 +15,41 @@ export async function paintUnder(home) {
   page.style.opacity = '';
 }
 
-/* Between the home page and a section, both ways: a circle opens the photos from the small signature, or closes them on it,
-   while the signature flies between its place on the home page and the corner. */
-export async function travel({ home, opening, duration }) {
+/* The signature flies between its place on the home page and the corner. */
+export async function flySignature(big, small, { back = false, duration }) {
   const body = document.body;
-  const page = home.querySelector('.portada');
-  const big = home.querySelector('.portada-sig svg');
-  const small = document.querySelector('.site-sig svg');
-  if (!page || !big || !small) return;
   const a = big.getBoundingClientRect(), b = small.getBoundingClientRect();
-  const centre = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
-
   const fly = big.cloneNode(true);
   fly.classList.add('sig-travel');
   Object.assign(fly.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
   body.append(fly);
   body.classList.add('is-travelling');
-
-  const order = frames => (opening ? frames.reverse() : frames);
-  const play = (node, frames, options) => node.animate(order(frames), { duration, easing: EASE, fill: 'both', ...options }).finished.catch(() => {});
   const scale = Math.min(b.width / a.width, b.height / a.height);
-  const at = `at ${centre.x}px ${centre.y}px`;
+  const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+  const frames = [
+    { transform: 'none', strokeWidth: getComputedStyle(big).strokeWidth },
+    { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, strokeWidth: getComputedStyle(small.querySelector('path')).strokeWidth }
+  ];
+  await fly.animate(back ? frames.reverse() : frames, { duration, easing: EASE, fill: 'both' }).finished.catch(() => {});
+  fly.remove();
+  body.classList.remove('is-travelling');
+}
+
+/* Between the home page and a section, both ways: a circle opens the photos from the small signature, or closes them on it. With `fly`,
+   the signature goes along; from Contact it is already in the corner. */
+export async function travel({ home, opening, duration, fly }) {
+  const page = home.querySelector('.portada');
+  const big = home.querySelector('.portada-sig svg');
+  const small = document.querySelector('.site-sig svg');
+  if (!page || !big || !small) return;
+  const b = small.getBoundingClientRect();
+  const x = b.left + b.width / 2, y = b.top + b.height / 2;
+  const frames = [{ clipPath: `circle(${coverRadius(x, y)}px at ${x}px ${y}px)` }, { clipPath: `circle(0px at ${x}px ${y}px)` }];
 
   await Promise.all([
-    play(page, [{ clipPath: `circle(${coverRadius(centre.x, centre.y)}px ${at})` }, { clipPath: `circle(0px ${at})` }]),
-    play(fly, [
-      { transform: 'none', strokeWidth: getComputedStyle(big).strokeWidth },
-      { transform: `translate(${centre.x - a.left - a.width / 2}px, ${centre.y - a.top - a.height / 2}px) scale(${scale})`, strokeWidth: getComputedStyle(small.querySelector('path')).strokeWidth }
-    ])
+    page.animate(opening ? frames.reverse() : frames, { duration, easing: EASE, fill: 'both' }).finished.catch(() => {}),
+    fly && flySignature(big, small, { back: opening, duration })
   ]);
   page.getAnimations().forEach(x => x.cancel());
   if (!opening) page.style.visibility = 'hidden';
-  fly.remove();
-  body.classList.remove('is-travelling');
 }

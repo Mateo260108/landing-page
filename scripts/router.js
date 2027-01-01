@@ -3,6 +3,8 @@ import { blurFx, watch } from './perf.js';
 import { paintUnder, travel } from './travel.js';
 
 const ROUTES = ['home', 'about', 'columns', 'projects', 'experience', 'contact'];
+/* Contact is the other face of the home page: same view and same photos, which do not stop between the two. */
+const host = route => (route === 'contact' ? 'home' : route);
 
 /* Staggered entrance for every [data-reveal] element inside `root`. */
 export function reveal(root, cfg, { delay = 0, blur = true } = {}) {
@@ -34,17 +36,24 @@ export function createRouter({ modules, ctx }) {
 
   async function go() {
     const next = parse();
-    if (next === current) { modules[next]?.updatePath?.(path()); return; }
+    if (next === current) { modules[host(next)]?.updatePath?.(path()); return; }
     const prev = current;
     current = next;
     document.body.dataset.route = next;
 
     document.querySelector('.site-sig')?.setAttribute('tabindex', next === 'home' ? '-1' : '0');
 
-    const view = document.getElementById(`view-${next}`);
-    const old = prev && document.getElementById(`view-${prev}`);
+    if (prev && host(prev) === host(next)) {
+      await modules[host(next)].face(next);
+      watch(ctx.config.performance.entry, { settle: true });
+      return;
+    }
+    document.body.classList.toggle('sig-stays', prev === 'contact');   // over the photos until they have closed
+
+    const view = document.getElementById(`view-${host(next)}`);
+    const old = prev && document.getElementById(`view-${host(prev)}`);
     const leave = () => {
-      modules[prev]?.destroy?.();
+      modules[host(prev)]?.destroy?.();
       old.getAnimations().forEach(a => a.cancel());
       old.innerHTML = '';
       old.hidden = true;
@@ -52,15 +61,15 @@ export function createRouter({ modules, ctx }) {
     };
 
     /* To or from the home page both are seen at once: one opens or closes over the other. */
-    if (prev && (prev === 'home' || next === 'home') && !reducedMotion()) {
-      const opening = next === 'home';
+    if (prev && (host(prev) === 'home' || host(next) === 'home') && !reducedMotion()) {
+      const opening = host(next) === 'home';
       let arrive;
       const arrived = new Promise(resolve => { arrive = resolve; });
       view.hidden = false;
-      await modules[next]?.init({ ...ctx, root: view, firstReveal: opening ? null : arrived });
+      await modules[host(next)]?.init({ ...ctx, root: view, route: next, firstReveal: opening ? null : arrived });
       if (!opening) await paintUnder(old);
       reveal(view, cfg, { delay: cfg.home * 0.5, blur: false });   // the circle is enough: blurring at the same time made it stutter
-      await travel({ home: opening ? view : old, opening, duration: cfg.home });
+      await travel({ home: opening ? view : old, opening, duration: cfg.home, fly: (opening ? next : prev) === 'home' });
       leave();
       arrive();
     } else {
@@ -74,11 +83,12 @@ export function createRouter({ modules, ctx }) {
         leave();
       }
       document.querySelectorAll('.view').forEach(v => { v.hidden = v !== view; });
-      await modules[next]?.init({ ...ctx, root: view });
+      await modules[host(next)]?.init({ ...ctx, root: view, route: next });
       if (!prev && ctx.firstReveal) await ctx.firstReveal;
       reveal(view, cfg, { delay: prev || reducedMotion() ? 0 : cfg.home * 0.5 });
     }
-    modules[next]?.updatePath?.(path(), { entering: true });
+    document.body.classList.remove('sig-stays');
+    modules[host(next)]?.updatePath?.(path(), { entering: true });
     watch(ctx.config.performance.entry, { settle: true });
   }
 
@@ -90,7 +100,7 @@ export function createRouter({ modules, ctx }) {
       return queue();
     },
     current: () => current,
-    module: () => modules[current],
+    module: () => modules[host(current)],
     reveal: root => reveal(root, cfg)
   };
 }

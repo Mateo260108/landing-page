@@ -1,6 +1,4 @@
 import { tr, h, loadSvg, reducedMotion, typewriter, sleep } from '../utils.js';
-import { perfLevel } from '../perf.js';
-import { createDotGrid } from '../lib/dot-grid.js';
 
 let s = null;
 
@@ -11,12 +9,6 @@ const NETWORKS = [
   { id: 'x', icon: 'assets/svg/ui/x.svg', label: 'X', bg: '#000000', fg: '#ffffff' },
   { id: 'email', icon: 'assets/svg/ui/mail.svg', label: 'Email', bg: '#EA4335', fg: '#ffffff' }
 ];
-
-const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-function readColors() {
-  s.colors = { base: css('--dot-base') || '#c9c4b8', active: css('--dot-active') || '#1c1b19' };
-}
 
 /* LinkedIn and X: a small copy of the profile. */
 function profilePreview(net, c, lang, text, handle) {
@@ -85,8 +77,7 @@ async function build() {
   const icons = await Promise.all(NETWORKS.map(n => loadSvg(n.icon)));
   if (!s) return;
 
-  const canvas = h('canvas', { class: 'contacto-grid', 'aria-hidden': 'true' });
-  const dock = h('ul', { class: 'contacto-dock' }, ...NETWORKS.map((net, i) => {
+  const dock = h('ul', { class: 'contacto-dock', tabindex: '-1' }, ...NETWORKS.map((net, i) => {
     const isMail = net.id === 'email';
     const tile = h(isMail ? 'button' : 'a', {
       class: 'contacto-tile', type: isMail ? 'button' : null,
@@ -98,27 +89,33 @@ async function build() {
     );
     if (isMail) tile.addEventListener('click', () => openMail(tile));
     const preview = PREVIEWS[net.id]?.(net, c, lang);
-    return h('li', { class: 'contacto-item', 'data-net': net.id, 'data-reveal': '' }, preview, tile);
+    const item = h('li', { class: 'contacto-item', 'data-net': net.id, style: { '--i': i } }, preview, tile);
+    bindColour(item, tile);
+    return item;
   }));
 
-  s.root.innerHTML = '';
-  s.root.append(h('div', { class: 'contacto' }, canvas, h('div', { class: 'contacto-content' }, dock)));
-  s.dock = dock;
+  s.root.replaceChildren(h('div', { class: 'contacto' }, dock));
+}
 
-  s.onMove = e => {
-    for (const tile of s.dock.querySelectorAll('.contacto-tile')) {
-      const r = tile.getBoundingClientRect();
-      tile.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      tile.style.setProperty('--my', `${e.clientY - r.top}px`);
-    }
+/* The colour opens from the point where the pointer comes in until it fills the whole box, and closes where it goes out. */
+function bindColour(item, tile) {
+  const colour = tile.querySelector('.contacto-tile__color');
+  const at = e => {
+    const r = tile.getBoundingClientRect();
+    colour.style.setProperty('--x', `${Math.min(r.width, Math.max(0, e.clientX - r.left))}px`);
+    colour.style.setProperty('--y', `${Math.min(r.height, Math.max(0, e.clientY - r.top))}px`);
   };
-  window.addEventListener('pointermove', s.onMove, { passive: true });
-  s.dock.style.setProperty('--reveal', `${s.cfg.revealRadius}px`);
-
-  readColors();
-  const lite = s.ctx.config.performance.dotGrid;
-  const gap = lite[perfLevel()].gap ?? s.cfg.dotGrid.gap;   // fixed per visit to the section, so the dots never jump
-  s.grid = createDotGrid(canvas, () => ({ ...s.cfg.dotGrid, ...lite[perfLevel()], gap, baseColor: s.colors.base, activeColor: s.colors.active }));
+  item.addEventListener('pointerenter', e => {
+    if (!colour.getAnimations().length) {      // closed: the circle moves to the new point before it opens
+      colour.style.transition = 'none';
+      at(e);
+      colour.getBoundingClientRect();
+      colour.style.transition = '';
+    }
+    tile.classList.add('is-lit');
+  });
+  item.addEventListener('pointerleave', e => { at(e); tile.classList.remove('is-lit'); });
+  item.addEventListener('pointerdown', e => e.stopPropagation());      // the boxes do not drag the photos
 }
 
 /* Email: a terminal-style composer, the same window language as Experience. */
@@ -169,7 +166,7 @@ async function openMail(tile) {
       closeBtn),
     form);
   const overlay = h('div', { class: 'contacto-mail' }, h('div', { class: 'contacto-mail__backdrop' }), win);
-  s.root.querySelector('.contacto').append(overlay);
+  document.body.append(overlay);      // out of the home page, which drags the photos and does not let text be selected
   s.mail = { overlay, tile };
 
   const tr0 = tile.getBoundingClientRect();
@@ -275,9 +272,8 @@ export async function init(ctx) {
 }
 
 function teardown() {
-  s.grid?.destroy();
-  window.removeEventListener('pointermove', s.onMove);
   if (s.mailKey) window.removeEventListener('keydown', s.mailKey);
+  s.mail?.overlay.remove();
   s.mail = null;
 }
 

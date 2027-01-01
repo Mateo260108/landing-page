@@ -61,8 +61,6 @@
   --icon-bg: #1a1a1a;
   --paper-card: #1a1a19;
   --fold-shade: rgba(0, 0, 0, .55);
-  --dot-base: #34332f;
-  --dot-active: #f2f0ea;
   --gallery-line: #3a3a37;    /* lines between the photos of the home page: a little lighter than --bg */
 }
 
