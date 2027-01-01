@@ -1,5 +1,6 @@
 import { tr, h, sleep, typewriter, reducedMotion, clamp, escapeHtml, loadSvg } from '../utils.js';
 import { blurFx } from '../perf.js';
+import { miniPc } from '../mini-pc.js';
 
 let s = null;
 
@@ -88,15 +89,18 @@ async function buildDom() {
   const drum = h('div', { class: 'exp-drum', 'aria-hidden': 'true' }, ring);
   const panel = h('div', { class: 'exp-panel', 'aria-live': 'polite', 'data-reveal': '' });
 
+  const pc = miniPc();
+
   s.root.append(h('div', { class: 'exp' },
+    h('div', { class: 'exp-desk', 'aria-hidden': 'true', 'data-reveal': 'fade' }),
     h('div', { class: 'exp-grid' },
       h('div', { class: 'exp-left', 'data-reveal': '' },
         h('div', { class: 'exp-drum-wrap' }, drum, listbox),
         h('p', { class: 'exp-hint', 'data-i18n': 'exp.hint' }, t('exp.hint'))),
-      panel
+      h('div', { class: 'exp-right' }, panel, h('div', { 'data-reveal': '' }, pc))
     )
   ));
-  Object.assign(s, { drum, ring, listbox, panel, cards: [...ring.children].map(el => ({ el, slot: +el.dataset.slot })), titles: [...ring.querySelectorAll('.exp-card__title')] });
+  Object.assign(s, { drum, ring, listbox, panel, pc, cards: [...ring.children].map(el => ({ el, slot: +el.dataset.slot })), titles: [...ring.querySelectorAll('.exp-card__title')] });
   layout();
   bindDrum();
 }
@@ -274,22 +278,25 @@ function windowShell(item, lang) {
     ),
     body
   );
-  return { win, body };
+  /* The corner next to the mini PC becomes the tail of a speech bubble */
+  const tail = h('div', { class: 'exp-bubble__tail', 'aria-hidden': 'true', html: '<svg viewBox="0 0 72 48" width="72" height="48"><path class="is-fill" d="M1 -1.5L.5 0C.5 20 14 38 42 47C33 33 40 11 70 0V-1.5z"/><path d="M.5 -1C.5 20 14 38 42 47C33 33 40 11 70 -.5"/></svg>' });
+  return { win: h('div', { class: 'exp-bubble' }, win, tail), body };
 }
 
 async function playPanel(item, signal, instant = false) {
   const lang = s.ctx.getLang();
   const cfg = s.cfg;
   const { win, body } = windowShell(item, lang);
+  s.pc.classList.remove('is-busy');
   const old = [...s.panel.children];
   if (old.length && !instant && !reducedMotion()) {
-    await Promise.all(old.map(n => n.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }],
+    await Promise.all(old.map(n => n.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }],
       { duration: 320, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {})));
     if (signal.aborted) return;
   }
   s.panel.replaceChildren(win);
   if (!instant && !reducedMotion()) [win].forEach((n, i) => n.animate(
-    [{ opacity: 0, transform: 'translateY(12px)', ...blurFx(4) }, { opacity: 1, transform: 'none', ...blurFx(0) }],
+    [{ opacity: 0, transform: 'scale(.9)', ...blurFx(4) }, { opacity: 1, transform: 'none', ...blurFx(0) }],
     { duration: 650, delay: i * 90, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
   const output = () => renderers[item.format]?.(item.output, lang) ?? h('pre', {}, JSON.stringify(item.output, null, 2));
 
@@ -300,6 +307,8 @@ async function playPanel(item, signal, instant = false) {
   const cmd = h('pre', { class: 'exp-cmd' });
   const caret = h('span', { class: 'exp-caret' });
   body.append(cmd, caret);
+  s.pc.classList.add('is-busy');   // it works until it has the answer
+  signal.addEventListener('abort', () => s?.pc.classList.remove('is-busy'), { once: true });
   const done = await typewriter(cmd, item.command, cfg.typeSpeed, { signal });
   if (!done || signal.aborted) return;
   await sleep(cfg.commandHold);
@@ -311,6 +320,7 @@ async function playPanel(item, signal, instant = false) {
   const out = output();
   out.classList.add('is-in');
   body.replaceChildren(out);
+  s.pc.classList.remove('is-busy');
 }
 
 export async function init(ctx) {
