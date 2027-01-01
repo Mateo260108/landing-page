@@ -68,11 +68,11 @@
    of it. What is flat is placed here; the lines, in px, come from the script. Screen and keys have layers of their own, so that opening a
    window or pressing a key does not paint the whole laptop again. */
 .zb {
-  position: relative; container-type: inline-size; aspect-ratio: 1000 / 829; margin-left: auto;
-  width: min(91%, max(480px, calc((100svh - var(--header-h) - 76px) * 1.08)));
+  position: relative; container-type: inline-size; aspect-ratio: 1000 / 915; margin-left: auto;
+  width: min(91%, max(480px, calc((100svh - var(--header-h) - 76px) * .96)));
 }
 /* Next to the drum (placeLaptop in experiencia.js), up to the margin of the page if the window is high enough. */
-.zb.is-near { margin-left: calc(var(--near) + var(--over, 0px)); width: min((100% - var(--near)) / 1.08, max(480px, calc((100svh - var(--header-h) - 76px) * 1.08))); }
+.zb.is-near { margin-left: calc(var(--near) + var(--over, 0px)); width: min((100% - var(--near)) / 1.08, max(480px, calc((100svh - var(--header-h) - 76px) * .96))); }
 .zb__tinta { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; max-width: none; pointer-events: none; will-change: transform; }
 .zb__tinta path { fill: none; stroke: var(--ink-soft); stroke-width: var(--pluma, 1.2); stroke-linejoin: round; stroke-linecap: round; }
 .zb__tinta :is(.zb__lid, .zb__base, .zb__edge) { stroke: var(--text-2); }
@@ -87,7 +87,7 @@
 .zb__tinta .zb__nub { fill: var(--bg-3); stroke: var(--text-2); }
 .zb__pulsadas path { fill: var(--text); stroke: none; opacity: 0; }
 /* Flat, at the size of the screen; the script lays it on the drawing. */
-.zb__pantalla { position: absolute; left: 0; top: 0; width: 97.4%; height: 66.1%; transform-origin: 0 0; }
+.zb__pantalla { position: absolute; left: 0; top: 0; width: 97.4%; height: 59.9%; transform-origin: 0 0; }
 
 /* What is on the screen, always 16:9. What does not fit slides (slideOutput in experiencia.js). */
 .exp-panel { display: flex; height: 100%; contain: strict; will-change: transform; }
@@ -148,7 +148,7 @@
 @media (max-width: 860px) {
   .exp-grid { grid-template-columns: minmax(0, 1fr); }
   .exp { align-items: start; }
-  .zb { width: min(98%, 640px); margin-inline: auto; }
+  .zb { width: min(98%, 640px, max(560px, (100svh - 520px) / .915)); margin-inline: auto; }      /* smaller in low tablets, so that it all fits or almost */
   .exp-drum { --card-h: 88px; height: 360px; }
 }
 /* On a phone each step uses the whole width, so that the screen does not become a tower. */

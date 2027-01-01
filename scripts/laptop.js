@@ -9,7 +9,7 @@ import { lensOf } from './lib/lens.js';
    [right, up, towards the viewer] from the middle of the hinge. */
 const SCREEN = { x: 487, top: 25, bottom: 573 };
 const HINGE = 619, DEEP = 608, EDGE = 28;         // height of the lid; depth and thickness of the base
-const FROM = 4500, ABOVE = 15.9 * Math.PI / 180;  // where it is seen from: distance, and angle over the table
+const FROM = 4500, ABOVE = config.experience.above * Math.PI / 180;      // where it is seen from: distance, and angle over the table
 const [SIN, COS] = [Math.sin(ABOVE), Math.cos(ABOVE)];
 const onLid = (x, y) => [x, HINGE - y, 0];
 /* z: from the hinge (0) to the front edge (1); under: units below the top of the base. The last number is how far it is from the hinge. */
@@ -51,7 +51,7 @@ function camera(node) {
     const near = FROM / (FROM - c + COS * deep * less);
     return [(a + deep * sin) * near, -(b + SIN * deep * less) * near];
   };
-  const outline = [-500, 0, 500].flatMap(e => [onLid(e, 0), inBase(e, 1), inBase(e, 1, EDGE)]);
+  const outline = [-500, 0, 500].flatMap(e => [onLid(e, 0), ...[0, 1].flatMap(z => [inBase(e, z), inBase(e, z, EDGE)])]);
   const bounds = see => { const all = outline.map(see); return [0, 1].flatMap(n => [Math.min(...all.map(p => p[n])), Math.max(...all.map(p => p[n]))]); };
   const lens = lensOf(config.home.gallery, page.clientWidth, innerHeight), [x0, x1, y0, y1] = bounds(look);
 
