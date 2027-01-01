@@ -53,7 +53,7 @@ h1, h2, h3, p { margin: 0; }
   *, *::before, *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    transition-duration: 0s !important;          /* not 1ms: it would delay every change, and what is measured right after would be the old size */
     scroll-behavior: auto !important;
   }
 }
