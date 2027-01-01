@@ -54,6 +54,3 @@ h1, h2, h3, p { margin: 0; }
     scroll-behavior: auto !important;
   }
 }
-
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-.theme-switching * { transition: none !important; }

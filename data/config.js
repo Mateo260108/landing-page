@@ -5,7 +5,7 @@ export const config = {
     revealStagger: 90,        // ms between consecutive elements
     revealDistance: 18,       // px elements rise while appearing
     langFade: 260,            // ms text fades out (and 1.4x back in) when the language changes
-    themeReveal: 750          // ms of the circular theme switch from the toggle button
+    home: 1150                // ms of the circle that opens or closes the home page while the signature flies
   },
 
   performance: {
@@ -19,22 +19,12 @@ export const config = {
     remember: 86400000,       // ms a reduced level is kept for later visits (24 h)
     weakMemory: 2,            // GB of memory or fewer: start at level 1
     weakCores: 2,             // CPU cores or fewer: start at level 1
+    galleryRatio: [2, 1.5, 1],// most device pixels per CSS pixel of the photo wall, per level
     dotGrid: [                // contact background overrides per level
       { maxRatio: 2 },
       { maxRatio: 1.5, gap: 26 },
       { maxRatio: 1, gap: 32, tension: 0 }
     ]
-  },
-
-  navDrum: {
-    step: 60,                 // deg between sections
-    radius: 74,               // px radius of the drum
-    dragFactor: 0.6,          // deg per px dragged
-    edgeResistance: 0.3,      // drag factor past the first or last section (rubber band)
-    flick: 130,               // ms of release speed projected to choose the section
-    snapStiffness: 0.16,      // spring pull towards the chosen section
-    clickThreshold: 6,        // px of movement before a press counts as a drag
-    returnDelay: 6000         // ms before it turns back to the section being viewed
   },
 
   githubUser: 'Mateo260108',
@@ -46,18 +36,13 @@ export const config = {
     scribbleStagger: 160,     // ms the H scribble starts after the M scribble
     holdAfterSignature: 350,  // ms before the dot enters
     dotSize: 16,              // px, starting dot diameter
-    dotGrowth: [1, 1.45, 2.1],// dot scale after each impact (zoom feel)
-    sceneZoom: [1, 1.08, 1.16],
-    hopDuration: [620, 720, 820], // ms per parabolic hop (entry, hop 2, final hop)
-    hopHeight: [0.22, 0.26, 0.3], // apex height as a fraction of viewport height
+    dotGrowth: [1, 1.9],      // dot scale at the bounce and on landing in the centre
+    hopDuration: [620, 820],  // ms per parabolic hop (entry, final hop)
+    hopHeight: [0.13, 0.3],   // apex height as a fraction of viewport height
     squash: 0.55,             // 0..1 vertical squash at impact
     squashDuration: 320,      // ms elastic recovery
-    inversionDuration: 700,   // ms for each colour inversion to reach the corners
-    finalSwell: 2.4,          // dot scale during the last black frame
-    finalHold: 260,           // ms the black frame holds before the star opens
-    starDuration: 900,        // ms for the final circle to clear the screen
-    whiteHold: 380,           // ms of clean white before the home appears
-    fadeOut: 500
+    openDuration: 1250,       // ms for the circle to reach the corners and leave the photos in view
+    skipDuration: 620         // same, when the intro is skipped
   },
 
   experience: {
@@ -122,8 +107,23 @@ export const config = {
   },
 
   home: {
-    typeSpeed: 130,           // ms per character of the welcome (the caret keeps blinking after)
-    typeDelay: 350            // ms after the section appears before the welcome starts typing
+    gallery: {
+      cell: 0.18,             // width of a cell, as a fraction of the window (root of width x height); lower = more photos
+      minCell: 118,           // px it never goes below
+      fill: 0.86,             // part of its cell a photo takes up
+      lens: 1.12,             // fisheye: 0 = flat wall; 1.3 = very curved (never above 1.5)
+      line: 1,                // px of the lines between photos
+      brightness: 0.82,       // light of the photos
+      edge: 0.75,             // how much they darken towards the corners
+      speed: 0.11,            // cells per second of the slow turn
+      settle: 1.5,            // how soon a push or a change of direction returns to the slow turn; lower = longer
+      maxSpeed: 14,           // cells per second a push can reach
+      enterSpeed: 3.2,        // cells per second on arriving at the page
+      enterZoom: 1.55,        // how close the photos start on arriving
+      enterDuration: 2200,    // ms to step back from there
+      fade: 600,              // ms for each photo to appear once loaded
+      texture: [512, 256]     // px kept of each photo: computer, phone (powers of two)
+    }
   },
 
   about: {

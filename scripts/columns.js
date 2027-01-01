@@ -19,13 +19,6 @@ export async function loadColumns() {
 
   return {
     column,
-    all: async () => (await Promise.all(ids.map(post))).filter(Boolean),
-    async latest() {
-      for (const id of ids) {
-        const found = await post(id);
-        if (found) return found;
-      }
-      return null;
-    }
+    all: async () => (await Promise.all(ids.map(post))).filter(Boolean)
   };
 }

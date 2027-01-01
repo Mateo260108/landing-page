@@ -21,7 +21,8 @@ export function apply(root = document) {
 /* Text fades out, swaps language and fades back in. */
 export async function setLang(next) {
   if (!dictionaries[next] || next === lang || switching) return;
-  const targets = [document.querySelector('main'), document.querySelector('.site-nav')].filter(Boolean);
+  const index = document.querySelector('.portada-index');       // on the home page only the index has words: the photos never stop
+  const targets = [index ?? document.querySelector('main')].filter(Boolean);
   const d = reducedMotion() ? 1 : config.transitions.langFade;
   switching = true;
   await Promise.all(targets.map(n => n.animate([{ opacity: 1, ...blurFx(0) }, { opacity: 0, ...blurFx(4) }],

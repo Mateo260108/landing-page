@@ -49,6 +49,8 @@ export async function loadJSON(src) {
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+/* Radius of the circle centred on (x, y) that covers the window. */
+export const coverRadius = (x, y) => Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 2;
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
 export const easeInOutCubic = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);

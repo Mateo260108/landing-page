@@ -19,8 +19,12 @@
   --radius-lg: 24px;
   --radius-pill: 999px;
 
-  --header-h: 52px;           /* height of the nav bar; the small signature matches it */
+  --header-h: 52px;           /* height of the small signature, which leads back home */
   --page-pad: clamp(16px, 3.4vw, 72px);   /* side margin: every section goes from one to the other */
+
+  --home-sig-w: min(74vw, 700px, 62vh);   /* signature of the intro and the home page: same place and size in both */
+  --home-sig-y: 38%;                      /* height of its centre */
+  --home-sig-stroke: 2.6;
 
   --blur: 18px;               /* backdrop blur of glass surfaces */
   --ease-out: cubic-bezier(.22, 1, .36, 1);
@@ -34,33 +38,8 @@
   --paper: #f6f3ec;           /* intro light colour */
 }
 
-:root, [data-theme='light'] {
-  color-scheme: light;
-  --bg: #f6f3ec;              /* blanco hueso */
-  --bg-2: #efebe2;            /* crema desaturado */
-  --bg-3: #e5e1d7;
-  --text: #1c1b19;
-  --text-2: #57554f;
-  --text-3: #66635c;            /* textos pequeños: 4,5:1 sobre todos los fondos */
-  --ink-soft: #8d8a83;          /* solo dibujo y letras grandes */
-  --line: rgba(28, 27, 25, .12);
-  --line-strong: rgba(28, 27, 25, .22);
-  --surface: rgba(255, 253, 248, .55);
-  --surface-solid: rgba(250, 248, 242, .94);
-  --surface-strong: rgba(255, 253, 248, .78);
-  --surface-dark: rgba(28, 27, 25, .06);
-  --shadow: 0 1px 2px rgba(28, 27, 25, .05), 0 8px 30px rgba(28, 27, 25, .06);
-  --shadow-lg: 0 2px 6px rgba(28, 27, 25, .06), 0 24px 60px rgba(28, 27, 25, .12);
-  --invert-bg: #1c1b19;
-  --invert-text: #f6f3ec;
-  --icon-bg: #f6f3ec;
-  --paper-card: #f1eee6;
-  --fold-shade: rgba(28, 27, 25, .17); /* shadow next to a fold in the paper */
-  --dot-base: #c9c4b8;
-  --dot-active: #1c1b19;
-}
-
-[data-theme='dark'] {
+/* Only dark. */
+:root {
   color-scheme: dark;
   --bg: #0d0d0d;
   --bg-2: #141414;
@@ -84,6 +63,7 @@
   --fold-shade: rgba(0, 0, 0, .55);
   --dot-base: #34332f;
   --dot-active: #f2f0ea;
+  --gallery-line: #3a3a37;    /* lines between the photos of the home page: a little lighter than --bg */
 }
 
 /* Low-resource mode: opaque surfaces instead of blurred ones; level 2 also drops the large shadows. */

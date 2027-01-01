@@ -1,11 +1,6 @@
-import { reducedMotion, sleep, lerp, easeOutCubic } from '../utils.js';
+import { reducedMotion, sleep, lerp, easeOutCubic, coverRadius } from '../utils.js';
 
 let state = null;
-
-function coverRadius(cx, cy) {
-  const w = innerWidth, h = innerHeight;
-  return Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy)) + 2;
-}
 
 function tween(duration, fn, ease = t => t) {
   return new Promise(resolve => {
@@ -20,17 +15,14 @@ function tween(duration, fn, ease = t => t) {
   });
 }
 
-function expandLayer(root, color, cx, cy, duration) {
-  const layer = document.createElement('div');
-  layer.className = 'intro-layer';
-  layer.style.background = color;
-  root.querySelector('.intro-layers').append(layer);
-  const r = coverRadius(cx, cy);
-  const anim = layer.animate(
-    [{ clipPath: `circle(0px at ${cx}px ${cy}px)` }, { clipPath: `circle(${r}px at ${cx}px ${cy}px)` }],
-    { duration, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' }
-  );
-  return anim.finished.catch(() => {});
+/* The page, lifted over the intro, opens in a circle from (x, y). */
+function openPage({ x, y }, radius, duration) {
+  const main = document.querySelector('main');
+  document.body.classList.add('is-opening');
+  return main.animate(
+    [{ clipPath: `circle(${radius}px at ${x}px ${y}px)` }, { clipPath: `circle(${coverRadius(x, y)}px at ${x}px ${y}px)` }],
+    { duration, easing: 'cubic-bezier(.55,0,.25,1)' }
+  ).finished.catch(() => {});
 }
 
 async function drawSignature(svg, cfg) {
@@ -67,12 +59,11 @@ async function run(root, ctx) {
 
   root.style.background = paper;
   root.innerHTML = `
-    <div class="intro-layers"></div>
-    <div class="intro-scene"><div class="intro-sig"></div></div>
+    <div class="intro-sig"></div>
     <div class="intro-dot"><span></span></div>
     <button class="intro-skip" type="button">${ctx.t('intro.skip')}</button>`;
   root.removeAttribute('aria-hidden');
-  root.querySelector('.intro-skip').addEventListener('click', () => finish(true));
+  root.querySelector('.intro-skip').addEventListener('click', skip);
 
   const sig = ctx.signature.cloneNode(true);
   root.querySelector('.intro-sig').append(sig);
@@ -87,18 +78,16 @@ async function run(root, ctx) {
   const vb = sig.viewBox.baseVal;
   const rect = sig.getBoundingClientRect();
   const sx = rect.width / vb.width, sy = rect.height / vb.height;
-  const impact1 = { x: rect.left + 753 * sx, y: rect.top + 297 * sy };
-  const impact2 = { x: lerp(impact1.x, w / 2, 0.45), y: Math.min(h * 0.7, impact1.y + h * 0.08) };
+  const impact = { x: rect.left + 753 * sx, y: rect.top + 297 * sy };
   const centre = { x: w / 2, y: h / 2 };
 
-  const scene = root.querySelector('.intro-scene');
   const dotEl = root.querySelector('.intro-dot');
   const inner = dotEl.querySelector('span');
   const size = cfg.dotSize;
   dotEl.style.width = dotEl.style.height = `${size}px`;
   inner.style.background = ink;
 
-  const dot = { x: w + size * 2, y: impact1.y - h * 0.18, scale: 1 };
+  const dot = { x: w + size * 2, y: impact.y - h * 0.18, scale: 1 };
   const render = () => {
     dotEl.style.transform = `translate3d(${dot.x - size / 2}px, ${dot.y - size}px, 0) scale(${dot.scale})`;
   };
@@ -123,63 +112,33 @@ async function run(root, ctx) {
     { transform: 'scale(1,1)' }
   ], { duration: cfg.squashDuration, easing: 'ease-out' }).finished.catch(() => {});
 
-  const zoomScene = (origin, zoom) => {
-    scene.style.transformOrigin = `${origin.x}px ${origin.y}px`;
-    return scene.animate(
-      [{ transform: 'scale(1)', opacity: 1 }, { transform: `scale(${zoom})`, opacity: 0 }],
-      { duration: cfg.inversionDuration, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }
-    );
-  };
-
-  // Bounce 1: land on the signature's full stop, invert to ink.
-  await hop(impact1, cfg.hopDuration[0], cfg.hopHeight[0] * 0.6, 1);
+  // One bounce, on the signature's full stop.
+  await hop(impact, cfg.hopDuration[0], cfg.hopHeight[0], cfg.dotGrowth[0]);
   if (state.aborted) return;
   squash();
-  inner.style.background = paper;
-  expandLayer(root, ink, impact1.x, impact1.y, cfg.inversionDuration);
-  zoomScene(impact1, cfg.sceneZoom[1]);
 
-  // Bounce 2: invert back to paper.
-  await hop(impact2, cfg.hopDuration[1], cfg.hopHeight[1], cfg.dotGrowth[1]);
+  // It lands on the centre and opens: the circle that used to change the colour now shows the page.
+  await hop(centre, cfg.hopDuration[1], cfg.hopHeight[1], cfg.dotGrowth[1]);
   if (state.aborted) return;
-  squash();
-  inner.style.background = ink;
-  expandLayer(root, paper, impact2.x, impact2.y, cfg.inversionDuration);
-
-  // Final: drop exactly on the centre, no rebound.
-  await hop(centre, cfg.hopDuration[2], cfg.hopHeight[2], cfg.dotGrowth[2]);
-  if (state.aborted) return;
-  inner.animate([
-    { transform: `scale(${1 + cfg.squash * 0.7}, ${1 - cfg.squash})` },
-    { transform: 'scale(1,1)' }
-  ], { duration: cfg.squashDuration, easing: 'cubic-bezier(.34,1.56,.64,1)' });
-  inner.style.background = paper;
-  await expandLayer(root, ink, centre.x, centre.y, cfg.inversionDuration * 0.55);
-  if (state.aborted) return;
-  const from = dot.scale;
-  dotEl.style.transformOrigin = '50% 100%';
-  await tween(cfg.finalHold, t => { dot.scale = lerp(from, from * cfg.finalSwell, t); render(); }, easeOutCubic);
-  if (state.aborted) return;
-
-  const star = expandLayer(root, paper, centre.x, centre.y - (size * dot.scale) / 2, cfg.starDuration);
-  dotEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: cfg.starDuration * 0.4, fill: 'forwards' });
-  await star;
-  if (state.aborted) return;
-  await sleep(cfg.whiteHold);
+  const r = (size * dot.scale) / 2;
+  await finish({ x: centre.x, y: centre.y - r }, r, cfg.openDuration);
 }
 
-function finish(skipped = false) {
+/* From here on the page is in charge: its entrance starts as the circle opens. */
+async function finish(origin, radius, duration) {
   if (!state || state.done) return;
-  state.done = true;
-  state.aborted = true;
-  const root = state.root;
-  const dur = skipped ? 260 : state.ctx.config.intro.fadeOut;
-  window.removeEventListener('keydown', state.onKey);
-  const anim = root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, easing: 'ease', fill: 'forwards' });
+  state.done = state.aborted = true;
+  const { root, resolve, onKey } = state;
+  window.removeEventListener('keydown', onKey);
+  const opened = openPage(origin, radius, duration);
   document.body.classList.remove('is-intro');
-  state.resolve();
-  anim.finished.catch(() => {}).then(() => root.remove());
+  resolve();
+  await opened;
+  document.body.classList.remove('is-opening');
+  root.remove();
 }
+
+const skip = () => finish({ x: innerWidth / 2, y: innerHeight / 2 }, 0, state.ctx.config.intro.skipDuration);
 
 export function init(ctx) {
   const root = ctx.root;
@@ -187,16 +146,17 @@ export function init(ctx) {
     state = { root, ctx, resolve, aborted: false, done: false };
     if (reducedMotion()) {
       root.remove();
+      document.body.classList.remove('is-intro');
       resolve();
       return;
     }
-    state.onKey = e => { if (e.key === 'Escape') finish(true); };
+    state.onKey = e => { if (e.key === 'Escape') skip(); };
     window.addEventListener('keydown', state.onKey);
-    run(root, ctx).then(() => finish(false));
+    run(root, ctx);
   });
 }
 
-export function destroy() { finish(true); }
+export function destroy() { if (state) skip(); }
 export function updateLanguage() {
   const b = state?.root?.querySelector('.intro-skip');
   if (b) b.textContent = state.ctx.t('intro.skip');

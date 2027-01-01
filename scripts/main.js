@@ -1,9 +1,7 @@
 import { config } from '../data/config.js';
-import { initTheme, onThemeChange, getTheme } from './theme.js';
 import { apply as applyI18n, onLangChange, getLang, setLang, t } from './i18n-engine.js';
 import { createRouter } from './router.js';
 import { initPerf } from './perf.js';
-import { initNavDrum } from './nav-drum.js';
 import { loadColumns } from './columns.js';
 import { loadJSON, loadSvg } from './utils.js';
 import * as intro from './modules/intro.js';
@@ -19,9 +17,7 @@ const load = (src, fallback) => loadJSON(src).catch(err => { console.warn(err); 
 async function boot() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   initPerf();
-  initTheme();
   applyI18n();
-  initNavDrum();
 
   const [data, signature] = await Promise.all([
     Promise.all([
@@ -30,15 +26,16 @@ async function boot() {
       load('data/experiencia.json', { items: [] }),
       load('data/actividad.json', null),
       load('data/contacto.json', null),
+      load('data/galeria.json', { step: 1, photos: [] }),
       loadColumns()
-    ]).then(([about, projects, experience, activity, contact, columns]) => ({ about, projects, experience, activity, contact, columns })),
+    ]).then(([about, projects, experience, activity, contact, gallery, columns]) => ({ about, projects, experience, activity, contact, gallery, columns })),
     loadSvg('assets/svg/firma.svg')
   ]);
 
   const sig = signature.cloneNode(true);
   document.querySelector('.site-sig').append(sig);
 
-  const ctx = { config, data, t, getLang, setLang, getTheme, signature };
+  const ctx = { config, data, t, getLang, setLang, signature };
   const introDone = intro.init({ ...ctx, root: document.getElementById('intro') });
   const router = createRouter({
     modules: { home: portada, about: acerca, columns: columnas, projects: proyectos, experience: experiencia, contact: contacto },
@@ -46,11 +43,10 @@ async function boot() {
   });
 
   onLangChange(lang => router.module()?.updateLanguage?.(lang));
-  onThemeChange(theme => router.module()?.updateTheme?.(theme));
 
   await router.start();
   await introDone;
-  document.body.classList.remove('is-intro');
+  portada.prepare(ctx);
   data.columns.all();   // the rest of the posts, ready before Columns is opened
 }
 
