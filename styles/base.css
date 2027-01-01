@@ -44,6 +44,10 @@ h1, h2, h3, p { margin: 0; }
 .display { font-family: var(--font-display); font-weight: 400; letter-spacing: -.005em; line-height: 1.05; }
 .mono { font-family: var(--font-mono); }      /* code, figures and dates; words go in the letter of the index */
 /* What can be done in each section. */
+/* Words seen through the lens of the wall (scripts/lib/word-lens.js). */
+.word-lens { position: absolute; display: none; max-width: none; pointer-events: none; }
+.is-lensed > .word-lens { display: block; }
+
 .hint { font-size: 16px; line-height: 1.4; color: var(--text-3); }
 @media (max-width: 640px) { .hint { font-size: 14.5px; } }
 

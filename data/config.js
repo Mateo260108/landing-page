@@ -60,8 +60,10 @@ export const config = {
     readHold: 2500,           // ms an answer longer than the screen waits before it starts to slide
     readSpeed: 18,            // characters per second at which it slides, measured on full lines: lower is slower
     drawIn: 1100,             // ms the laptop has to draw itself before the first command is typed
-    turn: 7,                  // deg the laptop is turned, its outer side going away; straight ahead if it is in the middle of the window
-    bend: 0.7,                // how much the laptop's lines curve: 0 = straight, 1 = like the wall behind it
+    pcGap: 26,                // px between the drum and the laptop
+    pcHeight: 0.7,            // the most the laptop takes up of the window's height when it is next to the drum
+    lean: 15,                 // deg the base of the laptop comes out towards the side when it is next to the drum: higher = it sticks out more
+    bend: 0.7,                // how much its lines curve when it is seen from the front: 0 = straight, 1 = like the wall behind it
     wordBend: 0.5             // how much narrower the letters of the drum get towards the side: 0 = all the same, 1 = like the wall
   },
 

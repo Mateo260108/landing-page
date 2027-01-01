@@ -59,6 +59,8 @@
 }
 .exp-card.is-inked .exp-card__glyph { color: var(--text); }
 .exp-card__glyph svg { width: 28px; height: 28px; }
+.exp-tip { position: relative; }
+.exp-tip.is-lensed .exp-hint { opacity: 0; }
 .exp-hint { position: relative; margin-top: -14px; pointer-events: none; text-align: center; }
 
 .exp-right { min-width: 0; }
@@ -69,6 +71,8 @@
   position: relative; container-type: inline-size; aspect-ratio: 1000 / 829; margin-left: auto;
   width: min(91%, max(480px, calc((100svh - var(--header-h) - 76px) * 1.08)));
 }
+/* Next to the drum (placeLaptop in experiencia.js), up to the margin of the page if the window is high enough. */
+.zb.is-near { margin-left: calc(var(--near) + var(--over, 0px)); width: min((100% - var(--near)) / 1.08, max(480px, calc((100svh - var(--header-h) - 76px) * 1.08))); }
 .zb__tinta { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; max-width: none; pointer-events: none; will-change: transform; }
 .zb__tinta path { fill: none; stroke: var(--ink-soft); stroke-width: var(--pluma, 1.2); stroke-linejoin: round; stroke-linecap: round; }
 .zb__tinta :is(.zb__lid, .zb__base, .zb__edge) { stroke: var(--text-2); }

@@ -2,7 +2,7 @@ import { tr, h, loadSvg, reducedMotion, easeOutCubic, sleep } from '../utils.js'
 import { perfLevel } from '../perf.js';
 import { createReader } from '../reader.js';
 import { wall } from '../wall.js';
-import { nameLens } from '../lib/name-lens.js';
+import { wordLens } from '../lib/word-lens.js';
 
 let s = null;
 
@@ -81,7 +81,7 @@ async function build() {
     h('p', { class: 'proj-hint hint', 'data-i18n': 'proj.hint', 'data-reveal': '' }, t('proj.hint'))
   ));
   s.lens?.destroy();
-  s.lens = nameLens({ box: names, names: s.names });
+  s.lens = wordLens({ box: names, words: s.names, slide: true });
   Object.assign(s, { ring, stage, input, empty, cats, catBtns, catBar, cat: -1 });
   labelSearch();
   layout();

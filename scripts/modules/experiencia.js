@@ -2,6 +2,7 @@ import { tr, h, sleep, typewriter, reducedMotion, clamp, escapeHtml, loadSvg, pl
 import { blurFx } from '../perf.js';
 import { laptop } from '../laptop.js';
 import { drumLens, drumEnds } from '../lib/drum-lens.js';
+import { wordLens } from '../lib/word-lens.js';
 import { wall } from '../wall.js';
 
 let s = null;
@@ -96,12 +97,14 @@ async function buildDom() {
     h('div', { class: 'exp-grid' },
       h('div', { class: 'exp-left', 'data-reveal': '' },
         h('div', { class: 'exp-drum-wrap' }, drum, listbox),
-        h('p', { class: 'exp-hint hint', 'data-i18n': 'exp.hint' }, t('exp.hint'))),
-      h('div', { class: 'exp-right', 'data-reveal': '' }, pc.node)
+        h('div', { class: 'exp-tip' }, h('p', { class: 'exp-hint hint', 'data-i18n': 'exp.hint' }, t('exp.hint')))),
+      s.side = h('div', { class: 'exp-right', 'data-reveal': '' }, pc.node)
     )
   ));
   Object.assign(s, { drum, ring, listbox, panel, pc, cards: [...ring.children].map(el => ({ el, slot: +el.dataset.slot })), titles: [...ring.querySelectorAll('.exp-card__title')] });
   s.lens = drumLens({ wrap: drum.parentNode, box: drum, titles: s.titles });
+  const tip = s.root.querySelector('.exp-tip');
+  s.tip = wordLens({ box: tip, words: [tip.firstChild] });
   layout();
   bindDrum();
 }
@@ -109,24 +112,35 @@ async function buildDom() {
 /* Moves the ends of the drum to the lines of the wall. */
 function placeDrum() {
   const node = s.drum.closest('.exp-left'), column = placeOf(node), width = node.offsetWidth, page = document.documentElement.clientWidth, half = page / 2;
-  const pc = placeOf(s.pc.node).x, beside = pc > column.x + width;
+  const side = placeOf(s.side).x, beside = side > column.x + width;
   const { left, right, line } = drumEnds({
     left: column.x - half, right: column.x + width - half, middle: placeOf(s.drum).y + s.drum.offsetHeight / 2 - innerHeight / 2,
-    least: Math.min(column.x, 14) - half, limit: (beside ? pc - 26 : page - 10) - half, centred: !beside
+    least: Math.min(column.x, 14) - half, limit: (beside ? side + 20 : page - 10) - half, centred: !beside
   });
   node.style.setProperty('--from', `${left + half - column.x}px`);
   node.style.setProperty('--wide', `${right - left}px`);
   wall.align(line);
 }
 
+/* The laptop, next to the drum: there, close to the middle of the window, the wall hardly leans and the screen is easy to read. */
+function placeLaptop() {
+  const pc = s.pc.node, end = placeOf(s.drum).x + s.drum.offsetWidth, side = placeOf(s.side).x, beside = side > placeOf(s.side.previousElementSibling).x + 100;
+  pc.classList.toggle('is-near', beside);
+  if (!beside) return;
+  pc.style.setProperty('--near', `${end + s.cfg.pcGap - side}px`);
+  pc.style.setProperty('--over', `${pc.offsetWidth * 0.04}px`);     // the drawing is that much wider than its node on each side
+}
+
 function layout() {
   if (s.lens) placeDrum();
+  placeLaptop();
   const hgt = s.cards[0]?.el.offsetHeight || 96;
   fitWords(hgt);
   s.pc.draw();
   s.R = (hgt / (2 * Math.tan((s.step * Math.PI) / 360))) * s.cfg.radiusFactor;
   s.cards.forEach(({ el, slot }) => { el.style.transform = `rotateX(${-slot * s.step}deg) translateZ(${s.R}px)`; });
   const step = (s.step * Math.PI) / 180;
+  s.tip?.layout();
   s.lens?.layout({ strip: hgt, radius: (hgt / (2 * Math.sin(step / 2))) * s.cfg.radiusFactor, step });
   render();
 }
@@ -398,7 +412,7 @@ export async function init(ctx) {
   s.onResize = () => layout();
   window.addEventListener('resize', s.onResize);
   /* The size of each word depends on its font, which may still be on its way. */
-  const fonts = [s.titles[0], s.titles[0].nextElementSibling].map(n => { const css = getComputedStyle(n); return `${css.fontWeight} 20px ${css.fontFamily}`; });
+  const fonts = [s.titles[0], s.titles[0].nextElementSibling, s.root.querySelector('.exp-hint')].map(n => { const css = getComputedStyle(n); return `${css.fontWeight} 20px ${css.fontFamily}`; });
   Promise.all(fonts.map(f => document.fonts.load(f))).then(() => { if (s) layout(); });
   s.onScroll = () => glow(s.power);
   window.addEventListener('scroll', s.onScroll, { passive: true });
@@ -414,6 +428,7 @@ export function destroy() {
   window.removeEventListener('scroll', s.onScroll);
   wall.light(null);
   s.lens?.destroy();
+  s.tip?.destroy();
   s.abort?.abort();
   s = null;
 }

@@ -12,8 +12,8 @@ const HINGE = 619, DEEP = 608, EDGE = 28;         // height of the lid; depth an
 const FROM = 4500, ABOVE = 15.9 * Math.PI / 180;  // where it is seen from: distance, and angle over the table
 const [SIN, COS] = [Math.sin(ABOVE), Math.cos(ABOVE)];
 const onLid = (x, y) => [x, HINGE - y, 0];
-/* z: from the hinge (0) to the front edge (1); under: units below the top of the base. */
-const inBase = (x, z, under = 0) => [x, -SIN * z * DEEP - COS * under, COS * z * DEEP - SIN * under];
+/* z: from the hinge (0) to the front edge (1); under: units below the top of the base. The last number is how far it is from the hinge. */
+const inBase = (x, z, under = 0) => [x, -SIN * z * DEEP - COS * under, COS * z * DEEP - SIN * under, z * DEEP];
 
 /* The top of the base, from a photo of the keyboard (px): px goes from left to right and py from the hinge to the front edge. */
 const PHOTO = { x: 158.5, y: 65, w: 991, d: 665 };
@@ -39,34 +39,45 @@ const OTHERS = [   // row, left, right, characters, last row when the key is tal
 
 const mix = (a, b, t) => a + (b - a) * t;
 
-/* From the model to px of the node: turned on the table, seen in perspective, and with the curve that the wall has behind each line. */
+/* From the model to px of the node. Next to the drum it is on the wall: the lens bends and narrows it as it does the lines behind, and the base
+   comes out towards the side, as anything sticking out of a wall that bulges. In the middle of the window it is seen from the front, and only
+   its lines curve. */
 function camera(node) {
   const { x, y } = placeOf(node), width = node.offsetWidth, height = node.offsetHeight, page = document.documentElement;
   const left = x - page.clientWidth / 2, top = y - (page.scrollHeight - innerHeight) - innerHeight / 2;      // a low window is read with the page at its end
-  /* The wall falls away towards the sides: in the middle of the window the laptop looks straight ahead. */
-  const angle = config.experience.turn * Math.PI / 180 * clamp((left + width / 2) / (page.clientWidth * .15), -1, 1), [sin, cos] = [Math.sin(angle), Math.cos(angle)];
-  const look = ([a, b, c]) => {
-    const along = (COS * b + SIN * c) * (1 - cos);             // turn around what is upright on the table
-    const near = FROM / (FROM - (c * cos - COS * a * sin + SIN * along));
-    return [(a * cos + (COS * c - SIN * b) * sin) * near, -(b * cos + SIN * a * sin + COS * along) * near];
+  const { lean, bend } = config.experience, aside = clamp((left + width / 2) / (page.clientWidth * .1), -1, 1), follow = Math.abs(aside);
+  const angle = lean * Math.PI / 180 * aside, [sin, less] = [Math.sin(angle), 1 - Math.cos(angle)];
+  const look = ([a, b, c, deep = 0]) => {
+    const near = FROM / (FROM - c + COS * deep * less);
+    return [(a + deep * sin) * near, -(b + SIN * deep * less) * near];
   };
-  const ends = [-500, 500].flatMap(e => [onLid(e, 0), inBase(e, 1), inBase(e, 1, EDGE)]).map(look);
-  const [x0, x1, y0, y1] = [0, 1].flatMap(n => [Math.min(...ends.map(e => e[n])), Math.max(...ends.map(e => e[n]))]);
-  const unit = width * 1.08 / (x1 - x0);
-  const flat = p => { const [a, b] = look(p); return [width / 2 + (a - (x0 + x1) / 2) * unit, height / 2 + (b - (y0 + y1) / 2) * unit]; };
+  const outline = [-500, 0, 500].flatMap(e => [onLid(e, 0), inBase(e, 1), inBase(e, 1, EDGE)]);
+  const bounds = see => { const all = outline.map(see); return [0, 1].flatMap(n => [Math.min(...all.map(p => p[n])), Math.max(...all.map(p => p[n]))]); };
+  const lens = lensOf(config.home.gallery, page.clientWidth, innerHeight), [x0, x1, y0, y1] = bounds(look);
 
-  /* What the lens bends each place, without what it moves the four corners of the screen. */
-  const lens = lensOf(config.home.gallery, page.clientWidth, innerHeight);
-  const corners = [[-1, SCREEN.top], [1, SCREEN.top], [1, SCREEN.bottom], [-1, SCREEN.bottom]].map(([s, v]) => flat(onLid(s * SCREEN.x, v)));
-  const [l, r] = [corners[0][0], corners[1][0]], [t, b] = [corners[0][1], corners[3][1]], middle = [left + (l + r) / 2, top + (t + b) / 2];
-  const centre = lens.toWall(...middle), size = lens.shrinkAt(...centre);
-  const moved = ([px, py]) => { const q = lens.toScreen(centre[0] + (left + px - middle[0]) / size, centre[1] + (top + py - middle[1]) / size); return [q[0] - left - px, q[1] - top - py]; };
-  const fixed = corners.map(moved);
-  const bend = p => {
-    const u = (p[0] - l) / (r - l), v = (p[1] - t) / (b - t), m = moved(p);
-    return p.map((value, n) => value + (m[n] - mix(mix(fixed[0][n], fixed[1][n], u), mix(fixed[3][n], fixed[2][n], u), v)) * config.experience.bend);
+  const seen = (unit, dx, dy) => {
+    const flat = p => { const [a, b] = look(p); return [width / 2 + dx + (a - (x0 + x1) / 2) * unit, height / 2 + dy + (b - (y0 + y1) / 2) * unit]; };
+    /* How far the lens moves each place. Seen from the front, the four corners of the screen stay where they were. */
+    const corners = [[-1, SCREEN.top], [1, SCREEN.top], [1, SCREEN.bottom], [-1, SCREEN.bottom]].map(([s, v]) => flat(onLid(s * SCREEN.x, v)));
+    const [l, r] = [corners[0][0], corners[1][0]], [t, b] = [corners[0][1], corners[3][1]], middle = [left + (l + r) / 2, top + (t + b) / 2];
+    const centre = lens.toWall(...middle), size = lens.shrinkAt(...centre);
+    const moved = ([px, py]) => { const q = lens.toScreen(centre[0] + (left + px - middle[0]) / size, centre[1] + (top + py - middle[1]) / size); return [q[0] - left - px, q[1] - top - py]; };
+    const fixed = corners.map(moved);
+    return point => {
+      const p = flat(point), u = (p[0] - l) / (r - l), v = (p[1] - t) / (b - t), m = moved(p);
+      return p.map((value, n) => value + (m[n] - (1 - follow) * mix(mix(fixed[0][n], fixed[1][n], u), mix(fixed[3][n], fixed[2][n], u), v)) * mix(bend, 1, follow));
+    };
   };
-  return { unit, angle, see: p => bend(flat(p)) };
+
+  /* Whatever the lens does, as wide as its node or as high as it may be, and from the left end of the node. */
+  let unit = width * 1.08 / (x1 - x0), dx = 0, dy = 0;
+  for (let i = 0; follow && i < 8; i++) {
+    const [a, b, c, d] = bounds(seen(unit, dx, dy));
+    unit *= Math.min(width * 1.08 / (b - a), innerHeight * config.experience.pcHeight / (d - c));
+    dx -= a + width * .04;
+    dy += (height - c - d) / 2;
+  }
+  return { unit, see: seen(unit, dx, dy) };
 }
 
 /* CSS matrix that takes a flat box of that size to those four corners (clockwise from the top left one). */
@@ -79,7 +90,7 @@ function project(width, height, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
 
 /* Everything there is to draw, already in px: { name: path }, the key of each character and the corners of the screen. */
 function drawing(node) {
-  const { unit, angle, see } = camera(node);
+  const { unit, see } = camera(node);
   const at = p => see(p).map(v => v.toFixed(1)).join(' ');
   /* Through these points, with long stretches cut up so that they can curve. */
   const line = (points, close = false) => {
@@ -106,8 +117,10 @@ function drawing(node) {
   OTHERS.forEach(k => key(...k));
 
   const hinge = x => lid([[x + 3, HINGE - 15], [x + 83, HINGE - 15], [x + 88, HINGE + 5], [x - 2, HINGE + 5]], true);
-  const side = s => line([inBase(s * 500, 0), inBase(s * 500, 1), inBase(s * 500, 1, EDGE * .4), inBase(s * 500, .97, EDGE), inBase(s * 500, 0, EDGE)], true);
-  const low = EDGE - 18;
+  const side = s => line([inBase(s * 500, 0), inBase(s * 500, 1), inBase(s * 500, 1, EDGE), inBase(s * 500, 0, EDGE)], true);
+  /* The side of the base that is in view, if any: the one whose top goes inwards as it comes closer. */
+  const open = [-1, 1].filter(s => (see(inBase(s * 500, 1))[0] - see(inBase(s * 500, 0))[0]) * s < -2);
+  const round = s => (open.includes(s) ? 3 : 18);             // where a side meets the front there is an edge, not a round corner
   return {
     unit, byChar, rows,
     corners: [[-SCREEN.x, SCREEN.top], [SCREEN.x, SCREEN.top], [SCREEN.x, SCREEN.bottom], [-SCREEN.x, SCREEN.bottom]].map(p => see(onLid(...p))),
@@ -115,7 +128,7 @@ function drawing(node) {
     screen: box(-SCREEN.x, SCREEN.top, SCREEN.x, SCREEN.bottom, 4),
     camera: ring(onLid, 0, 12.5, 3.4),
     logo: [[[-6, 585], [-12.5, 608]], [[-8, 592], [-1.5, 592], [-6, 608]], [[6.5, 592], [-.3, 615]], [[6.5, 592], [13, 592], [8.5, 608], [2, 608]]].map(l => lid(l)).join(''),
-    edge: (Math.abs(angle) > .02 ? side(-Math.sign(angle)) : '') + line([[-500, 0], [500, 0], ...arc(482, low, 18, 0), ...arc(-482, low, 18, 90)].map(([x, under]) => inBase(x, 1, under)), true),
+    edge: open.map(side).join('') + line([[-500, 0], [500, 0], ...arc(500 - round(1), EDGE - round(1), round(1), 0), ...arc(round(-1) - 500, EDGE - round(-1), round(-1), 90)].map(([x, under]) => inBase(x, 1, under)), true),
     base: line([inBase(-500, 0), inBase(500, 0), inBase(500, 1), inBase(-500, 1)], true),
     hinges: hinge(-436) + hinge(350),
     grille: (unit < .5 ? [128] : [108, 128, 148]).map(y => line([onBase(226, y), onBase(1082, y)])).join(''),

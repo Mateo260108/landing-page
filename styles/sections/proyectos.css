@@ -48,9 +48,7 @@
   position: absolute; left: 50%; translate: -50% 0; bottom: calc(50% + var(--card) / 2 - var(--name) * .12);
   font-family: var(--font-display); line-height: .8; white-space: nowrap; visibility: hidden; will-change: transform, opacity; transition: none !important;   /* it is measured as soon as its size changes */
 }
-/* The same names, through the lens of the wall (scripts/lib/name-lens.js). */
-.proj-lens { position: absolute; display: none; }
-.is-lensed .proj-lens { display: block; }
+/* The same names, through the lens of the wall (scripts/lib/word-lens.js). */
 .is-lensed .proj-name { visibility: hidden !important; will-change: auto; }
 .proj-ring { position: relative; width: var(--card); height: var(--card); transform-style: preserve-3d; will-change: transform; }
 .proj-card {
