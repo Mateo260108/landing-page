@@ -1,6 +1,7 @@
 import { reducedMotion } from './utils.js';
 import { blurFx, watch } from './perf.js';
 import { paintUnder, travel } from './travel.js';
+import { wall } from './wall.js';
 
 const ROUTES = ['home', 'about', 'columns', 'projects', 'experience', 'contact'];
 /* Contact is the other face of the home page: same view and same photos, which do not stop between the two. */
@@ -41,6 +42,7 @@ export function createRouter({ modules, ctx }) {
     current = next;
     document.body.dataset.route = next;
 
+    document.querySelector('.site-folio').textContent = ROUTES.indexOf(next) + 1;      // the page it has in the index
     document.querySelector('.site-sig')?.setAttribute('tabindex', next === 'home' ? '-1' : '0');
 
     if (prev && host(prev) === host(next)) {
@@ -66,10 +68,12 @@ export function createRouter({ modules, ctx }) {
       let arrive;
       const arrived = new Promise(resolve => { arrive = resolve; });
       view.hidden = false;
+      if (!opening) wall.enter({ from: modules.home.offset, fine: next === 'projects' });
       await modules[host(next)]?.init({ ...ctx, root: view, route: next, firstReveal: opening ? null : arrived });
       if (!opening) await paintUnder(old);
       reveal(view, cfg, { delay: cfg.home * 0.5, blur: false });   // the circle is enough: blurring at the same time made it stutter
       await travel({ home: opening ? view : old, opening, duration: cfg.home, fly: (opening ? next : prev) === 'home' });
+      if (opening) wall.leave(); else wall.settle();
       leave();
       arrive();
     } else {
@@ -83,6 +87,7 @@ export function createRouter({ modules, ctx }) {
         leave();
       }
       document.querySelectorAll('.view').forEach(v => { v.hidden = v !== view; });
+      if (host(next) === 'home') wall.leave(); else wall.enter({ fine: next === 'projects' });
       await modules[host(next)]?.init({ ...ctx, root: view, route: next });
       if (!prev && ctx.firstReveal) await ctx.firstReveal;
       reveal(view, cfg, { delay: prev || reducedMotion() ? 0 : cfg.home * 0.5 });

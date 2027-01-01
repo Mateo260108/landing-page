@@ -39,7 +39,7 @@
   text-decoration: none; font-size: clamp(19px, 2.5vh, 25px); line-height: 1.35;
 }
 .portada-index__dots { flex: 1; height: 2px; position: relative; overflow: hidden; }
-.portada-index__dots::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, var(--text-3) 1px, transparent 1.2px) right center / 8px 2px repeat-x; }
+.portada-index__dots::before { content: ''; position: absolute; inset: 0; background: var(--leader); }
 /* The dotted leader is inked over, from the word to its page. */
 .portada-index__dots::after { content: ''; position: absolute; inset: 0; background: var(--text); transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s var(--ease-out); }
 .portada-index a:is(:hover, :focus-visible) .portada-index__dots::after { transform: none; }

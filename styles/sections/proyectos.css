@@ -20,20 +20,15 @@
 .proj-search__input.is-relabel::placeholder { opacity: 0; }
 .proj-search__input:focus { border-color: var(--line-strong); box-shadow: 0 0 0 4px var(--surface-dark); }
 
-/* Category filter: the icons and gestures of the Interests tabs, without labels. */
-.proj-cats { --i: 0; --cat: 40px; position: relative; display: flex; margin: 8px 0 0 4px; }
-.proj-cat {
-  position: relative; width: var(--cat); height: 34px; display: grid; place-items: center; border-radius: 14px;
-  color: var(--text-2); transition: color var(--dur) var(--ease-out);
-}
-.proj-cat svg { width: 16px; height: 16px; opacity: .75; transition: opacity var(--dur), transform var(--dur) var(--ease-spring); }
-.proj-cat:hover, .proj-cat[aria-pressed='true'] { color: var(--text); }
-.proj-cat:hover svg, .proj-cat[aria-pressed='true'] svg { opacity: 1; }
-.proj-cat:hover svg { transform: scale(1.12); }
+/* Category filter: the switch of languages of the home page, with icons. */
+.proj-cats { --i: 0; --cat: 44px; position: relative; display: flex; width: max-content; margin: 10px auto 0; padding: 4px; border-radius: var(--radius-pill); }
+.proj-cat { position: relative; width: var(--cat); height: 32px; display: grid; place-items: center; border-radius: var(--radius-pill); color: var(--text-2); transition: color var(--dur) ease; }
+.proj-cat svg { width: 16px; height: 16px; }
+.proj-cat:hover { color: var(--text); }
+.proj-cat[aria-pressed='true'] { color: var(--invert-text); }
 .proj-cats__active {
-  position: absolute; left: 0; top: 0; bottom: 0; width: var(--cat); border-radius: 14px;
-  background: var(--surface-strong); box-shadow: inset 0 0 0 1px var(--line);
-  opacity: 0; transform: translateX(calc(var(--i) * 100%));
+  position: absolute; left: 4px; top: 4px; bottom: 4px; width: var(--cat); border-radius: var(--radius-pill);
+  background: var(--invert-bg); opacity: 0; transform: translateX(calc(var(--i) * 100%));
   transition: transform var(--dur) var(--ease-out), opacity var(--dur-fast);
 }
 .proj-cats.is-on .proj-cats__active { opacity: 1; }
@@ -63,9 +58,9 @@
   padding: 22px; display: flex; flex-direction: column; gap: 12px;
   box-shadow: var(--shadow);
 }
-/* Opaque mix of the glass tone, without backdrop-filter: inside the 3D ring the blur+saturate
+/* The glass tone, but opaque and without backdrop-filter: inside the 3D ring the blur+saturate
    only rendered on the front card and tinted it pink. Same tone on every card. */
-.proj-card__inner { background: color-mix(in srgb, var(--surface-strong) 78%, var(--bg)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.proj-card__inner { background: var(--paper-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* Copy that travels to the reading sheet: the sheet draws the surface. */
 .proj-card__inner--copy { background: none; border: 1px solid transparent; box-shadow: none; }
 .proj-card.is-front .proj-card__inner { box-shadow: var(--shadow-lg); }
@@ -84,8 +79,9 @@
 .proj-card__open { padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; cursor: inherit; }
 .proj-card__open:focus-visible { outline: none; }
 .proj-card__inner:has(.proj-card__open:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
-/* Minimal card: the title takes the logo's place, a short rule separates it from the summary. */
-.proj-card__title::after { content: ''; display: block; width: 28px; height: 1px; margin: clamp(11px, calc(var(--card) / 20), 16px) 0 clamp(10px, calc(var(--card) / 23), 14px); background: var(--line-strong); }
+/* Under the title, the dotted line of the index, which is inked over in the same way. */
+.proj-card__title::after { content: ''; display: block; height: 2px; margin: clamp(11px, calc(var(--card) / 20), 16px) 0 clamp(10px, calc(var(--card) / 23), 14px); background: var(--leader-inked); background-size: var(--leader-size); transition: background-size .5s var(--ease-out); }
+.proj-card.is-front .proj-card__inner:is(:hover, :has(:focus-visible)) .proj-card__title::after { background-size: 100% 2px, 8px 2px; }
 .proj-card__summary { font-size: clamp(13.2px, calc(var(--card) / 18), 14.5px); line-height: 1.45; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .proj-card__foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .proj-btn {
@@ -98,7 +94,7 @@
 .proj-gh { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--text-2); border: 1px solid var(--line); transition: color var(--dur-fast), background-color var(--dur-fast); }
 .proj-gh:hover { color: var(--text); background: var(--surface-dark); }
 .proj-gh svg { width: 17px; height: 17px; }
-.proj-hint { text-align: center; font-size: 12px; color: var(--text-3); letter-spacing: .04em; transition: opacity var(--dur-fast); }
+.proj-hint { text-align: center; transition: opacity var(--dur-fast); }
 .proj-hint.is-off { opacity: 0; visibility: hidden; }
 
 .proj-btn--repo { height: 40px; padding: 0 18px; }

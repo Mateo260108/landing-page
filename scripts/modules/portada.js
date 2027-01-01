@@ -108,6 +108,9 @@ export async function init(c) {
   });
 }
 
+/* Where the wall of photos is, in cells: the one behind the sections goes on from there (scripts/wall.js). */
+export const offset = () => gallery.offset();
+
 export function destroy() { contacto.destroy(); gallery?.stop(); }
 
 /* The texts change by themselves (data-i18n); the photos never stop. */

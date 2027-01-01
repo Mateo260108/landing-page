@@ -1,6 +1,7 @@
 import { tr, h, sleep, typewriter, reducedMotion, clamp, escapeHtml, loadSvg } from '../utils.js';
 import { blurFx } from '../perf.js';
 import { laptop } from '../laptop.js';
+import { wall } from '../wall.js';
 
 let s = null;
 
@@ -95,7 +96,7 @@ async function buildDom() {
     h('div', { class: 'exp-grid' },
       h('div', { class: 'exp-left', 'data-reveal': '' },
         h('div', { class: 'exp-drum-wrap' }, drum, listbox),
-        h('p', { class: 'exp-hint', 'data-i18n': 'exp.hint' }, t('exp.hint'))),
+        h('p', { class: 'exp-hint hint', 'data-i18n': 'exp.hint' }, t('exp.hint'))),
       h('div', { class: 'exp-right', 'data-reveal': '' }, pc.node)
     )
   ));
@@ -132,6 +133,7 @@ function fitWords(hgt) {
 
 function render() {
   s.ring.style.transform = `translateZ(${-s.R}px) rotateX(${s.rot}deg)`;
+  wall.move(0, (s.rot * Math.PI / 180) * s.R);
   s.cards.forEach(({ el: c, slot }) => {
     const a = Math.abs(slot * s.step - s.rot);
     const vis = a >= 95 ? 0 : Math.max(0, Math.cos((a * Math.PI) / 180));

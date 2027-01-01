@@ -2,6 +2,7 @@ import { tr, h, reducedMotion, sleep, clamp } from '../utils.js';
 import { perfLevel } from '../perf.js';
 import { createReader } from '../reader.js';
 import { turnPage } from '../page-turn.js';
+import { wall } from '../wall.js';
 
 let s = null;
 
@@ -81,7 +82,7 @@ function build() {
   s.svg = svg.firstChild;
   s.paths = [...svg.querySelectorAll('path')];
   s.stage = h('div', { class: 'col-stage' }, svg, s.items.map(i => i.node));
-  s.hint = h('p', { class: 'col-hint mono', 'data-i18n': 'col.hint', 'data-reveal': '' }, t('col.hint'));
+  s.hint = h('p', { class: 'col-hint hint', 'data-i18n': 'col.hint', 'data-reveal': '' }, t('col.hint'));
   s.root.innerHTML = '';
   s.root.append(h('div', { class: 'col' },
     h('h1', { class: 'sr-only', 'data-i18n': 'col.title' }, t('col.title')),
@@ -203,6 +204,7 @@ function render() {
   }
   s.paths[2].setAttribute('d', m);
 
+  wall.move(-s.x, 0);
   for (const it of s.items) {
     const x = it.x + s.x;
     const tilt = slopeAt(x);

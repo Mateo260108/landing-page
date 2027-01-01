@@ -3,7 +3,7 @@
 .reader__backdrop { position: absolute; inset: 0; }
 .reader__card {
   position: fixed; left: 50%; top: calc(50% + 20px); translate: -50% -50%;
-  overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); background: var(--paper-card);
 }
 /* The border belongs to the sheet; the copy sits over it to land exactly on the card. */
 .reader__front { position: absolute; left: -1px; top: -1px; }
@@ -14,11 +14,11 @@
 .reader__text { font-size: 16.5px; line-height: 1.75; hyphens: auto; text-align: justify; margin-bottom: 28px; }
 .reader__text--cap::first-letter { font-family: var(--font-display-s); float: left; font-size: 3.7em; line-height: .8; padding: 4px 8px 0 0; }
 .reader__close {
-  position: absolute; top: 14px; right: 14px; z-index: 2; width: 38px; height: 38px; border-radius: 50%;
+  position: absolute; top: 14px; right: 14px; z-index: 2; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line);
   display: grid; place-items: center; background: var(--bg-3); color: var(--text-2);
   transition: background-color var(--dur-fast), color var(--dur-fast);
 }
-.reader__close:hover { color: var(--text); background: var(--bg-2); }
+.reader__close:hover { color: var(--text); border-color: var(--line-strong); }
 
 /* Phones have no side margin for the close button: the text scrolls below it instead of behind it. */
 @media (max-width: 640px) {

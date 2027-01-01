@@ -1,6 +1,7 @@
 import { tr, h, loadSvg, typewriter, reducedMotion, clamp, lerp, sleep } from '../utils.js';
 import { createCord, createPin, hang, svgNode, through } from '../cord.js';
 import { byInterest, dominoes, drawer, maze, scales, versions } from '../about-objects.js';
+import { wall } from '../wall.js';
 
 let s = null;
 
@@ -152,7 +153,7 @@ function build() {
     h('span', { class: 'acerca-title__type', 'aria-hidden': 'true' }, s.titleLive, h('i', { class: 'acerca-caret' })));
   const [rw, rh] = d.intro.imagen.aspectRatio.split('/').map(Number);
   s.portrait = stamp({ ...d.intro.imagen, width: rw * 300, height: rh * 300 }, 'acerca-portrait');
-  s.hint = h('div', { class: 'acerca-hint mono', 'data-reveal': 'fade' }, h('span', {}, t('about.scrollHint')),
+  s.hint = h('div', { class: 'acerca-hint hint', 'data-reveal': 'fade' }, h('span', {}, t('about.scrollHint')),
     h('i', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v10.5M3.5 8.5 8 13l4.5-4.5"/></svg>' }));
 
   /* One thing for each paragraph, in their order, and one behind each note: scripts/about-objects.js */
@@ -295,7 +296,9 @@ function draw() {
   if (!s.lines) return;
   const { stops } = s, ease = v => v * v * (3 - 2 * v), first = stops[0].scroll;
   /* The stretch is held in the window by CSS (sticky); here the scroll meanwhile becomes movement to the left. */
-  s.track.style.transform = s.sideways ? `translate3d(${-clamp((scrollY - s.start) / s.cfg.sidewaysPace, 0, s.travel)}px, 0, 0)` : '';
+  const across = s.sideways ? clamp((scrollY - s.start) / s.cfg.sidewaysPace, 0, s.travel) : 0;
+  s.track.style.transform = s.sideways ? `translate3d(${-across}px, 0, 0)` : '';
+  wall.move(across, scrollY - (s.sideways ? clamp(scrollY - s.start, 0, s.run) : 0));
   const y = s.paid < 1 ? lerp(first, scrollY, ease(s.paid)) : scrollY;
   s.pins[0](stops[0].at, 1.15 * ease(clamp(s.paid * 6, 0, 1)));
   s.lines.forEach((line, i) => {

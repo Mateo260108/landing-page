@@ -103,6 +103,13 @@ export const config = {
     turnDuration: 1050        // ms for the sheet to turn over when its language changes
   },
 
+  wall: {                     // the wall behind every section: the one of home.gallery, without photos
+    follow: 0.35,             // how much it moves for each px that the section moves
+    parts: 5,                 // squared paper of Projects: fine lines in each cell
+    rule: 0.36,               // how much those show next to the others, 0 to 1
+    ruleIn: 1400              // ms they take to appear
+  },
+
   home: {
     gallery: {
       cell: 0.18,             // width of a cell, as a fraction of the window (root of width x height); lower = more photos

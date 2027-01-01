@@ -42,7 +42,10 @@ h1, h2, h3, p { margin: 0; }
 .glass--solid { background: var(--surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 .display { font-family: var(--font-display); font-weight: 400; letter-spacing: -.005em; line-height: 1.05; }
-.mono { font-family: var(--font-mono); }
+.mono { font-family: var(--font-mono); }      /* code, figures and dates; words go in the letter of the index */
+/* What can be done in each section. */
+.hint { font-size: 16px; line-height: 1.4; color: var(--text-3); }
+@media (max-width: 640px) { .hint { font-size: 14.5px; } }
 
 ::selection { background: var(--text); color: var(--bg); }
 

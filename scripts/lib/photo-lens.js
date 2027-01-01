@@ -1,11 +1,7 @@
 /* Endless wall of photos seen through a fisheye lens (WebGL2, one full-screen pass).
    Every pixel looks up its place on the wall, so the lines and the photos bend together. */
 
-const VERTEX = `#version 300 es
-void main() {
-  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
-  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
-}`;
+import { LENS, program, uniforms, rgb, cellSize } from './lens.js';
 
 const fragment = n => `#version 300 es
 precision highp float;
@@ -24,11 +20,11 @@ uniform vec3 uLineColor;
 uniform vec3 uPhoto[${n}];
 uniform sampler2DArray uPhotos;
 out vec4 outColor;
+${LENS}
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) - 0.5 * uResolution;
   float r = length(p) / (0.5 * length(uResolution));
-  float a = r * uLens;
-  vec2 plane = p * (a > 0.001 ? tan(a) / a : 1.0) / uCell;
+  vec2 plane = toWall(p, r, uLens, uCell);
   vec2 dx = dFdx(plane), dy = dFdy(plane);
   vec2 px = max(vec2(length(vec2(dx.x, dy.x)), length(vec2(dx.y, dy.y))), vec2(0.00001));
 
@@ -51,21 +47,6 @@ void main() {
   outColor = vec4(mix(color, uBack, uEdge * smoothstep(0.55, 1.05, r)), 1.0);
 }`;
 
-function program(gl, n) {
-  const p = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment(n)]]) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, source);
-    gl.compileShader(s);
-    gl.attachShader(p, s);
-  }
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p) || 'photo lens: the shader did not link');
-  return p;
-}
-
-const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
-
 /* photos: [{ src, width, height }]. cfg: config.home.gallery. look(): { maxRatio, still, back, line }, read on every frame.
    The canvas keeps its photos after stop(), so that coming back to the page is immediate. */
 export function createPhotoLens(canvas, photos, step, cfg, look) {
@@ -79,9 +60,9 @@ export function createPhotoLens(canvas, photos, step, cfg, look) {
   let width = 1, height = 1, cell = 1, ratio = 1;
 
   function setup() {
-    const p = program(gl, n);
+    const p = program(gl, fragment(n));
     gl.useProgram(p);
-    u = new Proxy({}, { get: (o, k) => (o[k] ??= gl.getUniformLocation(p, k)) });
+    u = uniforms(gl, p);
     gl.bindVertexArray(gl.createVertexArray());
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
     const size = cfg.texture[Math.min(innerWidth, innerHeight) < 700 ? 1 : 0];
@@ -129,7 +110,7 @@ export function createPhotoLens(canvas, photos, step, cfg, look) {
     width = surface.clientWidth || 1;
     height = surface.clientHeight || 1;
     ratio = Math.min(devicePixelRatio || 1, max);
-    cell = Math.max(cfg.minCell, Math.sqrt(width * height) * cfg.cell);
+    cell = cellSize(cfg, width, height);
     const w = Math.round(width * ratio), h = Math.round(height * ratio);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   }
@@ -221,6 +202,7 @@ export function createPhotoLens(canvas, photos, step, cfg, look) {
   if (gl) setup();
 
   return {
+    offset: () => ({ ...off }),
     /* `hold`: still, until enter(), while something covers the page. */
     start(el, { hold = false } = {}) {
       surface = el;

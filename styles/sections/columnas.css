@@ -28,9 +28,11 @@
 .col-paper__open:focus-visible { outline: none; }
 .col-paper:has(.col-paper__open:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
 .col-paper__lead { margin-top: 12px; font-size: clamp(14.5px, .95vw, 18px); line-height: 1.45; font-style: italic; color: var(--text-2); }
+/* The dotted line of the index, over the article. */
+.col-paper:is(:hover, :has(:focus-visible)) .col-paper__tiny { background-size: 100% 2px, 8px 2px; }
 /* The article in miniature: it looks printed, but it is not meant to be read. */
 .col-paper__tiny {
-  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); height: 400px; overflow: hidden;
+  margin-top: 14px; padding-top: 14px; background: var(--leader-inked); background-size: var(--leader-size); background-position: left top, right top; transition: background-size .5s var(--ease-out); height: 400px; overflow: hidden;
   font-size: clamp(4.6px, .3vw, 6px); line-height: 1.6; color: var(--ink-soft); pointer-events: none;
 }
 .col-paper__tiny :is(p, h3, ul, li, table, th, td) { font-size: inherit; line-height: inherit; }
@@ -48,7 +50,7 @@
 .col-pin.is-open .col-pin__half--l { transform: rotate(11deg); }
 .col-pin.is-open .col-pin__half--r { transform: rotate(-11deg); }
 
-.col-hint { position: absolute; inset: auto 0 22px; padding: 0 var(--page-pad); text-align: center; font-size: 12px; color: var(--text-3); letter-spacing: .04em; pointer-events: none; }
+.col-hint { position: absolute; inset: auto 0 22px; padding: 0 var(--page-pad); text-align: center; pointer-events: none; }
 
 /* Folded corner: the same text in the other language is on the sheet below. The article scrolls under this strip. */
 .col-sheet .reader__body { height: calc(100% - 58px); margin-top: 58px; padding-top: 6px; }

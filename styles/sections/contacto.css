@@ -15,7 +15,7 @@
 .contacto-tile:hover, .contacto-tile:focus-visible { transform: translateY(-6px) scale(1.03); box-shadow: var(--shadow-lg); }
 .contacto-tile > span { position: absolute; inset: 0; display: grid; place-items: center; }
 .contacto-tile svg { width: 42%; height: 42%; }
-.contacto-tile__mono { background: #1c1c1c; color: var(--text-2); }
+.contacto-tile__mono { background: var(--paper-card); color: var(--text-2); }
 /* The colour: a circle that fills the whole box. Without a mouse it is always there. */
 .contacto-tile__color { color: #fff; clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); transition: clip-path .55s var(--ease-in-out); }
 .contacto-tile:is(.is-lit, :focus-visible) .contacto-tile__color { clip-path: circle(calc(var(--size) * 1.45) at var(--x, 50%) var(--y, 50%)); }

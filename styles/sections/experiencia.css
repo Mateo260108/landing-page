@@ -60,7 +60,7 @@
 }
 .exp-card.is-inked .exp-card__glyph { color: var(--text); }
 .exp-card__glyph svg { width: 28px; height: 28px; }
-.exp-hint { position: relative; margin-top: -14px; pointer-events: none; font-family: var(--font-mono); font-size: 12px; color: var(--text-3); text-align: center; letter-spacing: .04em; }
+.exp-hint { position: relative; margin-top: -14px; pointer-events: none; text-align: center; }
 
 .exp-right { min-width: 0; align-self: end; }
 /* The screen: a desktop with the code window on it, always 16:9. What does not fit slides (slideOutput in experiencia.js). Screen, window

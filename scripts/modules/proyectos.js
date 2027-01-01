@@ -1,6 +1,7 @@
 import { tr, h, loadSvg, reducedMotion, easeOutCubic, sleep } from '../utils.js';
 import { perfLevel } from '../perf.js';
 import { createReader } from '../reader.js';
+import { wall } from '../wall.js';
 
 let s = null;
 
@@ -60,7 +61,7 @@ async function build() {
     loadSvg(c.icon).then(svg => btn.append(svg));
     return btn;
   });
-  const catBar = h('div', { class: 'proj-cats', role: 'group' }, h('span', { class: 'proj-cats__active' }), ...catBtns);
+  const catBar = h('div', { class: 'proj-cats glass', role: 'group' }, h('span', { class: 'proj-cats__active' }), ...catBtns);
   const empty = h('p', { class: 'proj-empty', role: 'status' });
   s.names = projects.map(p => h('span', { class: 'proj-name' }, p.title));
   const names = h('div', { class: 'proj-names', 'aria-hidden': 'true' }, ...s.names);
@@ -76,7 +77,7 @@ async function build() {
         cats.length ? catBar : null)
     ),
     h('div', { 'data-reveal': '' }, stage),
-    h('p', { class: 'proj-hint mono', 'data-i18n': 'proj.hint', 'data-reveal': '' }, t('proj.hint'))
+    h('p', { class: 'proj-hint hint', 'data-i18n': 'proj.hint', 'data-reveal': '' }, t('proj.hint'))
   ));
   Object.assign(s, { ring, stage, input, empty, cats, catBtns, catBar, cat: -1 });
   labelSearch();
@@ -127,6 +128,7 @@ function place() {
 
 function render() {
   s.drawn = s.rot;
+  wall.move((s.rot * Math.PI / 180) * s.R, 0);
   s.ring.style.transform = `translateZ(${-s.R}px) rotateY(${-s.rot}deg)`;
   s.cards.forEach((c, k) => {
     const a = Math.abs(signed(s.ang[k] - s.rot));

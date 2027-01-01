@@ -59,9 +59,13 @@
   --invert-bg: #e8e6e1;
   --invert-text: #121212;
   --icon-bg: #1a1a1a;
-  --paper-card: #1a1a19;
+  --paper-card: #1c1c1b;      /* every sheet, card and box */
+  /* The dotted line of the index of the home page; with its ink, which grows with the first size. */
+  --leader: radial-gradient(circle, var(--text-3) 1px, transparent 1.2px) right center / 8px 2px repeat-x;
+  --leader-inked: linear-gradient(var(--text), var(--text)) left center no-repeat, radial-gradient(circle, var(--text-3) 1px, transparent 1.2px) right center repeat-x;
+  --leader-size: 0 2px, 8px 2px;
   --fold-shade: rgba(0, 0, 0, .55);
-  --gallery-line: #3a3a37;    /* lines between the photos of the home page: a little lighter than --bg */
+  --gallery-line: #3a3a37;    /* lines of the wall: between the photos of the home page and behind every section */
 }
 
 /* Low-resource mode: opaque surfaces instead of blurred ones; level 2 also drops the large shadows. */
