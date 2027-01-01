@@ -2,14 +2,7 @@
   position: fixed; inset: 0; z-index: 100; overflow: hidden;
   background: var(--paper);
 }
-.intro-layers, .intro-layer { position: absolute; inset: 0; }
-.intro-layer { will-change: clip-path; }
-.intro-scene {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  will-change: transform, opacity;
-}
-.intro-sig { width: min(72vw, 640px); }
-.intro-sig svg { width: 100%; height: auto; overflow: visible; }
+/* The signature is placed in portada.css, together with the one of the home page. */
 .intro-dot {
   position: absolute; left: 0; top: 0; opacity: 0;
   transform-origin: 50% 100%; will-change: transform;
@@ -27,3 +20,6 @@
   transition: color var(--dur-fast), background-color var(--dur-fast);
 }
 .intro-skip:hover { color: #fff; background: rgba(128, 128, 128, .45); }
+
+/* While the circle opens, the page goes over the intro. */
+.is-opening main { position: relative; z-index: 101; background: var(--bg); }

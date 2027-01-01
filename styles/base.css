@@ -35,14 +35,17 @@ h1, h2, h3, p { margin: 0; }
   .glass { background: var(--surface-solid); }
 }
 /* Low-resource mode (scripts/perf.js sets data-perf to 1 or 2). */
-[data-perf] :is(.glass, .proj-search__input, .intro-skip, .contacto-mail__backdrop) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-perf] :is(.glass, .proj-search__input, .intro-skip) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :where([data-perf] .glass) { transition: background-color var(--dur) ease; }
-[data-perf='2'] .acerca-stamp-wrap { filter: none; }
+[data-perf='2'] .acerca-photo { filter: none; }
 
 .glass--solid { background: var(--surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 .display { font-family: var(--font-display); font-weight: 400; letter-spacing: -.005em; line-height: 1.05; }
-.mono { font-family: var(--font-mono); }
+.mono { font-family: var(--font-mono); }      /* code, figures and dates; words go in the letter of the index */
+/* What can be done in each section. */
+.hint { font-size: 16px; line-height: 1.4; color: var(--text-3); }
+@media (max-width: 640px) { .hint { font-size: 14.5px; } }
 
 ::selection { background: var(--text); color: var(--bg); }
 
@@ -50,10 +53,7 @@ h1, h2, h3, p { margin: 0; }
   *, *::before, *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    transition-duration: 0s !important;          /* not 1ms: it would delay every change, and what is measured right after would be the old size */
     scroll-behavior: auto !important;
   }
 }
-
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-.theme-switching * { transition: none !important; }

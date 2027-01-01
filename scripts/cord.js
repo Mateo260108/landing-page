@@ -42,9 +42,9 @@ let ids = 0;
 export function createCord(layer) {
   const id = `cord-${ids++}`, stops = [0, 1].map(offset => svgNode('stop', { offset }));
   const fade = svgNode('linearGradient', { id, gradientUnits: 'userSpaceOnUse' });
-  const path = svgNode('path', { class: 'cord' });
+  const shade = svgNode('path', { class: 'cord__shade' }), path = svgNode('path', { class: 'cord' });   // its shadow is what shows it over light paper
   fade.append(...stops);
-  layer.append(fade, path);
+  layer.append(fade, shade, path);
   let last = '';
   /* `t`: how much of it is paid out, from its first point: 0 none, 1 all. `from` and `to`: opacity of its ends. */
   return function draw(line, t, from = 1, to = 1) {
@@ -62,6 +62,8 @@ export function createCord(layer) {
     if (key === last) return;
     last = key;
     path.setAttribute('d', d);
+    shade.setAttribute('d', d);
+    shade.style.opacity = Math.min(from, to);
     if (!d) return;
     const faded = from < 1 || to < 1;
     path.style.stroke = faded ? `url(#${id})` : '';

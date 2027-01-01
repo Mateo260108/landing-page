@@ -1,15 +1,8 @@
-.contacto { position: relative; min-height: 100vh; overflow: hidden; }
-.contacto-grid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.contacto-content {
-  position: relative; z-index: 1; min-height: 100vh;
-  padding: calc(var(--header-h) + 56px) var(--page-pad) 64px;
-  display: grid; pointer-events: none;
-}
-.contacto-content > * { pointer-events: auto; }
-
+/* Contact: the second face of the home page. The boxes come out over the photos (portada.css). */
+.contacto { height: 100%; padding: calc(var(--header-h) + 56px) var(--page-pad) 64px; display: grid; }
 .contacto-dock {
-  list-style: none; margin: 0; padding: 0; align-self: center; justify-self: center;
-  display: flex; gap: clamp(20px, 6.5vw, 150px); flex-wrap: wrap; justify-content: center;
+  list-style: none; margin: 0; padding: 0; align-self: center; justify-self: center; outline: none;
+  display: flex; gap: clamp(18px, 4vw, 92px); flex-wrap: wrap; justify-content: center;
 }
 .contacto-item { position: relative; }
 .contacto-tile {
@@ -22,14 +15,11 @@
 .contacto-tile:hover, .contacto-tile:focus-visible { transform: translateY(-6px) scale(1.03); box-shadow: var(--shadow-lg); }
 .contacto-tile > span { position: absolute; inset: 0; display: grid; place-items: center; }
 .contacto-tile svg { width: 42%; height: 42%; }
-.contacto-tile__mono { background: var(--bg-3); color: var(--text-2); }
-[data-theme='dark'] .contacto-tile__mono { background: #222; }
-.contacto-tile__color {
-  color: #fff;
-  -webkit-mask-image: radial-gradient(circle var(--reveal, 110px) at var(--mx, -999px) var(--my, -999px), #000 35%, transparent 100%);
-  mask-image: radial-gradient(circle var(--reveal, 110px) at var(--mx, -999px) var(--my, -999px), #000 35%, transparent 100%);
-}
-@media (hover: none) { .contacto-tile__color { -webkit-mask-image: none; mask-image: none; opacity: .9; } }
+.contacto-tile__mono { background: var(--paper-card); color: var(--text-2); }
+/* The colour: a circle that fills the whole box. Without a mouse it is always there. */
+.contacto-tile__color { color: #fff; clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); transition: clip-path .55s var(--ease-in-out); }
+.contacto-tile:is(.is-lit, :focus-visible) .contacto-tile__color { clip-path: circle(calc(var(--size) * 1.45) at var(--x, 50%) var(--y, 50%)); }
+@media (hover: none) { .contacto-tile__color { clip-path: none !important; } }
 
 .contacto-preview {
   position: absolute; left: 50%; bottom: calc(100% + 14px); width: 270px; z-index: 5;
@@ -87,19 +77,26 @@
 .contacto-gh__grid i[data-l='2'] { background: var(--gh-2); }
 .contacto-gh__grid i[data-l='3'] { background: var(--gh-3); }
 .contacto-gh__grid i[data-l='4'] { background: var(--gh-4); }
-.contacto { --gh-0: #ebe8e1; --gh-1: #c7c3ba; --gh-2: #9a968e; --gh-3: #5e5b55; --gh-4: #1f1e1c; }
-[data-theme='dark'] .contacto { --gh-0: #1f1f1f; --gh-1: #3d3d3b; --gh-2: #6b6a66; --gh-3: #a3a19b; --gh-4: #ecebe7; }
+.contacto { --gh-0: #1f1f1f; --gh-1: #3d3d3b; --gh-2: #6b6a66; --gh-3: #a3a19b; --gh-4: #ecebe7; }
+
+/* VSCO: the same card, with photos instead of squares */
+.contacto-vsco { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.contacto-vsco img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; filter: grayscale(1); transition: filter .5s ease; }
+.contacto-item:hover .contacto-vsco img, .contacto-item:focus-within .contacto-vsco img { filter: none; }
 
 /* On a phone the previews lean towards the middle, so that they are never cut. */
 @media (max-width: 640px) {
   .contacto-preview { max-width: 92vw; }
-  .contacto-item[data-net='linkedin'] .contacto-preview { margin-left: 65px; }
+  .contacto-item:is([data-net='linkedin'], [data-net='vsco']) .contacto-preview { margin-left: 65px; }
+  .contacto-item[data-net='x'] .contacto-preview { margin-left: -65px; }
+  /* First row: downwards, there is no room above. */
+  .contacto-item:is([data-net='linkedin'], [data-net='github']) .contacto-preview { bottom: auto; top: calc(100% + 14px); transform-origin: 50% 0; }
 }
-@media (max-width: 403px) { .contacto-gh { margin-left: -65px; } }
+@media (max-width: 403px) { .contacto-item[data-net='github'] .contacto-preview { margin-left: -65px; } }
 
 /* Email: terminal composer */
-.contacto-mail { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: calc(var(--header-h) + 24px) 16px 24px; overflow-y: auto; }
-.contacto-mail__backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--bg) 45%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.contacto-mail { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: calc(var(--header-h) + 24px) 16px 24px; overflow-y: auto; }
+.contacto-mail__backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--bg) 78%, transparent); }   /* no blur: the photos keep moving behind */
 .contacto-mail__win { position: relative; width: min(620px, 100%); overflow: hidden; box-shadow: var(--shadow-lg); transform-origin: 50% 50%; }
 .contacto-mail__win .exp-window__bar { position: relative; }
 .contacto-mail__close { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--text-3); }

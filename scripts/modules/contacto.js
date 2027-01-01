@@ -1,33 +1,29 @@
 import { tr, h, loadSvg, reducedMotion, typewriter, sleep } from '../utils.js';
-import { perfLevel } from '../perf.js';
-import { createDotGrid } from '../lib/dot-grid.js';
 
 let s = null;
 
 const NETWORKS = [
   { id: 'linkedin', icon: 'assets/svg/ui/linkedin.svg', label: 'LinkedIn', bg: '#ffffff', fg: '#0A66C2' },
   { id: 'github', icon: 'assets/svg/ui/github.svg', label: 'GitHub', bg: '#181717', fg: '#ffffff' },
+  { id: 'vsco', icon: 'assets/svg/ui/vsco.svg', label: 'VSCO', bg: '#ffffff', fg: '#000000' },
+  { id: 'x', icon: 'assets/svg/ui/x.svg', label: 'X', bg: '#000000', fg: '#ffffff' },
   { id: 'email', icon: 'assets/svg/ui/mail.svg', label: 'Email', bg: '#EA4335', fg: '#ffffff' }
 ];
 
-const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-function readColors() {
-  s.colors = { base: css('--dot-base') || '#c9c4b8', active: css('--dot-active') || '#1c1b19' };
-}
-
-function linkedinPreview(c, lang) {
+/* LinkedIn and X: a small copy of the profile. */
+function profilePreview(net, c, lang, text, handle) {
   const { t } = s.ctx;
-  const colors = c.bannerColors?.linkedin;
-  return h('div', { class: 'contacto-preview glass glass--solid', role: 'group', 'aria-label': 'LinkedIn' },
+  const colors = c.bannerColors?.[net.id];
+  return h('div', { class: 'contacto-preview glass glass--solid', role: 'group', 'aria-label': net.label },
     h('div', { class: 'contacto-preview__banner', style: colors ? { '--b1': colors[0], '--b2': colors[1], '--b3': colors[2], '--b4': colors[3] } : null }),
     h('div', { class: 'contacto-preview__body' },
       h('div', { class: 'contacto-preview__avatar' }, s.ctx.signature.cloneNode(true)),
       h('strong', {}, c.name),
-      h('p', {}, tr(c.headline, lang)),
+      handle && h('span', { class: 'contacto-preview__handle' }, handle),
+      h('p', {}, tr(text, lang)),
       h('span', { class: 'contacto-preview__loc' }, tr(c.location, lang)),
       h('div', { class: 'contacto-preview__actions' },
-        h('a', { class: 'contacto-chip contacto-chip--solid', href: c.links.linkedin, target: '_blank', rel: 'noopener' }, t('contact.open')))
+        h('a', { class: 'contacto-chip contacto-chip--solid', href: c.links[net.id], target: '_blank', rel: 'noopener' }, t('contact.open')))
     )
   );
 }
@@ -38,7 +34,20 @@ function level(n, max) {
   return Math.min(4, Math.ceil((n / Math.max(1, max)) * 4));
 }
 
-function githubPreview(c) {
+/* GitHub and VSCO: who, one line, and a grid with what there is to see. */
+function gridPreview(net, c, name, line, grid) {
+  return h('a', { class: 'contacto-preview contacto-gh glass glass--solid', href: c.links[net.id], target: '_blank', rel: 'noopener', tabindex: '-1' },
+    h('div', { class: 'contacto-gh__head' },
+      h('div', { class: 'contacto-gh__avatar' }, s.ctx.signature.cloneNode(true)),
+      h('div', {},
+        h('strong', {}, name),
+        h('span', { class: 'contacto-gh__count' }, line))
+    ),
+    grid
+  );
+}
+
+function githubPreview(net, c) {
   const contrib = s.ctx.data.activity?.contributions;
   const weeks = contrib?.weeks || [];
   const max = Math.max(1, ...weeks.flat().filter(v => v != null));
@@ -46,16 +55,20 @@ function githubPreview(c) {
     ...weeks.flatMap((w, x) => w.map((n, y) => h('i', {
       'data-l': level(n, max), style: { gridColumn: x + 1, gridRow: y + 1 }, title: n == null ? null : String(n)
     }))));
-  return h('a', { class: 'contacto-preview contacto-gh glass glass--solid', href: c.links.github, target: '_blank', rel: 'noopener', tabindex: '-1' },
-    h('div', { class: 'contacto-gh__head' },
-      h('div', { class: 'contacto-gh__avatar' }, s.ctx.signature.cloneNode(true)),
-      h('div', {},
-        h('strong', {}, c.username),
-        h('span', { class: 'contacto-gh__count' }, s.ctx.t('contact.contributions').replace('{n}', contrib?.total ?? '—')))
-    ),
-    grid
-  );
+  return gridPreview(net, c, c.username, s.ctx.t('contact.contributions').replace('{n}', contrib?.total ?? '—'), grid);
 }
+
+/* VSCO offers no public data: these are photos of his gallery, kept here in small. */
+const vscoPreview = (net, c) => gridPreview(net, c, c.vsco.username, s.ctx.t('contact.photos'),
+  h('div', { class: 'contacto-vsco' }, ...c.vsco.photos.map(id =>
+    h('img', { src: `assets/img/galeria/${id}-sm.webp`, width: 180, height: 180, alt: '', decoding: 'async' }))));
+
+const PREVIEWS = {
+  linkedin: (net, c, lang) => profilePreview(net, c, lang, c.headline),
+  github: githubPreview,
+  vsco: vscoPreview,
+  x: (net, c, lang) => profilePreview(net, c, lang, c.x.bio, c.x.username)
+};
 
 async function build() {
   const { getLang, data } = s.ctx;
@@ -64,8 +77,7 @@ async function build() {
   const icons = await Promise.all(NETWORKS.map(n => loadSvg(n.icon)));
   if (!s) return;
 
-  const canvas = h('canvas', { class: 'contacto-grid', 'aria-hidden': 'true' });
-  const dock = h('ul', { class: 'contacto-dock' }, ...NETWORKS.map((net, i) => {
+  const dock = h('ul', { class: 'contacto-dock', tabindex: '-1' }, ...NETWORKS.map((net, i) => {
     const isMail = net.id === 'email';
     const tile = h(isMail ? 'button' : 'a', {
       class: 'contacto-tile', type: isMail ? 'button' : null,
@@ -76,28 +88,34 @@ async function build() {
       h('span', { class: 'contacto-tile__color', style: { background: net.bg, color: net.fg } }, icons[i].cloneNode(true))
     );
     if (isMail) tile.addEventListener('click', () => openMail(tile));
-    const preview = net.id === 'linkedin' ? linkedinPreview(c, lang) : net.id === 'github' ? githubPreview(c) : null;
-    return h('li', { class: 'contacto-item', 'data-net': net.id, 'data-reveal': '' }, preview, tile);
+    const preview = PREVIEWS[net.id]?.(net, c, lang);
+    const item = h('li', { class: 'contacto-item', 'data-net': net.id, style: { '--i': i } }, preview, tile);
+    bindColour(item, tile);
+    return item;
   }));
 
-  s.root.innerHTML = '';
-  s.root.append(h('div', { class: 'contacto' }, canvas, h('div', { class: 'contacto-content' }, dock)));
-  s.dock = dock;
+  s.root.replaceChildren(h('div', { class: 'contacto' }, dock));
+}
 
-  s.onMove = e => {
-    for (const tile of s.dock.querySelectorAll('.contacto-tile')) {
-      const r = tile.getBoundingClientRect();
-      tile.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      tile.style.setProperty('--my', `${e.clientY - r.top}px`);
-    }
+/* The colour opens from the point where the pointer comes in until it fills the whole box, and closes where it goes out. */
+function bindColour(item, tile) {
+  const colour = tile.querySelector('.contacto-tile__color');
+  const at = e => {
+    const r = tile.getBoundingClientRect();
+    colour.style.setProperty('--x', `${Math.min(r.width, Math.max(0, e.clientX - r.left))}px`);
+    colour.style.setProperty('--y', `${Math.min(r.height, Math.max(0, e.clientY - r.top))}px`);
   };
-  window.addEventListener('pointermove', s.onMove, { passive: true });
-  s.dock.style.setProperty('--reveal', `${s.cfg.revealRadius}px`);
-
-  readColors();
-  const lite = s.ctx.config.performance.dotGrid;
-  const gap = lite[perfLevel()].gap ?? s.cfg.dotGrid.gap;   // fixed per visit to the section, so the dots never jump
-  s.grid = createDotGrid(canvas, () => ({ ...s.cfg.dotGrid, ...lite[perfLevel()], gap, baseColor: s.colors.base, activeColor: s.colors.active }));
+  item.addEventListener('pointerenter', e => {
+    if (!colour.getAnimations().length) {      // closed: the circle moves to the new point before it opens
+      colour.style.transition = 'none';
+      at(e);
+      colour.getBoundingClientRect();
+      colour.style.transition = '';
+    }
+    tile.classList.add('is-lit');
+  });
+  item.addEventListener('pointerleave', e => { at(e); tile.classList.remove('is-lit'); });
+  item.addEventListener('pointerdown', e => e.stopPropagation());      // the boxes do not drag the photos
 }
 
 /* Email: a terminal-style composer, the same window language as Experience. */
@@ -148,7 +166,7 @@ async function openMail(tile) {
       closeBtn),
     form);
   const overlay = h('div', { class: 'contacto-mail' }, h('div', { class: 'contacto-mail__backdrop' }), win);
-  s.root.querySelector('.contacto').append(overlay);
+  document.body.append(overlay);      // out of the home page, which drags the photos and does not let text be selected
   s.mail = { overlay, tile };
 
   const tr0 = tile.getBoundingClientRect();
@@ -254,9 +272,8 @@ export async function init(ctx) {
 }
 
 function teardown() {
-  s.grid?.destroy();
-  window.removeEventListener('pointermove', s.onMove);
   if (s.mailKey) window.removeEventListener('keydown', s.mailKey);
+  s.mail?.overlay.remove();
   s.mail = null;
 }
 
@@ -264,12 +281,6 @@ export function destroy() {
   if (!s) return;
   teardown();
   s = null;
-}
-
-export function updateTheme() {
-  if (!s) return;
-  readColors();
-  s.grid?.refresh();
 }
 
 export async function updateLanguage() {

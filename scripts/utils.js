@@ -30,6 +30,13 @@ export function h(tag, attrs = {}, ...children) {
 }
 
 const svgCache = new Map();
+/* Where a node is in the page, leaving out any transform it or its parents have at that moment (entrances, for example). */
+export function placeOf(node) {
+  let x = 0, y = 0;
+  for (let n = node; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  return { x, y };
+}
+
 export async function loadSvg(src) {
   if (!svgCache.has(src)) svgCache.set(src, fetch(src).then(r => r.text()));
   const text = await svgCache.get(src);
@@ -49,6 +56,8 @@ export async function loadJSON(src) {
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+/* Radius of the circle centred on (x, y) that covers the window. */
+export const coverRadius = (x, y) => Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 2;
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
 export const easeInOutCubic = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -58,7 +67,7 @@ export function escapeHtml(s) {
 }
 
 /* Types `text` into `node`, cancellable via the returned controller. */
-export function typewriter(node, text, speed, { signal } = {}) {
+export function typewriter(node, text, speed, { signal, onType } = {}) {
   return new Promise(resolve => {
     if (reducedMotion() || speed <= 0) { node.textContent = text; resolve(true); return; }
     node.textContent = '';
@@ -67,7 +76,7 @@ export function typewriter(node, text, speed, { signal } = {}) {
     const tick = now => {
       if (signal?.aborted) return resolve(false);
       const i = Math.min(text.length, Math.floor((now - start) / speed) + 1);
-      if (i !== shown) { shown = i; node.textContent = text.slice(0, i); }
+      if (i !== shown) { shown = i; node.textContent = text.slice(0, i); onType?.(text[i - 1]); }
       if (i >= text.length) return resolve(true);
       requestAnimationFrame(tick);
     };

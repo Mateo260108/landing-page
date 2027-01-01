@@ -2,9 +2,13 @@ import { tr, h, reducedMotion, sleep, clamp } from '../utils.js';
 import { perfLevel } from '../perf.js';
 import { createReader } from '../reader.js';
 import { turnPage } from '../page-turn.js';
+import { wall } from '../wall.js';
+import { lensOf } from '../lib/lens.js';
 
 let s = null;
 
+/* The rope goes round the wall, through the same lens as its lines. Everything is worked out on the flat wall, which is s.W px wide and
+   has its origin at the left end of what is seen; toScreen() says where each point falls in the window. */
 const MARGIN = 140;        // px of rope beyond each side of the window
 const STEP = 1 / 240;      // s per simulation step
 const PIVOT = 0.38;        // where the clothespin holds the paper, as a fraction of its width
@@ -81,7 +85,7 @@ function build() {
   s.svg = svg.firstChild;
   s.paths = [...svg.querySelectorAll('path')];
   s.stage = h('div', { class: 'col-stage' }, svg, s.items.map(i => i.node));
-  s.hint = h('p', { class: 'col-hint mono', 'data-i18n': 'col.hint', 'data-reveal': '' }, t('col.hint'));
+  s.hint = h('p', { class: 'col-hint hint', 'data-i18n': 'col.hint', 'data-reveal': '' }, t('col.hint'));
   s.root.innerHTML = '';
   s.root.append(h('div', { class: 'col' },
     h('h1', { class: 'sr-only', 'data-i18n': 'col.title' }, t('col.title')),
@@ -92,29 +96,60 @@ function build() {
 }
 
 function layout() {
-  const W = s.stage.clientWidth;
+  const w = s.stage.clientWidth;
+  s.lens = lensOf(s.ctx.config.home.gallery, w, innerHeight);
+  s.centre = { x: w / 2, y: innerHeight / 2 };
+  const W = s.lens.toWall(w / 2, 0)[0] * 2;
   const n = s.items.length;
   const pw = s.items[0]?.paper.offsetWidth || 250;
-  const narrow = W <= 640;
-  /* The papers share out the whole rope; if they do not fit, it runs on and can be dragged. */
-  const side = W * 0.05;
-  const pitch = narrow ? pw + 34 : clamp((W - side * 2 - pw) / Math.max(1, n - 1), pw + clamp(W * 0.03, 40, 120), pw * 1.8);
-  const pad = narrow ? (W - pw) / 2 : Math.max(side, (W - (n - 1) * pitch - pw) / 2);
+  s.ph = s.items[0]?.paper.offsetHeight || 400;
+  s.ropeY = s.centre.y + s.lens.toWall(0, innerHeight * s.cfg.ropeHeight - s.centre.y)[1];
+  const narrow = w <= 640;
   s.W = W;
   s.pw = pw;
-  s.ropeY = Math.round(innerHeight * s.cfg.ropeHeight);
-  s.min = Math.min(0, W - (pad * 2 + (n - 1) * pitch + pw));
+  /* The rope starts with the newest paper in the middle, where the lens enlarges the most, and ends with the oldest one there. */
+  const pitch = Math.max(pw + (narrow ? 34 : clamp(w * 0.03, 40, 120)), closest());
+  const pad = (W - pw) / 2;
+  s.min = -(n - 1) * pitch;
   s.items.forEach((it, i) => { it.x = pad + i * pitch + pw * PIVOT; });
   s.dx = (W + 2 * MARGIN) / (s.cfg.nodes - 1);
-  s.svg.setAttribute('width', W);
-  s.svg.setAttribute('height', s.ropeY + 90);
+  s.svg.setAttribute('width', w);
+  s.svg.setAttribute('height', Math.ceil(toScreen(0, s.ropeY)[1] + 90));
   s.x = clamp(s.x, s.min, 0);
   s.edge = null;
   render();
   wake();
 }
 
+/* Towards the sides the lens brings the papers together faster than it narrows them: least distance at which they never overlap. */
+function closest() {
+  const y = s.ropeY - s.centre.y, gap = s.centre.x * 2 <= 640 ? 8 : 22;
+  const edges = x => {                                         // of a paper whose clothespin is there, in the window
+    const [left] = s.lens.toScreen(x, y), wide = bentAt(x, y)[0] * s.pw;
+    return [left - wide * PIVOT, left + wide * (1 - PIVOT)];
+  };
+  let pitch = s.pw;
+  for (let x = 0; x < s.W / 2; x += 20) {
+    while (edges(x + pitch)[0] < s.centre.x && edges(x + pitch)[0] - edges(x)[1] < gap) pitch += 4;
+    while (edges(-x - pitch)[1] > -s.centre.x && edges(-x)[0] - edges(-x - pitch)[1] < gap) pitch += 4;
+  }
+  return pitch;
+}
+
 /* ---------- Rope ---------- */
+
+function toScreen(x, y) {
+  const p = s.lens.toScreen(x - s.W / 2, y - s.centre.y);
+  return [p[0] + s.centre.x, p[1] + s.centre.y];
+}
+const bentAt = (x, y) => s.lens.matrixAt(x, y + s.ph * 0.35, s.cfg.bend);      // from the centre; a paper is bent as its middle is
+/* Point of the rope right above or below the pointer, so that what is dragged stays under it. */
+function ropeUnder(e) {
+  const seen = e.clientX - s.stage.getBoundingClientRect().left - s.centre.x, y = s.ropeY - s.centre.y;
+  let x = seen;
+  for (let i = 0; i < 14; i++) x = seen / s.lens.shrinkAt(x, y);
+  return x + s.W / 2;
+}
 
 const nodeAt = x => clamp((x + MARGIN) / s.dx, 0, s.cfg.nodes - 1.001);
 const slack = x => (x / s.W - 0.5) * 6;                       // the rope hangs a touch lower on the right
@@ -181,7 +216,7 @@ function settle() {
 
 function render() {
   const n = s.cfg.nodes;
-  const at = i => [i * s.dx - MARGIN, s.ropeY + slack(i * s.dx - MARGIN) + s.y[i]];
+  const at = i => toScreen(i * s.dx - MARGIN, s.ropeY + slack(i * s.dx - MARGIN) + s.y[i]);
   let [px, py] = at(0);
   let d = `M${px.toFixed(1)} ${py.toFixed(2)}`;
   for (let i = 1; i < n; i++) {
@@ -199,16 +234,21 @@ function render() {
     const seed = ((k * 7919) % 11 + 11) % 11;
     if (seed % 3 === 0) continue;
     const x = k * every + s.x + seed;
-    m += `M${(x - 5).toFixed(1)} ${(ropeAt(x - 5) + 2.2).toFixed(2)}L${(x + 5).toFixed(1)} ${(ropeAt(x + 5) - 2.2).toFixed(2)}`;
+    const [a, b] = toScreen(x - 5, ropeAt(x - 5) + 2.2), [c, d] = toScreen(x + 5, ropeAt(x + 5) - 2.2);
+    m += `M${a.toFixed(1)} ${b.toFixed(2)}L${c.toFixed(1)} ${d.toFixed(2)}`;
   }
   s.paths[2].setAttribute('d', m);
 
+  wall.move(-s.x, 0, { tied: true });
   for (const it of s.items) {
-    const x = it.x + s.x;
-    const tilt = slopeAt(x);
-    it.node.style.transform = `translate3d(${x.toFixed(2)}px, ${ropeAt(x).toFixed(2)}px, 0)`;
-    it.paper.style.transform = `rotate(${(it.th + tilt * 0.4).toFixed(3)}deg)`;
-    it.pin.style.transform = `rotate(${(6 + tilt + it.th * 0.25).toFixed(3)}deg)`;
+    const x = it.x + s.x, y = ropeAt(x), tilt = slopeAt(x);
+    const [left, top] = toScreen(x, y), from = toScreen(x - 14, ropeAt(x - 14)), to = toScreen(x + 14, ropeAt(x + 14));
+    const seen = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;      // slope of the rope, already bent
+    const m = new DOMMatrix([...bentAt(x - s.W / 2, y - s.centre.y), 0, 0]).rotate(it.th + tilt * 0.4);
+    it.matrix = [m.a, m.b, m.c, m.d];
+    it.node.style.transform = `translate3d(${left.toFixed(2)}px, ${top.toFixed(2)}px, 0)`;
+    it.paper.style.transform = `matrix(${it.matrix.map(v => v.toFixed(5)).join()}, 0, 0)`;
+    it.pin.style.transform = `rotate(${(6 + seen + it.th * 0.25).toFixed(3)}deg) scale(${s.lens.shrinkAt(x - s.W / 2, y - s.centre.y).toFixed(4)})`;
   }
 }
 
@@ -239,14 +279,15 @@ function wake() {
 
 /* ---------- Input ---------- */
 
-/* Brings a paper into view when it is not fully there. */
+/* Takes a paper to the middle when it is not fully in view. */
 function bringIntoView(it) {
-  const left = it.x - s.pw * PIVOT + s.x, gap = 24;
-  const by = left < gap ? gap - left : left + s.pw > s.W - gap ? s.W - gap - left - s.pw : 0;
-  const goal = clamp(s.x + by, s.min, 0);
+  const r = it.paper.getBoundingClientRect(), gap = 16;
+  if (r.left >= gap && r.right <= s.centre.x * 2 - gap) return false;
+  const goal = s.items[0].x - it.x;
   if (Math.abs(goal - s.x) < 1) return false;
   s.goal = goal;
   s.edge = null;
+  if (still()) { settle(); render(); }                         // at once: what has the focus must be in view
   wake();
   return true;
 }
@@ -265,20 +306,21 @@ function bind() {
     if (!pressed) return;
     if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) > cfg.clickThreshold) {
       moved = true;
-      startX = e.clientX;
+      startX = ropeUnder(e);
       startRope = s.x;
       s.goal = s.edge = null;
       s.vx = 0;
-      s.drag = { x: e.clientX, pull: 0 };
+      s.drag = { x: startX, pull: 0 };
       stage.setPointerCapture(e.pointerId);
       stage.classList.add('is-dragging');
     }
     if (!moved) return;
     const now = performance.now();
     const before = s.x;
-    s.x = band(startRope + e.clientX - startX);
+    const x = ropeUnder(e);
+    s.x = band(startRope + x - startX);
     s.vx = s.vx * 0.4 + ((s.x - before) / Math.max(4, now - lastT)) * 1000 * 0.6;
-    s.drag.x = e.clientX;
+    s.drag.x = x;
     s.drag.pull = cfg.pull * Math.tanh((e.clientY - startY) / (cfg.pull * 3));
     lastT = now;
     wake();
@@ -417,7 +459,7 @@ async function open(it) {
     cfg: me.ctx.config.reader,
     from: () => {
       const r = it.paper.getBoundingClientRect();             // its centre does not depend on the tilt
-      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, width: it.paper.offsetWidth, height: it.paper.offsetHeight, angle: it.th };
+      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, width: it.paper.offsetWidth, height: it.paper.offsetHeight, matrix: it.matrix };
     },
     front: h('div', { class: 'col-paper col-paper--copy' }, paperContent(it.post, lang)),
     skin: 'col-sheet',

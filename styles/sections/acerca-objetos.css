@@ -1,0 +1,115 @@
+/* The things on the board of "About me" that go with its paragraphs and notes. Drawn in scripts/about-objects.js.
+   They stand out from the wall, so the cord goes behind them (it is at z-index 3). */
+.acerca-objeto { position: relative; z-index: 4; }
+.acerca-objeto:not(.acerca-pinned, .is-5) { opacity: 0; transition: opacity var(--dur-slow) var(--ease-out); }
+.acerca-objeto:is(.is-in, .is-still *) { opacity: 1; }
+.objeto { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .5)); }
+[data-perf='2'] .objeto { filter: none; }
+.objeto__papel { fill: #e9e3d6; }
+.objeto__hoja { fill: #1b1b1a; stroke: rgba(255, 255, 255, .07); }
+.objeto__tabla { fill: #2b2a28; }
+.objeto__canto { fill: #3d3b37; }
+.objeto__canto.is-side { fill: #201f1d; }
+
+/* Where each one goes */
+.acerca-objeto.is-2 { z-index: 1; }   /* the maze hangs from the cord, as the photos do */
+.acerca-row > .is-1 { grid-row: 2; grid-column: 7 / 13; width: min(100%, 560px); margin-top: 56px; }
+.acerca-row > .is-2 { grid-row: 1; grid-column: 8 / 13; width: min(100%, 430px); }
+.acerca-row > .is-3 { grid-row: 2; grid-column: 8 / 13; margin-top: 56px; }
+.acerca-row > .is-4 { grid-row: 2; grid-column: 1 / 7; width: min(80%, 380px); margin-top: 20px; }
+.acerca-row:is(.is-1, .is-3, .is-4) > .acerca-photo { grid-row: 1 / 3; }
+.acerca-row > .is-5 { grid-row: 1; grid-column: 1 / 7; margin-top: -50px; }
+
+/* In the sideways stretch */
+.is-sideways .acerca-track .acerca-objeto.is-2 { width: min(31vw, 54svh); flex: none; margin: 17svh 0 0 1vw; }
+.is-sideways .acerca-track .acerca-objeto.is-3 { width: min(37vw, 56svh); margin: 52svh 0 0 calc(min(40vw, 66svh) + 4vw); }
+.is-sideways .acerca-track .acerca-objeto.is-4 { position: absolute; left: 1vw; top: 13svh; width: min(27vw, 46svh); margin: 0; }
+
+/* Dominoes */
+.domino, .laberinto, .balanza { cursor: pointer; }
+.domino__frente { fill: #4d4a45; stroke: #262523; stroke-width: .8; }
+.domino__lado { fill: #37352f; stroke: #262523; stroke-width: .8; }
+.domino__canto { fill: #625e57; stroke: #262523; stroke-width: .8; }
+.domino__puntos { fill: none; stroke: #b8b1a3; stroke-width: 2.6; stroke-linecap: round; }
+.domino__frente.is-first { fill: #ece7db; }
+.domino__lado.is-first { fill: #cdc6b6; }
+.domino__canto.is-first { fill: #f8f5ec; }
+.domino__puntos.is-first { stroke: #23211e; }
+
+/* Maze */
+.laberinto path { stroke-linecap: round; stroke-linejoin: round; }
+.laberinto__muros { fill: none; stroke: #a39c8d; stroke-width: 2; }
+.laberinto__ok { fill: none; stroke: #1d1b18; stroke-width: 3.6; }
+.laberinto__mal { fill: none; stroke: #b4583c; stroke-width: 2.8; }
+
+/* Drawer */
+.cajon__fondo { fill: #121211; }
+.cajon__pared { fill: #2c2a27; }
+.cajon__frente > path:first-child { fill: #383530; }
+.cajon__labio { fill: #4b4740; }
+.cajon__marco { fill: #e9e3d6; stroke: #1c1b19; stroke-width: 3; }
+.cajon__tirador { fill: #1c1b19; stroke: #5c574f; stroke-width: 1.4; }
+.cajon__frente svg { color: #23211e; }
+.cajon__frente svg path { stroke-width: 9; }
+.cajon__carpeta { cursor: pointer; transition: transform .5s var(--ease-spring); }
+.cajon__hojas { fill: #f3efe5; }
+.cajon__filo { fill: none; stroke: rgba(255, 255, 255, .22); }
+.cajon__nombre { font-family: var(--font-subtitle, 'Hoek Subtitulo'), Georgia, serif; font-size: 16px; text-anchor: middle; fill: #f3efe5; }
+.cajon__carpeta.is-light .cajon__nombre { fill: #1d1b18; }
+.cajon__dibujo { fill: none; stroke: #f3efe5; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .25s; }
+.cajon__carpeta.is-light .cajon__dibujo { stroke: #1d1b18; }
+.cajon__carpeta.is-up { transform: translateY(-46px); }
+.cajon__carpeta.is-up .cajon__dibujo { opacity: .85; }
+@media (hover: hover) {
+  .cajon__carpeta:hover { transform: translateY(-46px); }
+  .cajon__carpeta:hover .cajon__dibujo { opacity: .85; }
+}
+
+/* Scales */
+.balanza__hilo { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.balanza__barra { fill: #a39c8d; }
+.balanza__eje { fill: #ece7db; stroke: #23211e; }
+.balanza__plato { fill: #6d675d; stroke: #8f8778; }
+.balanza__peso path { fill: #ece7db; stroke: #b3ab9b; }
+.balanza__peso text { font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 14px; text-anchor: middle; fill: #23211e; }
+
+/* From the first version to the third one, each a little higher */
+.versiones { display: flex; gap: 5%; max-width: 640px; }
+.versiones > * { flex: 1; }
+.versiones > :nth-child(1) { margin-top: 64px; }
+.versiones > :nth-child(2) { margin-top: 32px; }
+.version__trazo { fill: none; stroke: #23211e; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.version__visto { fill: none; stroke: #23211e; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.version__nombre { font-family: 'IBM Plex Mono', monospace; font-size: 12px; fill: #5c574f; }
+
+/* Behind the notes of Interests: they show below or, with room, at the side */
+.acerca-objeto.is-prop { position: absolute; z-index: 0; width: clamp(140px, 48%, 190px); left: 7%; bottom: -104px; }
+.acerca-interest:nth-child(even) > .is-prop { left: auto; right: 7%; }
+.bandera__clara { fill: #e4decf; }
+.bandera__oscura { fill: #2a2927; }
+.listado__linea { stroke-width: 4; stroke-linecap: round; fill: none; stroke: #6f6a61; }
+.listado__linea.is-1 { stroke: #b8b1a3; }
+.listado__linea.is-2 { stroke: #4b4843; }
+.listado__agujeros { fill: #0d0d0d; }
+.pelicula__tira { fill: #272523; }
+.velas__cuadricula { stroke: rgba(255, 255, 255, .05); fill: none; }
+.velas__vela { transform-box: fill-box; transform-origin: 50% 100%; }
+.velas__vela path { stroke: #b8b1a3; stroke-width: 1.4; }
+.velas__vela.is-up rect { fill: #e4decf; }
+.velas__vela.is-down rect { fill: #5c574f; }
+
+@media (max-width: 1099px) and (min-width: 821px) { .acerca-notes { row-gap: 140px; } }
+@media (max-width: 1699px) and (min-width: 1100px) {
+  .acerca-objeto.is-prop, .acerca-interest:nth-child(even) > .is-prop { width: min(200px, 14vw); left: auto; right: calc(100% - 42px); bottom: auto; top: 26%; }
+  .acerca-interest:nth-child(even) > .is-prop { right: auto; left: calc(100% - 42px); }
+}
+@media (max-width: 820px) {
+  .acerca-row > .acerca-objeto { width: min(88%, 420px); margin: 44px 0 0 26px; }
+  .acerca-row > .acerca-objeto.is-5 { width: auto; margin: 54px 0 0; }
+  .versiones { gap: 3%; }
+  .versiones > :nth-child(1) { margin-top: 40px; }
+  .versiones > :nth-child(2) { margin-top: 20px; }
+  .is-sideways .acerca-track .acerca-row > .acerca-objeto.is-2 { width: min(74vw, 46svh); margin: 16svh 0 0 4vw; }
+  .is-sideways .acerca-track .acerca-row > .acerca-objeto.is-3 { width: min(84vw, 50svh); margin: 56svh 0 0 calc(min(74vw, 56svh) + 8vw); }
+  .is-sideways .acerca-track .acerca-row > .acerca-objeto.is-4 { width: min(66vw, 44svh); margin: 0; }
+}

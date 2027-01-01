@@ -1,66 +1,4 @@
 {
-  "tunnel": [
-    {
-      "src": "assets/img/tunel-tres-coches.webp",
-
-      "srcSmall": "assets/img/tunel-tres-coches-sm.webp",
-      "aspectRatio": "16/9",
-      "alt": {
-        "en": "Three GT4 cars racing at dusk",
-        "es": "Tres GT4 en pista al atardecer"
-      }
-    },
-    {
-      "src": "assets/img/tunel-renault.webp",
-
-      "srcSmall": "assets/img/tunel-renault-sm.webp",
-      "aspectRatio": "3/2",
-      "alt": {
-        "en": "A classic Renault 4 parked on a cobbled street",
-        "es": "Un Renault 4 clásico en una calle empedrada"
-      }
-    },
-    {
-      "src": "assets/img/tunel-box.webp",
-
-      "srcSmall": "assets/img/tunel-box-sm.webp",
-      "aspectRatio": "2/3",
-      "alt": {
-        "en": "Yellow Mercedes-AMG GT3 in the Winward Racing garage",
-        "es": "Mercedes-AMG GT3 amarillo en el box de Winward Racing"
-      }
-    },
-    {
-      "src": "assets/img/tunel-parada.webp",
-
-      "srcSmall": "assets/img/tunel-parada-sm.webp",
-      "aspectRatio": "3/2",
-      "alt": {
-        "en": "Bus stop between two orange trees",
-        "es": "Parada de autobús entre dos naranjos"
-      }
-    },
-    {
-      "src": "assets/img/tunel-plaza.webp",
-
-      "srcSmall": "assets/img/tunel-plaza-sm.webp",
-      "aspectRatio": "2/3",
-      "alt": {
-        "en": "Street lamp in a sunlit square",
-        "es": "Farola en una plaza soleada"
-      }
-    },
-    {
-      "src": "assets/img/tunel-dos-coches.webp",
-
-      "srcSmall": "assets/img/tunel-dos-coches-sm.webp",
-      "aspectRatio": "16/9",
-      "alt": {
-        "en": "Panning shot of two GT4 cars on the main straight",
-        "es": "Barrido de dos GT4 en la recta principal"
-      }
-    }
-  ],
   "intro": {
     "imagen": {
       "src": "assets/img/retrato-sm.webp",
@@ -71,6 +9,66 @@
       }
     }
   },
+  "mural": [
+    {
+      "texto": {
+        "es": "Me considero una persona con bastante iniciativa tanto en el trabajo como en el día a día.",
+        "en": "I consider myself someone with plenty of initiative, both at work and in everyday life."
+      },
+      "foto": {
+        "id": "photo-album-1-013",
+        "alt": {
+          "en": "A classic Renault 4 parked on a cobbled street",
+          "es": "Un Renault 4 clásico en una calle empedrada"
+        }
+      }
+    },
+    {
+      "texto": {
+        "es": "Cuando no hay referencias claras o el camino habitual no encaja, busco alternativas y soluciones creativas hasta dar con la forma de resolver el problema.",
+        "en": "When there are no clear references or the usual path does not fit, I look for alternatives and creative solutions until I find a way to solve the problem."
+      }
+    },
+    {
+      "texto": {
+        "es": "A la hora de trabajar soy una persona metódica y organizada. Antes de empezar cualquier proyecto, me gusta definir con precisión los objetivos y diseñar la arquitectura base de antemano.",
+        "en": "When I work I am methodical and organised. Before starting any project I like to define the goals precisely and design the base architecture in advance."
+      },
+      "foto": {
+        "id": "gtwc-016",
+        "alt": {
+          "en": "Three GT4 cars racing at dusk",
+          "es": "Tres GT4 en pista al atardecer"
+        }
+      }
+    },
+    {
+      "texto": {
+        "es": "Después planifico el desarrollo por versiones, repartiendo la carga de forma equilibrada en cada iteración.",
+        "en": "Then I plan development by versions, spreading the workload evenly across each iteration."
+      },
+      "foto": {
+        "id": "img-2724",
+        "alt": {
+          "en": "Someone standing on a wet beach that mirrors the sky",
+          "es": "Una persona de pie en una playa mojada que refleja el cielo"
+        }
+      }
+    },
+    {
+      "texto": {
+        "es": "Priorizo siempre construir un Producto Mínimo Viable (MVP) cuanto antes, para poder validar resultados reales desde el principio y decidir con criterio qué pulir en las siguientes versiones.",
+        "en": "I always prioritise building a Minimum Viable Product (MVP) as early as possible, so I can validate real results from the start and decide with good judgement what to polish in the next versions."
+      }
+    }
+  ],
+  "carpetas": [
+    { "en": "Goals", "es": "Objetivos" },
+    { "en": "Architecture", "es": "Arquitectura" },
+    { "en": "Versions", "es": "Versiones" },
+    { "en": "Iterations", "es": "Iteraciones" },
+    { "en": "MVP", "es": "MVP" }
+  ],
   "intereses": [
     {
       "id": "automovilismo",
@@ -129,15 +127,5 @@
         "en": "Several years ago I became interested in financial markets and how money flows through the economy. After a long time stuck in the smoke of the trading industry, I decided to look elsewhere and trust people with proven results. That is how I found the World Class Edge group and its members, who explain market mechanics from a more fundamental point of view, on foundations that actually make sense: COT reports, comparing bond yields across maturities, order flow…"
       }
     }
-  ],
-  "bloques": {
-    "filosofia": {
-      "es": "A la hora de trabajar soy una persona metódica y organizada. Antes de empezar cualquier proyecto, me gusta definir con precisión los objetivos y diseñar la arquitectura base de antemano. Después planifico el desarrollo por versiones, repartiendo la carga de forma equilibrada en cada iteración. Priorizo siempre construir un Producto Mínimo Viable (MVP) cuanto antes, para poder validar resultados reales desde el principio y decidir con criterio qué pulir en las siguientes versiones.",
-      "en": "When I work I am methodical and organised. Before starting any project I like to define the goals precisely and design the base architecture in advance. Then I plan development by versions, spreading the workload evenly across each iteration. I always prioritise building a Minimum Viable Product (MVP) as early as possible, so I can validate real results from the start and decide with good judgement what to polish in the next versions."
-    },
-    "aptitudes": {
-      "es": "Me considero una persona con bastante iniciativa tanto en el trabajo como en el día a día. Cuando no hay referencias claras o el camino habitual no encaja, busco alternativas y soluciones creativas hasta dar con la forma de resolver el problema.",
-      "en": "I consider myself someone with plenty of initiative, both at work and in everyday life. When there are no clear references or the usual path does not fit, I look for alternatives and creative solutions until I find a way to solve the problem."
-    }
-  }
+  ]
 }
