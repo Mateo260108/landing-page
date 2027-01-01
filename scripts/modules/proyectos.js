@@ -2,7 +2,8 @@ import { tr, h, loadSvg, reducedMotion, easeOutCubic, sleep } from '../utils.js'
 import { perfLevel } from '../perf.js';
 import { createReader } from '../reader.js';
 import { wall } from '../wall.js';
-import { nameLens } from '../lib/name-lens.js';
+import { matcher, searchBox } from '../search.js';
+import { wordLens } from '../lib/word-lens.js';
 
 let s = null;
 
@@ -53,9 +54,7 @@ async function build() {
     return card;
   });
 
-  const input = h('input', {
-    class: 'proj-search__input', type: 'search', autocomplete: 'off', placeholder: t('proj.search'), 'aria-label': t('proj.searchLabel')
-  });
+  const { input, node: box } = searchBox({ placeholder: t('proj.search'), 'aria-label': t('proj.searchLabel') }, applyFilter);
   const cats = data.projects.categories ?? [];
   const catBtns = cats.map((c, i) => {
     const btn = h('button', { type: 'button', class: 'proj-cat', 'aria-pressed': 'false', onclick: () => pickCategory(i) });
@@ -63,7 +62,7 @@ async function build() {
     return btn;
   });
   const catBar = h('div', { class: 'proj-cats glass', role: 'group' }, h('span', { class: 'proj-cats__active' }), ...catBtns);
-  const empty = h('p', { class: 'proj-empty', role: 'status' });
+  const empty = h('p', { class: 'proj-empty search-none', role: 'status' });
   s.names = projects.map(p => h('span', { class: 'proj-name' }, p.title));
   const names = h('div', { class: 'proj-names', 'aria-hidden': 'true' }, ...s.names);
   const stage = h('div', { class: 'proj-stage', style: `--proj-hide: ${config.projects.hideDuration}ms` }, names, ring, empty);
@@ -72,21 +71,19 @@ async function build() {
   s.root.append(h('div', { class: 'proj' },
     h('div', { class: 'proj-top', 'data-reveal': '' },
       h('div', { class: 'proj-find' },
-        h('div', { class: 'proj-search' },
-          h('span', { class: 'proj-search__icon', html: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>' }),
-          input),
+        box,
         cats.length ? catBar : null)
     ),
     h('div', { 'data-reveal': '' }, stage),
     h('p', { class: 'proj-hint hint', 'data-i18n': 'proj.hint', 'data-reveal': '' }, t('proj.hint'))
   ));
   s.lens?.destroy();
-  s.lens = nameLens({ box: names, names: s.names });
+  s.lens = wordLens({ box: names, words: s.names, slide: true });
   Object.assign(s, { ring, stage, input, empty, cats, catBtns, catBar, cat: -1 });
   labelSearch();
   layout();
   bindStage();
-  bindSearch();
+  s.filterKey = s.projects.map(p => p.id).join('|');
 }
 
 function layout() {
@@ -233,17 +230,12 @@ function bindStage() {
   }, true);
 }
 
-const plain = v => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
 /* Ignores accents. Titles match anywhere ("finder"); the texts, only from the start of a word. */
 function search(q) {
   const lang = s.ctx.getLang();
   const pool = s.cat < 0 ? s.projects : s.projects.filter(p => p.category === s.cats[s.cat].id);
-  q = plain(q.trim());
-  if (!q) return pool;
-  const word = new RegExp(`(?<![\\p{L}\\p{N}])${q.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}`, 'u');
-  return pool.filter(p => plain(p.title).includes(q)
-    || [p.shortSummary, p.fullDescription].some(v => word.test(plain(tr(v, lang)))));
+  const found = matcher(q);
+  return found ? pool.filter(p => found(p.title, [p.shortSummary, p.fullDescription].map(v => tr(v, lang)))) : pool;
 }
 
 /* Leaves only the matching projects on the wheel, once each and side by side in front.
@@ -323,16 +315,6 @@ function labelSearch() {
   s.input.setAttribute('aria-label', inCat ?? t('proj.searchLabel'));
   s.catBar.setAttribute('aria-label', t('proj.categories'));
   s.catBtns.forEach((b, k) => { b.title = name(s.cats[k]); b.setAttribute('aria-label', b.title); });
-}
-
-function bindSearch() {
-  const { input } = s;
-  s.filterKey = s.projects.map(p => p.id).join('|');
-  input.addEventListener('input', applyFilter);
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
-    else if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; applyFilter(); }
-  });
 }
 
 function tweenRot(target, duration) {

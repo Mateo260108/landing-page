@@ -6,19 +6,7 @@
 .proj-top { padding: 0 var(--page-pad); display: flex; align-items: flex-end; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 8px; position: relative; z-index: 5; }
 .proj-top .section-title { margin-bottom: 0; }
 
-/* The input's backdrop-filter paints it as its own layer: without z-index it covers the icon. */
 .proj-find { width: min(360px, 100%); }
-.proj-search { position: relative; }
-.proj-search__icon { position: absolute; z-index: 1; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
-.proj-search__input {
-  width: 100%; height: 44px; padding: 0 16px 0 38px; border-radius: var(--radius-pill);
-  border: 1px solid var(--line); background: var(--surface);
-  -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
-  outline: none; transition: box-shadow var(--dur-fast);
-}
-.proj-search__input::placeholder { color: var(--text-3); opacity: 1; transition: opacity 160ms; }
-.proj-search__input.is-relabel::placeholder { opacity: 0; }
-.proj-search__input:focus { border-color: var(--text-3); box-shadow: 0 0 0 4px var(--surface-dark); }
 
 /* Category filter: the switch of languages of the home page, with icons. */
 .proj-cats { --i: 0; --cat: 44px; position: relative; display: flex; width: max-content; margin: 10px auto 0; padding: 4px; border-radius: var(--radius-pill); }
@@ -48,9 +36,7 @@
   position: absolute; left: 50%; translate: -50% 0; bottom: calc(50% + var(--card) / 2 - var(--name) * .12);
   font-family: var(--font-display); line-height: .8; white-space: nowrap; visibility: hidden; will-change: transform, opacity; transition: none !important;   /* it is measured as soon as its size changes */
 }
-/* The same names, through the lens of the wall (scripts/lib/name-lens.js). */
-.proj-lens { position: absolute; display: none; }
-.is-lensed .proj-lens { display: block; }
+/* The same names, through the lens of the wall (scripts/lib/word-lens.js). */
 .is-lensed .proj-name { visibility: hidden !important; will-change: auto; }
 .proj-ring { position: relative; width: var(--card); height: var(--card); transform-style: preserve-3d; will-change: transform; }
 .proj-card {
@@ -72,9 +58,7 @@
 .proj-card__inner { transition: transform var(--proj-hide) var(--ease-out), opacity var(--proj-hide) var(--ease-out); }
 .proj-card.is-out { pointer-events: none; }
 .proj-card.is-out .proj-card__inner { transform: scale(0); opacity: 0; visibility: hidden; transition: transform var(--proj-hide) var(--ease-out), opacity var(--proj-hide) var(--ease-out), visibility 0s var(--proj-hide); }
-.proj-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-3); pointer-events: none; }
-.proj-empty:not(:empty) { animation: proj-empty .4s .2s var(--ease-out) backwards; }
-@keyframes proj-empty { from { opacity: 0; transform: translateY(6px); } }
+.proj-empty { position: absolute; inset: 0; display: grid; place-items: center; }
 .proj-card__text { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .proj-card__title { font-family: var(--font-display-s); font-weight: 400; font-size: clamp(17px, calc(var(--card) / 10.9), 46px); white-space: nowrap; line-height: 1.05; padding-top: 4px; }
 /* The whole card opens on click; the title is a button so the keyboard can open it too. */

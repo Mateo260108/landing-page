@@ -23,6 +23,9 @@ export const dictionaries = {
     'about.approach': 'Strengths & work philosophy',
 
     'col.title': 'Columns',
+    'col.search': 'Search columns…',
+    'col.searchLabel': 'Search columns',
+    'col.noResults': 'No matches',
     'col.hint': 'Drag the rope · Tap a sheet to read it',
     'col.close': 'Close',
     'col.otherLang': 'Leer en español',
@@ -95,6 +98,9 @@ export const dictionaries = {
     'about.approach': 'Aptitudes y filosofía de trabajo',
 
     'col.title': 'Columnas',
+    'col.search': 'Buscar columnas…',
+    'col.searchLabel': 'Buscar columnas',
+    'col.noResults': 'Sin coincidencias',
     'col.hint': 'Arrastra la cuerda · Toca un papel para leerlo',
     'col.close': 'Cerrar',
     'col.otherLang': 'Read in English',

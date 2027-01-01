@@ -1,7 +1,9 @@
 import { tr, h, sleep, typewriter, reducedMotion, clamp, escapeHtml, loadSvg, placeOf } from '../utils.js';
 import { blurFx } from '../perf.js';
-import { laptop } from '../laptop.js';
 import { drumLens, drumEnds } from '../lib/drum-lens.js';
+import { wordLens } from '../lib/word-lens.js';
+import { windowLens } from '../lib/window-lens.js';
+import { lensOf, cellSize } from '../lib/lens.js';
 import { wall } from '../wall.js';
 
 let s = null;
@@ -90,18 +92,20 @@ async function buildDom() {
   );
   const drum = h('div', { class: 'exp-drum', 'aria-hidden': 'true' }, ring);
   const panel = h('div', { class: 'exp-panel', 'aria-live': 'polite' });
-  const pc = laptop(panel);
 
   s.root.append(h('div', { class: 'exp' },
     h('div', { class: 'exp-grid' },
       h('div', { class: 'exp-left', 'data-reveal': '' },
         h('div', { class: 'exp-drum-wrap' }, drum, listbox),
-        h('p', { class: 'exp-hint hint', 'data-i18n': 'exp.hint' }, t('exp.hint'))),
-      h('div', { class: 'exp-right', 'data-reveal': '' }, pc.node)
+        h('div', { class: 'exp-tip' }, h('p', { class: 'exp-hint hint', 'data-i18n': 'exp.hint' }, t('exp.hint')))),
+      s.side = h('div', { class: 'exp-right', 'data-reveal': '' }, h('div', { class: 'exp-view' }, panel))
     )
   ));
-  Object.assign(s, { drum, ring, listbox, panel, pc, cards: [...ring.children].map(el => ({ el, slot: +el.dataset.slot })), titles: [...ring.querySelectorAll('.exp-card__title')] });
+  Object.assign(s, { drum, ring, listbox, panel, cards: [...ring.children].map(el => ({ el, slot: +el.dataset.slot })), titles: [...ring.querySelectorAll('.exp-card__title')] });
   s.lens = drumLens({ wrap: drum.parentNode, box: drum, titles: s.titles });
+  s.view = windowLens({ node: panel.parentNode, page: panel });
+  const tip = s.root.querySelector('.exp-tip');
+  s.tip = wordLens({ box: tip, words: [tip.firstChild] });
   layout();
   bindDrum();
 }
@@ -109,24 +113,44 @@ async function buildDom() {
 /* Moves the ends of the drum to the lines of the wall. */
 function placeDrum() {
   const node = s.drum.closest('.exp-left'), column = placeOf(node), width = node.offsetWidth, page = document.documentElement.clientWidth, half = page / 2;
-  const pc = placeOf(s.pc.node).x, beside = pc > column.x + width;
+  const side = placeOf(s.side).x, beside = side > column.x + width;
   const { left, right, line } = drumEnds({
     left: column.x - half, right: column.x + width - half, middle: placeOf(s.drum).y + s.drum.offsetHeight / 2 - innerHeight / 2,
-    least: Math.min(column.x, 14) - half, limit: (beside ? pc - 26 : page - 10) - half, centred: !beside
+    least: Math.min(column.x, 14) - half, limit: (beside ? side + 20 : page - 10) - half, centred: !beside
   });
   node.style.setProperty('--from', `${left + half - column.x}px`);
   node.style.setProperty('--wide', `${right - left}px`);
   wall.align(line);
 }
 
+/* The window, on the wall too. Next to the drum it goes from there to an upright line, not so far that it is hard to read; under the drum,
+   on a phone, it has the same sides as it. */
+function placeWindow() {
+  const page = document.documentElement, half = page.clientWidth / 2, gallery = s.ctx.config.home.gallery;
+  const lens = lensOf(gallery, page.clientWidth, innerHeight), cell = cellSize(gallery, page.clientWidth, innerHeight), { cfg, view } = s;
+  const drum = placeOf(s.drum), middle = drum.y + s.drum.offsetHeight / 2 - innerHeight / 2, [from, to] = [drum.x, drum.x + s.drum.offsetWidth].map(x => x - half);
+  const room = placeOf(s.side), tall = s.side.firstChild.offsetHeight;
+  const across = (x, y) => lens.toWall(x, y)[0], down = y => lens.toWall(0, y)[1];
+  if (room.x < placeOf(s.side.previousElementSibling).x + 100) {
+    const top = room.y + innerHeight / 2 - page.scrollHeight;
+    view.layout([across(from, middle), down(top), across(to, middle), down(top + tall)]);
+    return;
+  }
+  const end = across(to, middle), left = across(to + cfg.windowGap, middle);
+  const most = lens.toWall(Math.min(half - drum.x, Math.hypot(half, innerHeight / 2) * cfg.windowReach), 0)[0];
+  const right = s.lens ? end + Math.floor((most - end) / cell) * cell : most;
+  view.layout([left, down(middle - tall / 2), right, down(middle + tall / 2)]);
+}
+
 function layout() {
   if (s.lens) placeDrum();
+  placeWindow();
   const hgt = s.cards[0]?.el.offsetHeight || 96;
   fitWords(hgt);
-  s.pc.draw();
   s.R = (hgt / (2 * Math.tan((s.step * Math.PI) / 360))) * s.cfg.radiusFactor;
   s.cards.forEach(({ el, slot }) => { el.style.transform = `rotateX(${-slot * s.step}deg) translateZ(${s.R}px)`; });
   const step = (s.step * Math.PI) / 180;
+  s.tip?.layout();
   s.lens?.layout({ strip: hgt, radius: (hgt / (2 * Math.sin(step / 2))) * s.cfg.radiusFactor, step });
   render();
 }
@@ -306,7 +330,7 @@ function windowShell(item, lang) {
   return { win, body };
 }
 
-/* An answer taller than the screen slides up at reading pace, once the screen is in view. Any touch, wheel or key on it stops the
+/* An answer taller than the window slides up at reading pace, once the window is in view. Any touch, wheel or key on it stops the
    slide right there and leaves it to be scrolled by hand. */
 function slideOutput(body, out, signal) {
   const hidden = body.scrollHeight - body.clientHeight;
@@ -320,7 +344,7 @@ function slideOutput(body, out, signal) {
   const slide = out.animate([{ transform: 'none' }, { transform: `translateY(${-hidden}px)` }],
     { delay: s.cfg.readHold, duration: hidden / parseFloat(css.lineHeight) * lineTime, fill: 'forwards' });
   slide.pause();
-  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) slide.play(); else slide.pause(); }, { threshold: .8 });
+  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { slide.play(); s?.view.wake(); } else slide.pause(); }, { threshold: .8 });
   seen.observe(body);
   const done = new AbortController(), width = innerWidth;
   const stop = () => {
@@ -337,7 +361,7 @@ function slideOutput(body, out, signal) {
   window.addEventListener('resize', () => { if (innerWidth !== width) stop(); }, { signal: done.signal });
 }
 
-/* The screen is a lamp: it lights the lines of the wall around it, and goes out while one window gives way to the next. */
+/* The window is a lamp: it lights the lines of the wall around it, and goes out while one window gives way to the next. */
 function glow(power) {
   s.power = power;
   wall.light(s.panel, power);
@@ -373,7 +397,7 @@ async function playPanel(item, signal, instant = false) {
   body.classList.add('is-typing');
   const done = await typewriter(cmd, item.command, cfg.typeSpeed, {
     signal,
-    onType: char => { s.pc.press(char); body.scrollTop = body.scrollHeight; }      // a full screen loses its top line, like a terminal
+    onType: () => { body.scrollTop = body.scrollHeight; }      // a full screen loses its top line, like a terminal
   });
   if (!done || signal.aborted) return;
   await sleep(cfg.commandHold);
@@ -398,11 +422,10 @@ export async function init(ctx) {
   s.onResize = () => layout();
   window.addEventListener('resize', s.onResize);
   /* The size of each word depends on its font, which may still be on its way. */
-  const fonts = [s.titles[0], s.titles[0].nextElementSibling].map(n => { const css = getComputedStyle(n); return `${css.fontWeight} 20px ${css.fontFamily}`; });
+  const fonts = [s.titles[0], s.titles[0].nextElementSibling, s.root.querySelector('.exp-hint')].map(n => { const css = getComputedStyle(n); return `${css.fontWeight} 20px ${css.fontFamily}`; });
   Promise.all(fonts.map(f => document.fonts.load(f))).then(() => { if (s) layout(); });
   s.onScroll = () => glow(s.power);
   window.addEventListener('scroll', s.onScroll, { passive: true });
-  s.pc.node.classList.toggle('is-drawn-in', !reducedMotion());
   settled(0, reducedMotion() ? 0 : s.cfg.drawIn);
 }
 
@@ -414,6 +437,8 @@ export function destroy() {
   window.removeEventListener('scroll', s.onScroll);
   wall.light(null);
   s.lens?.destroy();
+  s.tip?.destroy();
+  s.view.destroy();
   s.abort?.abort();
   s = null;
 }

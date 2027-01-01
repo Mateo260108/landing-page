@@ -1,6 +1,6 @@
-/* The names behind the wheel of Projects, painted on the wall: seen through its lens, they bulge with its lines and slide along it as the
-   wheel turns. The words come from the page (same font, size and place), which stays underneath to measure, and to be seen if there is no
-   WebGL. */
+/* Words painted on the wall, seen through its lens: they bulge with its lines and slide along it. The names behind the wheel of Projects and
+   the hint under the drum of Experience. They come from the page (same font, size and place), which stays underneath to measure, for screen
+   readers and to be seen if there is no WebGL. */
 import { config } from '../../data/config.js';
 import { h, placeOf } from '../utils.js';
 import { perfLevel } from '../perf.js';
@@ -28,12 +28,13 @@ void main() {
   outColor = all(lessThan(abs(at - 0.5), vec2(0.5))) ? word * uShown : vec4(0.0);
 }`;
 
-/* `box` holds the words, `names`, and takes the canvas. Returns null without WebGL. */
-export function nameLens({ box, names }) {
-  const canvas = h('canvas', { class: 'proj-lens' });
+/* `box` holds the words and takes the canvas. `slide`: they go sideways from the middle of the window; if not, each one stays where the page
+   has it, in the middle of its node. Returns null without WebGL. */
+export function wordLens({ box, words: nodes, slide = false }) {
+  const canvas = h('canvas', { class: 'word-lens', 'aria-hidden': 'true' });
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false });
   if (!gl) return null;
-  let u = null, view = null, now = [], drawn = '';
+  let u = null, view = null, now = nodes.map(() => ({ shown: 1, x: 0 })), drawn = '';
 
   function setup() {
     const p = program(gl, FRAGMENT);
@@ -45,17 +46,21 @@ export function nameLens({ box, names }) {
     u = uniforms(gl, p);
   }
 
-  function print(name, ratio) {
-    const css = getComputedStyle(name), size = parseFloat(css.fontSize), width = name.offsetWidth + size * PAD * 2, height = size * TALL;
-    const scale = Math.min(ratio, gl.getParameter(gl.MAX_TEXTURE_SIZE) / width), sheet = document.createElement('canvas'), ctx = sheet.getContext('2d');
+  function print(node, ratio) {
+    const css = getComputedStyle(node), size = parseFloat(css.fontSize), font = `${css.fontWeight} ${size}px ${css.fontFamily}`;
+    const sheet = document.createElement('canvas'), ctx = sheet.getContext('2d');
+    ctx.font = font;
+    ctx.letterSpacing = css.letterSpacing;
+    const width = ctx.measureText(node.textContent).width + size * PAD * 2, height = size * TALL;
+    const scale = Math.min(size < 40 ? ratio * 2 : ratio, gl.getParameter(gl.MAX_TEXTURE_SIZE) / width);      // small letters need more to stay sharp
     sheet.width = Math.round(width * scale);
     sheet.height = Math.round(height * scale);
     ctx.scale(sheet.width / width, sheet.height / height);
-    ctx.font = `${size}px ${css.fontFamily}`;
+    ctx.font = font;
     ctx.letterSpacing = css.letterSpacing;
     ctx.fillStyle = css.color;
-    const m = ctx.measureText(name.textContent);
-    ctx.fillText(name.textContent, size * PAD, height / 2 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
+    const m = ctx.measureText(node.textContent);
+    ctx.fillText(node.textContent, size * PAD, height / 2 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
     const texture = wordTexture(gl);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -73,9 +78,9 @@ export function nameLens({ box, names }) {
     gl.uniform1f(u.uLens, config.home.gallery.lens);
     now.forEach(({ shown, x }, i) => {
       if (!shown) return;
-      const { texture, width, height, y, near } = view.words[i];
+      const { texture, width, height, at, near } = view.words[i];
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.uniform4f(u.uPlace, x / near, y, width / near, height / near);
+      gl.uniform4f(u.uPlace, at[0] + x / near, at[1], width / near, height / near);
       gl.uniform1f(u.uShown, shown);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     });
@@ -95,17 +100,20 @@ export function nameLens({ box, names }) {
       const page = document.documentElement.clientWidth, at = placeOf(box), ratio = Math.min(devicePixelRatio || 1, config.performance.galleryRatio[perfLevel()]);
       const lens = lensOf(config.home.gallery, page, innerHeight);
       view?.words.forEach(w => gl.deleteTexture(w.texture));
-      const words = names.map(name => {
-        const y = lens.toWall(0, placeOf(name).y + name.offsetHeight / 2 - innerHeight / 2)[1];
-        return { ...print(name, ratio), y, near: lens.shrinkAt(0, y) };
+      const words = nodes.map(node => {
+        const p = placeOf(node), at = lens.toWall(slide ? 0 : p.x + node.offsetWidth / 2 - page / 2, p.y + node.offsetHeight / 2 - innerHeight / 2);
+        return { ...print(node, ratio), at, near: lens.shrinkAt(...at) };
       });
-      /* Away from the middle everything comes closer to the height of the eyes, 0. */
-      const ends = words.flatMap(w => [-1, 1].map(e => lens.toScreen(0, w.y + e * w.height / w.near / 2)[1]));
-      const top = Math.floor(Math.min(0, ...ends)), height = Math.ceil(Math.max(0, ...ends)) - top;
-      view = { words, ratio, half: Math.hypot(page, innerHeight) / 2, from: [-page / 2, top] };
-      Object.assign(canvas.style, { left: `${-at.x}px`, top: `${top + innerHeight / 2 - at.y}px`, width: `${page}px`, height: `${height}px` });
-      canvas.width = Math.round(page * ratio);
-      canvas.height = Math.round(height * ratio);
+      /* What the canvas has to cover. */
+      const outline = words.flatMap(({ at, width, height, near }) => Array.from({ length: 11 }, (_, i) => i / 10 - .5)
+        .flatMap(x => [-.5, .5].map(y => lens.toScreen(at[0] + x * width / near, at[1] + y * height / near))));
+      const [left, top] = [0, 1].map(n => Math.floor(Math.min(...outline.map(p => p[n]))) - 2), [right, bottom] = [0, 1].map(n => Math.ceil(Math.max(...outline.map(p => p[n]))) + 2);
+      /* Those that slide may go all over the window, and come closer to the height of the eyes, 0, as they leave. */
+      const [x0, x1, y0, y1] = slide ? [-page / 2, page / 2, Math.min(0, top), Math.max(0, bottom)] : [Math.max(left, -page / 2), Math.min(right, page / 2), top, bottom];
+      view = { words, ratio, half: Math.hypot(page, innerHeight) / 2, from: [x0, y0] };
+      Object.assign(canvas.style, { left: `${x0 + page / 2 - at.x}px`, top: `${y0 + innerHeight / 2 - at.y}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` });
+      canvas.width = Math.round((x1 - x0) * ratio);
+      canvas.height = Math.round((y1 - y0) * ratio);
       box.classList.add('is-lensed');
       draw();
     },
