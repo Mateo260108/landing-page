@@ -92,7 +92,6 @@ async function buildDom() {
   const pc = laptop(panel);
 
   s.root.append(h('div', { class: 'exp' },
-    h('div', { class: 'exp-desk', 'aria-hidden': 'true', 'data-reveal': 'fade' }),
     h('div', { class: 'exp-grid' },
       h('div', { class: 'exp-left', 'data-reveal': '' },
         h('div', { class: 'exp-drum-wrap' }, drum, listbox),

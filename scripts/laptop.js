@@ -55,9 +55,9 @@ function base({ all }) {
     <linearGradient id="zb-chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#45423f"/><stop offset=".5" stop-color="#625f5b"/><stop offset="1" stop-color="#7b7772"/></linearGradient>
     <linearGradient id="zb-canto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d5955"/><stop offset=".35" stop-color="#3a3735"/><stop offset="1" stop-color="#1b1a19"/></linearGradient>
     <radialGradient id="zb-reflejo" cx=".5" cy="0" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <radialGradient id="zb-sombra"><stop offset=".55" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="zb-sombra"><stop offset=".3" stop-color="#000" stop-opacity=".75"/><stop offset=".7" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
   </defs>
-  <ellipse cx="0" cy="${DEEP + EDGE - 4}" rx="${f + 8}" ry="22" fill="url(#zb-sombra)"/>
+  <ellipse cx="0" cy="${DEEP + EDGE}" rx="${f + 6}" ry="34" fill="url(#zb-sombra)"/>
   <path class="zb__hueco" d="M${-b} -7H${b}V3H${-b}z"/>
   <path fill="url(#zb-chapa)" d="M${-b} 0H${b}L${f} ${DEEP}H${-f}z"/>
   <path fill="url(#zb-canto)" d="M${-f} ${DEEP}H${f}V${DEEP + 12}q0 ${EDGE - 12} -22 ${EDGE - 12}H${-f + 22}q-22 0 -22 -${EDGE - 12}z"/>

@@ -1,15 +1,7 @@
 .exp {
-  --desk: clamp(130px, max(28vh, min(15vw, 30vh)), 420px);    /* height of the desk at the bottom of the section */
-  position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end;
-  padding: calc(var(--header-h) + 32px) var(--page-pad) calc(var(--desk) * .28);
+  min-height: 100vh; min-height: 100svh; display: grid; align-items: center;
+  padding: calc(var(--header-h) + 32px) var(--page-pad) 44px;
 }
-/* The desk: its top, seen from slightly above, and the edge in front. */
-.exp-desk { position: absolute; inset: auto 0 0; height: var(--desk); background: linear-gradient(#1a1715, #2a2420 78%); border-top: 1px solid #35302b; }
-.exp-desk::before {
-  content: ''; position: absolute; inset: 0 0 12%; opacity: .5;
-  background: repeating-linear-gradient(90.6deg, #0000 0 130px, rgba(0, 0, 0, .28) 131px 133px, #0000 134px 310px, rgba(255, 255, 255, .03) 311px 312px, #0000 313px 420px);
-}
-.exp-desk::after { content: ''; position: absolute; inset: 88% 0 0; background: linear-gradient(#4a4038, #2f2823 14%, #1c1815); }
 .exp-grid {
   width: 100%;
   display: grid;
@@ -17,7 +9,7 @@
   gap: clamp(32px, 5vw, 80px);          /* fixed gap between drum and panel */
   align-items: center;
 }
-.exp-left { position: relative; align-self: center; margin-bottom: calc(var(--desk) * .72); }
+.exp-left { position: relative; }
 .exp-drum-wrap { position: relative; border-radius: var(--radius-lg); }
 .exp-drum-wrap:has(.exp-list:focus-visible) .exp-card.is-front .exp-card__inner { outline: 2px solid var(--text); outline-offset: 5px; border-radius: var(--radius-sm); }
 .exp-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -62,7 +54,7 @@
 .exp-card__glyph svg { width: 28px; height: 28px; }
 .exp-hint { position: relative; margin-top: -14px; pointer-events: none; text-align: center; }
 
-.exp-right { min-width: 0; align-self: end; }
+.exp-right { min-width: 0; }
 /* The screen: a desktop with the code window on it, always 16:9. What does not fit slides (slideOutput in experiencia.js). Screen, window
    and base have layers of their own, so that opening a window or pressing a key does not repaint the whole laptop. */
 .exp-panel {
@@ -75,7 +67,7 @@
 .zb {
   --metal: #6d6964;
   container-type: inline-size; margin-inline: auto;
-  width: min(100%, max(520px, calc((100svh - var(--header-h) - 32px - var(--desk) * .28) * 1.19)));
+  width: min(100%, max(520px, calc((100svh - var(--header-h) - 76px) * 1.19)));
 }
 .zb__tapa { position: relative; padding: 2.5cqw 1.3cqw 0; background: #09090a; border: 1px solid var(--metal); border-bottom: 0; border-radius: 1.5cqw 1.5cqw 0 0; box-shadow: 0 -1px 30px rgba(0, 0, 0, .35); }
 .zb__camara { position: absolute; top: .5cqw; left: 50%; width: 22cqw; height: 1.5cqw; margin-left: -11cqw; border-radius: .4cqw; background: linear-gradient(90deg, #141415, #1e1e20 50%, #141415); }
@@ -144,8 +136,6 @@
 @media (max-width: 860px) {
   .exp-grid { grid-template-columns: 1fr; }
   .exp { align-items: start; }
-  .exp-left { margin-bottom: 0; }
-  .exp { --desk: max(150px, 29vw); }
   .zb { width: min(98%, 680px); }
   .exp-drum { --card-h: 88px; height: 360px; }
 }
