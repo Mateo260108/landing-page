@@ -14,7 +14,29 @@
   "web3formsKey": "5bbfde21-a581-4c7d-bbad-d26da3fc77a8",
   "links": {
     "linkedin": "https://www.linkedin.com/in/mateo-hoek-929206276/",
-    "github": "https://github.com/Mateo260108"
+    "github": "https://github.com/Mateo260108",
+    "vsco": "https://vsco.co/mateoohk/gallery",
+    "x": "https://x.com/ElSealman"
+  },
+  "vsco": {
+    "username": "mateoohk",
+    "photos": [
+      "apc-1588",
+      "apc-1595",
+      "photo-album-1-017",
+      "photo-album-1-019",
+      "photo-album-1-018",
+      "photo-album-1-016",
+      "photo-album-1-014",
+      "photo-album-1-013"
+    ]
+  },
+  "x": {
+    "username": "@ElSealman",
+    "bio": {
+      "en": "I hardly use this platform",
+      "es": "No uso esta plataforma casi"
+    }
   },
   "bannerColors": {
     "linkedin": [
@@ -28,6 +50,12 @@
       "#9ca3af",
       "#4b5563",
       "#111827"
+    ],
+    "x": [
+      "#3f4245",
+      "#26282a",
+      "#141516",
+      "#0b0b0c"
     ],
     "email": [
       "#fde68a",

@@ -7,6 +7,8 @@ let s = null;
 const NETWORKS = [
   { id: 'linkedin', icon: 'assets/svg/ui/linkedin.svg', label: 'LinkedIn', bg: '#ffffff', fg: '#0A66C2' },
   { id: 'github', icon: 'assets/svg/ui/github.svg', label: 'GitHub', bg: '#181717', fg: '#ffffff' },
+  { id: 'vsco', icon: 'assets/svg/ui/vsco.svg', label: 'VSCO', bg: '#ffffff', fg: '#000000' },
+  { id: 'x', icon: 'assets/svg/ui/x.svg', label: 'X', bg: '#000000', fg: '#ffffff' },
   { id: 'email', icon: 'assets/svg/ui/mail.svg', label: 'Email', bg: '#EA4335', fg: '#ffffff' }
 ];
 
@@ -16,18 +18,20 @@ function readColors() {
   s.colors = { base: css('--dot-base') || '#c9c4b8', active: css('--dot-active') || '#1c1b19' };
 }
 
-function linkedinPreview(c, lang) {
+/* LinkedIn and X: a small copy of the profile. */
+function profilePreview(net, c, lang, text, handle) {
   const { t } = s.ctx;
-  const colors = c.bannerColors?.linkedin;
-  return h('div', { class: 'contacto-preview glass glass--solid', role: 'group', 'aria-label': 'LinkedIn' },
+  const colors = c.bannerColors?.[net.id];
+  return h('div', { class: 'contacto-preview glass glass--solid', role: 'group', 'aria-label': net.label },
     h('div', { class: 'contacto-preview__banner', style: colors ? { '--b1': colors[0], '--b2': colors[1], '--b3': colors[2], '--b4': colors[3] } : null }),
     h('div', { class: 'contacto-preview__body' },
       h('div', { class: 'contacto-preview__avatar' }, s.ctx.signature.cloneNode(true)),
       h('strong', {}, c.name),
-      h('p', {}, tr(c.headline, lang)),
+      handle && h('span', { class: 'contacto-preview__handle' }, handle),
+      h('p', {}, tr(text, lang)),
       h('span', { class: 'contacto-preview__loc' }, tr(c.location, lang)),
       h('div', { class: 'contacto-preview__actions' },
-        h('a', { class: 'contacto-chip contacto-chip--solid', href: c.links.linkedin, target: '_blank', rel: 'noopener' }, t('contact.open')))
+        h('a', { class: 'contacto-chip contacto-chip--solid', href: c.links[net.id], target: '_blank', rel: 'noopener' }, t('contact.open')))
     )
   );
 }
@@ -38,7 +42,20 @@ function level(n, max) {
   return Math.min(4, Math.ceil((n / Math.max(1, max)) * 4));
 }
 
-function githubPreview(c) {
+/* GitHub and VSCO: who, one line, and a grid with what there is to see. */
+function gridPreview(net, c, name, line, grid) {
+  return h('a', { class: 'contacto-preview contacto-gh glass glass--solid', href: c.links[net.id], target: '_blank', rel: 'noopener', tabindex: '-1' },
+    h('div', { class: 'contacto-gh__head' },
+      h('div', { class: 'contacto-gh__avatar' }, s.ctx.signature.cloneNode(true)),
+      h('div', {},
+        h('strong', {}, name),
+        h('span', { class: 'contacto-gh__count' }, line))
+    ),
+    grid
+  );
+}
+
+function githubPreview(net, c) {
   const contrib = s.ctx.data.activity?.contributions;
   const weeks = contrib?.weeks || [];
   const max = Math.max(1, ...weeks.flat().filter(v => v != null));
@@ -46,16 +63,20 @@ function githubPreview(c) {
     ...weeks.flatMap((w, x) => w.map((n, y) => h('i', {
       'data-l': level(n, max), style: { gridColumn: x + 1, gridRow: y + 1 }, title: n == null ? null : String(n)
     }))));
-  return h('a', { class: 'contacto-preview contacto-gh glass glass--solid', href: c.links.github, target: '_blank', rel: 'noopener', tabindex: '-1' },
-    h('div', { class: 'contacto-gh__head' },
-      h('div', { class: 'contacto-gh__avatar' }, s.ctx.signature.cloneNode(true)),
-      h('div', {},
-        h('strong', {}, c.username),
-        h('span', { class: 'contacto-gh__count' }, s.ctx.t('contact.contributions').replace('{n}', contrib?.total ?? '—')))
-    ),
-    grid
-  );
+  return gridPreview(net, c, c.username, s.ctx.t('contact.contributions').replace('{n}', contrib?.total ?? '—'), grid);
 }
+
+/* VSCO offers no public data: these are photos of his gallery, kept here in small. */
+const vscoPreview = (net, c) => gridPreview(net, c, c.vsco.username, s.ctx.t('contact.photos'),
+  h('div', { class: 'contacto-vsco' }, ...c.vsco.photos.map(id =>
+    h('img', { src: `assets/img/galeria/${id}-sm.webp`, width: 180, height: 180, alt: '', decoding: 'async' }))));
+
+const PREVIEWS = {
+  linkedin: (net, c, lang) => profilePreview(net, c, lang, c.headline),
+  github: githubPreview,
+  vsco: vscoPreview,
+  x: (net, c, lang) => profilePreview(net, c, lang, c.x.bio, c.x.username)
+};
 
 async function build() {
   const { getLang, data } = s.ctx;
@@ -76,7 +97,7 @@ async function build() {
       h('span', { class: 'contacto-tile__color', style: { background: net.bg, color: net.fg } }, icons[i].cloneNode(true))
     );
     if (isMail) tile.addEventListener('click', () => openMail(tile));
-    const preview = net.id === 'linkedin' ? linkedinPreview(c, lang) : net.id === 'github' ? githubPreview(c) : null;
+    const preview = PREVIEWS[net.id]?.(net, c, lang);
     return h('li', { class: 'contacto-item', 'data-net': net.id, 'data-reveal': '' }, preview, tile);
   }));
 
@@ -264,12 +285,6 @@ export function destroy() {
   if (!s) return;
   teardown();
   s = null;
-}
-
-export function updateTheme() {
-  if (!s) return;
-  readColors();
-  s.grid?.refresh();
 }
 
 export async function updateLanguage() {

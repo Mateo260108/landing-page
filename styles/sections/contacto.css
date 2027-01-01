@@ -9,7 +9,7 @@
 
 .contacto-dock {
   list-style: none; margin: 0; padding: 0; align-self: center; justify-self: center;
-  display: flex; gap: clamp(20px, 6.5vw, 150px); flex-wrap: wrap; justify-content: center;
+  display: flex; gap: clamp(18px, 4vw, 92px); flex-wrap: wrap; justify-content: center;
 }
 .contacto-item { position: relative; }
 .contacto-tile {
@@ -90,12 +90,20 @@
 .contacto { --gh-0: #ebe8e1; --gh-1: #c7c3ba; --gh-2: #9a968e; --gh-3: #5e5b55; --gh-4: #1f1e1c; }
 [data-theme='dark'] .contacto { --gh-0: #1f1f1f; --gh-1: #3d3d3b; --gh-2: #6b6a66; --gh-3: #a3a19b; --gh-4: #ecebe7; }
 
+/* VSCO: the same card, with photos instead of squares */
+.contacto-vsco { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.contacto-vsco img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; filter: grayscale(1); transition: filter .5s ease; }
+.contacto-item:hover .contacto-vsco img, .contacto-item:focus-within .contacto-vsco img { filter: none; }
+
 /* On a phone the previews lean towards the middle, so that they are never cut. */
 @media (max-width: 640px) {
   .contacto-preview { max-width: 92vw; }
-  .contacto-item[data-net='linkedin'] .contacto-preview { margin-left: 65px; }
+  .contacto-item:is([data-net='linkedin'], [data-net='vsco']) .contacto-preview { margin-left: 65px; }
+  .contacto-item[data-net='x'] .contacto-preview { margin-left: -65px; }
+  /* First row: downwards, there is no room above. */
+  .contacto-item:is([data-net='linkedin'], [data-net='github']) .contacto-preview { bottom: auto; top: calc(100% + 14px); transform-origin: 50% 0; }
 }
-@media (max-width: 403px) { .contacto-gh { margin-left: -65px; } }
+@media (max-width: 403px) { .contacto-item[data-net='github'] .contacto-preview { margin-left: -65px; } }
 
 /* Email: terminal composer */
 .contacto-mail { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: calc(var(--header-h) + 24px) 16px 24px; overflow-y: auto; }
